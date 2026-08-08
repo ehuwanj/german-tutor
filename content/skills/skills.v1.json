@@ -1,0 +1,82 @@
+[
+  {
+    "key": "grammar.word_order.subordinate.weil",
+    "category": "grammar",
+    "nameDe": "Wortstellung mit weil",
+    "nameZh": "weil 从句语序",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "grammar.case.dative.prepositions",
+    "category": "grammar",
+    "nameDe": "Dativ nach Präpositionen",
+    "nameZh": "介词后的第三格",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "grammar.verb_preposition.interessieren_fuer",
+    "category": "grammar",
+    "nameDe": "sich interessieren für",
+    "nameZh": "sich interessieren für 搭配",
+    "cefrMin": "A2",
+    "cefrMax": "B1"
+  },
+  {
+    "key": "communication.ask_clarification",
+    "category": "communication",
+    "nameDe": "Nachfragen und klären",
+    "nameZh": "询问与确认",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "communication.polite_request",
+    "category": "communication",
+    "nameDe": "Höflich bitten",
+    "nameZh": "礼貌提出请求",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "communication.express_interest",
+    "category": "communication",
+    "nameDe": "Interesse ausdrücken",
+    "nameZh": "表达兴趣",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "communication.smalltalk.weekend",
+    "category": "communication",
+    "nameDe": "Small Talk über das Wochenende",
+    "nameZh": "周末寒暄",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "domain.housing.viewing",
+    "category": "domain",
+    "nameDe": "Wohnungsbesichtigung",
+    "nameZh": "看房沟通",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "domain.work.smalltalk",
+    "category": "domain",
+    "nameDe": "Small Talk bei der Arbeit",
+    "nameZh": "工作场景寒暄",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  },
+  {
+    "key": "fluency.longer_answer",
+    "category": "fluency",
+    "nameDe": "Längere Antworten geben",
+    "nameZh": "组织更长回答",
+    "cefrMin": "A2",
+    "cefrMax": "B2"
+  }
+]

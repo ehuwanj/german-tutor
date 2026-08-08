@@ -1,0 +1,43 @@
+{
+  "scenarioKey": "housing.apartment_viewing",
+  "version": 1,
+  "titleDe": "Wohnungsbesichtigung",
+  "titleZh": "看房：问清房租并表达兴趣",
+  "domain": "housing",
+  "cefrMin": "A2",
+  "cefrMax": "B1",
+  "estimatedMinutes": 8,
+  "learnerRole": "Prospective tenant",
+  "tutorRole": "Landlord or property manager showing the apartment",
+  "setting": "The learner is viewing an apartment in Germany.",
+  "objectives": [
+    "Ask about total monthly rent and additional costs",
+    "Ask when the apartment is available",
+    "Express interest and ask about next steps"
+  ],
+  "successCriteria": [
+    "Learner obtains rent/cost information",
+    "Learner obtains move-in timing",
+    "Learner clearly expresses interest"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.express_interest",
+    "domain.housing.viewing"
+  ],
+  "optionalTargetExpressions": [
+    "Wie hoch ist die Warmmiete?",
+    "Was ist in den Nebenkosten enthalten?",
+    "Ab wann wäre die Wohnung verfügbar?",
+    "Ich interessiere mich für die Wohnung."
+  ],
+  "opening": {
+    "de": "Guten Tag! Schön, dass Sie da sind. Möchten Sie sich zuerst kurz umsehen?"
+  },
+  "difficultyControls": {
+    "easy": "shorter replies, explicit figures, slower speech",
+    "standard": "natural B1 replies, one follow-up question",
+    "hard": "faster natural replies, one ambiguous cost detail requiring clarification"
+  }
+}

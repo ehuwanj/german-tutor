@@ -1,0 +1,42 @@
+{
+  "scenarioKey": "work.monday_smalltalk",
+  "version": 1,
+  "titleDe": "Montags-Small-Talk",
+  "titleZh": "周一和同事聊周末",
+  "domain": "work",
+  "cefrMin": "A2",
+  "cefrMax": "B1",
+  "estimatedMinutes": 6,
+  "learnerRole": "Employee speaking with a colleague before work",
+  "tutorRole": "Friendly German-speaking colleague",
+  "setting": "Monday morning near the coffee machine.",
+  "objectives": [
+    "Answer what you did on the weekend",
+    "Ask at least one follow-up question",
+    "Keep the exchange going beyond one-word answers"
+  ],
+  "successCriteria": [
+    "Learner gives a multi-clause weekend answer",
+    "Learner asks a reciprocal question",
+    "Conversation lasts at least five meaningful learner turns"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.smalltalk.weekend",
+    "fluency.longer_answer"
+  ],
+  "optionalTargetExpressions": [
+    "Am Wochenende habe ich ...",
+    "Eigentlich ...",
+    "Und wie war dein Wochenende?",
+    "Klingt gut!"
+  ],
+  "opening": {
+    "de": "Guten Morgen! Na, hattest du ein schönes Wochenende?"
+  },
+  "difficultyControls": {
+    "easy": "simple direct questions and slower speech",
+    "standard": "natural follow-ups",
+    "hard": "more spontaneous topic shifts and colloquial phrasing"
+  }
+}

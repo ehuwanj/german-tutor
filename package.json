@@ -1,0 +1,19 @@
+{
+  "name": "ai-tutor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI-native German speaking tutor \u2014 product and architecture baseline",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p packages/domain/tsconfig.json --noEmit",
+    "validate:docs": "node scripts/validate-doc-links.mjs",
+    "validate:content": "node scripts/validate-content.mjs",
+    "validate": "npm run validate:docs && npm run validate:content && npm run typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
