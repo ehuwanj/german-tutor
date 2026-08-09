@@ -109,7 +109,7 @@ The public application contract is versioned REST under `/v1`. Realtime provider
 
 ### Realtime media
 
-- The mobile app connects directly to OpenAI Realtime over WebRTC using a short-lived, session-scoped credential issued by the REST API.
+- The mobile app sends an SDP offer to the REST API; the backend initializes the call through OpenAI's unified server endpoint and returns the SDP answer, after which media flows directly between the app and OpenAI.
 - Cloud Run does not proxy raw audio in the default topology.
 - Only normalized finalized turns, transcript evidence, and session events cross into the application/domain boundary.
 - Provider adapters preserve a future OpenAI-to-ElevenLabs migration path.

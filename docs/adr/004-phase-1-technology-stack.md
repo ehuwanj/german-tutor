@@ -22,7 +22,7 @@ Phase 1 will use:
 - push-to-talk as the reliable MVP voice fallback;
 - faster-whisper and Piper as the open-source German STT/TTS benchmark baseline;
 - Expo Notifications for push notifications;
-- a Postgres-backed queue/scheduler for post-session analysis, Daily Missions, notifications, and audio-retention jobs;
+- Google Cloud Tasks for retryable per-item work and Cloud Scheduler for periodic sweeps, with job state and idempotency records persisted in Postgres;
 - event-based product and learning analytics.
 
 OpenAI Realtime is the accepted Phase 1 implementation default, not an irreversible domain dependency. ElevenLabs is the first managed challenger and migration option. Vendor SDKs, event types, model identifiers, session configuration, and transport details must remain inside adapters and must not enter domain code or persisted learning events. Any later switch must use the German B1/B2 benchmark described in the platform architecture.

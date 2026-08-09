@@ -23,7 +23,7 @@ The primary application service owns session state transitions, learner context 
 
 - The Learning Orchestrator is independently deployable and testable.
 - Cloud Run autoscaling does not become application-session state; reconnects may land on another instance.
-- REST remains the application API even though the mobile client may use WebRTC directly with a realtime provider after obtaining a short-lived credential from the REST service.
+- REST remains the application API even though realtime media flows directly between the mobile client and provider after the REST service initializes the call from the client's SDP offer and returns the SDP answer.
 - Database connections must use the Supabase connection mode selected for Cloud Run and enforce a bounded per-instance pool.
 - WebSocket proxying remains possible, but it is not the default because Cloud Run WebSockets are request-timeout-bound and would add another media hop.
 - Edge Functions cannot contain duplicate learning rules; shared domain behavior remains in workspace packages used by the Node service.

@@ -24,7 +24,7 @@ Decision: use Google Cloud Tasks for retryable per-item asynchronous delivery to
 
 ## 0.5 Realtime media topology
 Status: decided.
-Decision: the mobile app connects directly to OpenAI Realtime through WebRTC after receiving a short-lived, session-scoped credential and safe configuration from the Node REST API. Cloud Run does not proxy raw realtime audio by default. Provider-specific transport remains behind adapters so ElevenLabs can replace OpenAI without changing domain logic.
+Decision: the mobile app sends its SDP offer to the Node REST API, which initializes the call through OpenAI's unified `/v1/realtime/calls` endpoint with trusted configuration and returns the SDP answer. Media then flows directly between the app and OpenAI; Cloud Run does not proxy raw realtime audio by default, and the app receives no standard provider key or reusable client secret. Provider-specific transport remains behind adapters so ElevenLabs can replace OpenAI without changing domain logic.
 
 ## 0.6 Content and identifier convention
 Status: decided.
