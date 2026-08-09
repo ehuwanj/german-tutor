@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "vmate",
+    "slug": "vmate",
+    "scheme": "vmate",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.vmate.tutor" },
+    "android": { "package": "com.vmate.tutor" },
+    "web": { "bundler": "metro", "output": "static" },
+    "experiments": { "typedRoutes": true }
+  }
+}

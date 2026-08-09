@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(docker *)",
+      "Skill(update-config)",
+      "Skill(update-config:*)"
+    ]
+  }
+}

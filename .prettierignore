@@ -1,0 +1,12 @@
+node_modules
+dist
+.expo
+package-lock.json
+*.sql
+.claude
+content
+docs
+scripts
+README.md
+AGENTS.md
+packages/domain/src/types.ts

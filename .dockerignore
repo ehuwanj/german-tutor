@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+**/dist
+.git
+.github
+.claude
+.expo
+docs
+content
+supabase
+*.log
+.env*
+!.env.example
