@@ -23,7 +23,7 @@ The app is not a generic chatbot, not a Duolingo clone, and not yet a Personal A
 
 ## Recommended first market
 
-Chinese-speaking adults who live in Germany or plan to move to Germany, especially learners around **A2–B2** who know some German but struggle to speak confidently in real situations.
+Chinese-speaking adults who live in Germany or plan to move to Germany, primarily learners moving from **B1 toward B2** who know some German but struggle to speak confidently in real situations. Adjacent levels may be supported later, but must not dilute the B1 → B2 wedge (see `docs/18-decision-backlog.md` §2).
 
 ## Core loop
 
@@ -48,44 +48,65 @@ Reuse in a later real scenario
 ## Repository structure
 
 ```text
-ai-tutor/
+ai-tutor/                              (working repo name; product name undecided)
 ├── README.md
 ├── AGENTS.md
 ├── docs/
-│   ├── 00-product-spec.md
-│   ├── 01-learning-architecture.md
-│   ├── 02-ai-tutor-behavior.md
-│   ├── 03-learner-memory.md
-│   ├── 04-scenario-system.md
-│   ├── 05-daily-engagement.md
-│   ├── 06-data-model.md
-│   ├── 07-platform-architecture.md
-│   ├── 08-evaluation-and-analytics.md
-│   ├── 09-privacy-and-trust.md
-│   ├── 10-mvp-roadmap.md
-│   ├── 11-decision-backlog.md
-│   ├── 12-ux-flows.md
-│   ├── 13-service-contracts.md
+│   ├── 00-product-spec.md             product definition, FRs, metrics
+│   ├── 01-learning-architecture.md    pedagogy, learner model, evidence model
+│   ├── 02-ai-tutor-behavior.md        tutor behavior policy
+│   ├── 03-learner-memory.md           memory scope, write pipeline, provenance
+│   ├── 04-scenario-system.md          Scenario schema, catalog, state machine
+│   ├── 05-daily-engagement.md         proactive daily learning
+│   ├── 06-data-model.md               entities, invariants, event taxonomy
+│   ├── 07-platform-architecture.md    runtime topology, providers, security
+│   ├── 08-evaluation-and-analytics.md evaluation layers, metrics
+│   ├── 09-privacy-and-trust.md        privacy principles
+│   ├── 10-mvp-roadmap.md              milestones 0–4
+│   ├── 11-ux-flows.md                 screen-level interaction spec
+│   ├── 12-service-contracts.md        domain service contracts
+│   ├── 13-learning-rules.md           quantitative learning rules v1
+│   ├── 14-ai-prompt-and-output-contracts.md  prompts, schemas, validation
+│   ├── 15-cost-metering-and-monetization.md  unit cost, metering, tiers
+│   ├── 16-compliance-and-data-protection.md  GDPR, retention, DSR
+│   ├── 17-operations-and-content-workflow.md notifications, content, eval, i18n
+│   ├── 18-decision-backlog.md         decision register (read before building)
+│   ├── 19-implementation-plan.md      vertical-slice phases A–H (build order)
+│   ├── 20-implementation-prompts.md   sequential, copy-ready implementation prompts
 │   └── adr/
+│       ├── 001-learning-first-platform.md
+│       ├── 002-speaking-first.md
+│       ├── 003-learning-only-memory.md
+│       ├── 004-phase-1-technology-stack.md
+│       ├── 005-api-runtime-and-deployment.md
+│       ├── 006-data-jobs-auth-and-realtime-topology.md
+│       └── 007-learning-rules-and-voice-metering.md
 ├── content/
-│   ├── scenarios/
-│   └── skills/
+│   ├── scenarios/                     versioned authored Scenario definitions
+│   ├── skills/                        curated skill graph
+│   ├── expressions/                   canonical target expressions
+│   └── prompts/                       versioned prompt templates
 ├── packages/domain/src/types.ts
 ├── supabase/migrations/001_initial_schema.sql
+├── scripts/                           doc-link and content validators
 └── apps/mobile/src/README.md
 ```
 
-## Suggested implementation stack
+## Confirmed Phase 1 implementation stack
 
 - Mobile: React Native + Expo + TypeScript
-- Backend/data: Supabase (Postgres, Auth, Storage, Realtime where useful)
+- Backend/data: Supabase (Postgres, Auth, Storage, Realtime where useful) plus a TypeScript service layer
+- API deployment: independent Node.js 24 LTS REST service on Google Cloud Run; Supabase Edge Functions are auxiliary only
 - AI orchestration: backend-owned Learning Orchestrator with provider adapters
-- Voice: streaming-capable STT/TTS/realtime provider abstraction
-- Push: Expo Notifications initially
-- Jobs: Postgres-backed queue / scheduled jobs for Daily Missions and asynchronous analysis
+- Realtime voice: OpenAI Realtime API for the Phase 1 primary implementation, behind a provider abstraction that preserves migration to ElevenLabs
+- Managed AI baseline: OpenAI API behind provider adapters
+- Voice fallback and benchmark baseline: push-to-talk; faster-whisper for German STT and Piper for German TTS
+- Push: Expo Notifications
+- Jobs: Google Cloud Tasks for retryable per-item work and Cloud Scheduler for periodic sweeps (see ADR 006); Supabase `pg_cron`/`pgmq` are not the primary job system
+- Data access: Kysely over a bounded Supabase pooler connection; Supabase migrations are the schema source of truth
 - Analytics: event-based product + learning analytics
 
-The concrete model and voice vendor should remain replaceable behind interfaces.
+This is the implementation default for Phase 1. OpenAI Realtime is the initial voice provider, but vendor event formats and SDK types must remain inside adapters so ElevenLabs can be benchmarked or substituted without changing learning-domain code.
 
 ## Phase boundaries
 
@@ -100,4 +121,8 @@ Potentially expand memory from learner-specific context to life context and add 
 
 ## Status
 
-This repository currently contains the design baseline and implementation-ready domain/data scaffolding. The next development task should implement a vertical slice: onboarding → one voice Scenario → feedback → learner memory update → next-day review recommendation.
+This repository contains the design baseline, the quantitative learning/AI/cost/compliance specifications needed to build against it, and domain/data scaffolding. No application code exists yet.
+
+The next development task is the vertical slice defined in `docs/19-implementation-plan.md`: onboarding → one voice Scenario → feedback → learner memory update → next-day review recommendation.
+
+Read before implementing: `docs/13-learning-rules.md` (all thresholds and formulas), `docs/14-ai-prompt-and-output-contracts.md` (prompt and structured-output contracts), `docs/15-cost-metering-and-monetization.md` (speaking-minute enforcement), and `docs/16-compliance-and-data-protection.md` (region, retention, and deletion obligations).

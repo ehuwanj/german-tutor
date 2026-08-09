@@ -48,7 +48,7 @@ External provider adapters:
 
 ## 3. Mobile
 
-Recommended: React Native + Expo + TypeScript.
+Decision: use React Native + Expo + TypeScript for the Phase 1 mobile app.
 
 Reasons:
 - iOS/Android from one codebase;
@@ -69,7 +69,50 @@ Core mobile modules:
 
 ## 4. Backend
 
-Recommended initial platform: Supabase/Postgres plus a TypeScript backend/service layer.
+Decision: use an independent Node.js 24 LTS TypeScript service deployed on Google Cloud Run as the primary REST API/BFF. Use Supabase for Postgres, Auth, Storage, and applicable Realtime capabilities. Supabase Edge Functions are auxiliary integration endpoints and scheduled hooks, not the primary application service.
+
+### Runtime topology
+
+```text
+Expo mobile app
+  ├── REST/JSON + Supabase access token → Node.js API on Cloud Run
+  ├── SDP offer via REST initialization → Node.js API → OpenAI `/v1/realtime/calls`
+  ├── WebRTC media after initialization → OpenAI Realtime
+  └── private media upload/download → Supabase Storage signed URLs
+
+Node.js API on Cloud Run
+  ├── JWT verification → Supabase Auth JWKS
+  ├── transactions and durable state → Supabase Postgres
+  ├── object lifecycle → Supabase Storage
+  ├── realtime session configuration → OpenAI API
+  └── asynchronous commands → selected queue/job mechanism
+
+Supabase Edge Functions (auxiliary)
+  └── small Supabase-local hooks or scheduled integration tasks where locality is useful
+```
+
+The public application contract is versioned REST under `/v1`. Realtime provider transport is not part of the public REST contract. The mobile app receives a short-lived session configuration from the API and connects to the provider through the selected realtime transport.
+
+### Data access and authorization
+
+- Use Kysely with a PostgreSQL driver and a bounded Supabase pooler connection.
+- Supabase migrations are the schema source of truth; the query layer does not own schema generation.
+- The Node service verifies Supabase JWTs and authorizes application resources.
+- RLS protects direct Supabase access through authenticated client roles. The Kysely backend uses a privileged connection, so service-layer ownership checks, database constraints, least-privilege credentials, and adversarial tests—not RLS—protect against backend authorization mistakes.
+- Evidence, mastery, vocabulary, error-pattern, and review mutations run inside explicit, auditable TypeScript-owned transactions.
+
+### Asynchronous work
+
+- Use Google Cloud Tasks to invoke authenticated internal Cloud Run endpoints for per-session analysis and other retryable work.
+- Use Cloud Scheduler for bounded periodic sweep/enqueue operations such as Daily Mission planning, notifications, and retention.
+- Every task carries a stable idempotency key; handlers are safe under at-least-once delivery.
+
+### Realtime media
+
+- The mobile app connects directly to OpenAI Realtime over WebRTC using a short-lived, session-scoped credential issued by the REST API.
+- Cloud Run does not proxy raw audio in the default topology.
+- Only normalized finalized turns, transcript evidence, and session events cross into the application/domain boundary.
+- Provider adapters preserve a future OpenAI-to-ElevenLabs migration path.
 
 Backend responsibilities:
 - authorization and row ownership;
@@ -82,6 +125,8 @@ Backend responsibilities:
 - Daily Mission generation;
 - push scheduling;
 - analytics events.
+
+Cloud Run instances are stateless. A request must not rely on in-memory session ownership, and reconnecting clients may reach a different instance. Durable ScenarioSession state and idempotency records live in Postgres.
 
 Do not put sensitive orchestration/model keys in the mobile client.
 
@@ -127,13 +172,18 @@ The application domain should consume normalized `LearnerUtterance` and `TutorUt
 ### Initial provider strategy
 
 - Product requirement: Realtime Voice is the target experience; push-to-talk remains the reliability fallback.
-- Initial managed AI baseline: use the OpenAI API—not the consumer ChatGPT product—behind the provider interfaces for conversation/realtime experiments and structured post-session analysis.
-- Provider portability: model identifiers and vendor event formats stay inside adapters so an alternative such as Qwen or another self-hosted model can be benchmarked and substituted without changing learning-domain code.
+- Phase 1 primary realtime provider: use the OpenAI Realtime API—not the consumer ChatGPT product—behind `RealtimeVoiceProvider` for the first vertical slice and MVP baseline.
+- Post-session analysis: use a separate structured-output model call; realtime output must not directly write persistent learning state.
+- Provider portability: model identifiers, credentials, session configuration, transport details, and vendor event formats stay inside adapters. Preserve the ability to benchmark or migrate realtime voice to ElevenLabs without changing learning-domain code or persisted domain events.
 - Free/open-source speech prototype baseline: benchmark `faster-whisper` with a multilingual Whisper model for German STT and Piper German voices for TTS. These have no per-request API fee but require local/server compute and do not by themselves provide a polished full-duplex speech-to-speech service.
 - Candidate challenger: benchmark current Qwen audio/ASR/TTS models only when their German support, license, hardware footprint, streaming latency, and deployment path meet the same test protocol.
 - Do not choose one permanent “best” speech provider from marketing claims. Gate selection on a German B1/B2 test set covering accents, hesitations, phone-like audio, numbers, names, administrative vocabulary, latency, interruption handling, cost, and data retention.
 
-Realtime conversation and pedagogical assessment may use different providers/models. Realtime output must not directly write persistent mastery: post-session structured analysis and validation remain authoritative.
+Realtime conversation and pedagogical assessment may use different providers/models. Post-session structured analysis and validation remain authoritative for persistent mastery updates.
+
+### Metering consequence of the direct-WebRTC topology
+
+Because Cloud Run does not see the media, speaking minutes cannot be securely observed or throttled in flight. The backend initializes WebRTC through OpenAI's unified `/v1/realtime/calls` interface so trusted configuration and the standard provider key stay server-side, but Phase 1 does not assume single-use client secrets, a provider-side duration ceiling, or per-session usage reconciliation. Launch entitlement enforcement is session-count based; speaking time is an explicitly sourced learning/cost metric. See `docs/15-cost-metering-and-monetization.md` §4.
 
 ## 7. Post-session analysis
 
@@ -151,6 +201,8 @@ session transcript + scenario objective + learner targets
 ```
 
 Some work can run asynchronously if feedback latency remains acceptable.
+
+Prompt templates, output schemas, and the seven-stage validation/quarantine pipeline that stands between model output and learner state are specified in `docs/14-ai-prompt-and-output-contracts.md`. The state-update formulas are in `docs/13-learning-rules.md`.
 
 ## 8. Daily Mission scheduler
 

@@ -1,19 +1,53 @@
 {
   "scenarioKey": "work.monday_smalltalk",
   "version": 1,
+  "schemaVersion": 1,
   "titleDe": "Montags-Small-Talk",
   "titleZh": "周一和同事聊周末",
   "domain": "work",
-  "cefrMin": "A2",
-  "cefrMax": "B1",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
   "estimatedMinutes": 6,
   "learnerRole": "Employee speaking with a colleague before work",
   "tutorRole": "Friendly German-speaking colleague",
   "setting": "Monday morning near the coffee machine.",
   "objectives": [
-    "Answer what you did on the weekend",
-    "Ask at least one follow-up question",
-    "Keep the exchange going beyond one-word answers"
+    {
+      "key": "multi_clause_weekend_answer",
+      "required": true,
+      "textZh": "用多个从句讲清周末做了什么",
+      "checks": [
+        {
+          "checkKey": "gave_multi_clause_answer",
+          "type": "learner_produced",
+          "matcher": { "kind": "semantic", "description": "Learner describes the weekend in at least two connected clauses, not a one-word answer." }
+        }
+      ]
+    },
+    {
+      "key": "reciprocal_question",
+      "required": true,
+      "textZh": "反问同事的周末",
+      "checks": [
+        {
+          "checkKey": "asked_reciprocal",
+          "type": "learner_produced",
+          "matcher": { "kind": "lexical_any", "patterns": ["und du", "und wie war", "und bei dir", "und dein wochenende"] }
+        }
+      ]
+    },
+    {
+      "key": "sustain_exchange",
+      "required": false,
+      "textZh": "把对话继续下去，不停在一问一答",
+      "checks": [
+        {
+          "checkKey": "sustained_followup",
+          "type": "learner_produced",
+          "matcher": { "kind": "semantic", "description": "Learner reacts to the colleague's answer and adds or asks something further." }
+        }
+      ]
+    }
   ],
   "successCriteria": [
     "Learner gives a multi-clause weekend answer",
@@ -25,11 +59,11 @@
     "communication.smalltalk.weekend",
     "fluency.longer_answer"
   ],
-  "optionalTargetExpressions": [
-    "Am Wochenende habe ich ...",
-    "Eigentlich ...",
-    "Und wie war dein Wochenende?",
-    "Klingt gut!"
+  "targetExpressionKeys": [
+    "expr.am_wochenende_habe_ich",
+    "expr.eigentlich",
+    "expr.und_wie_war_dein_wochenende",
+    "expr.klingt_gut"
   ],
   "opening": {
     "de": "Guten Morgen! Na, hattest du ein schönes Wochenende?"
@@ -38,5 +72,25 @@
     "easy": "simple direct questions and slower speech",
     "standard": "natural follow-ups",
     "hard": "more spontaneous topic shifts and colloquial phrasing"
-  }
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": ["multi_clause_weekend_answer", "reciprocal_question"],
+    "maxDurationSeconds": 720,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "fluency.longer_answer",
+    "grammar.word_order.subordinate.weil",
+    "communication.smalltalk.weekend"
+  ]
 }

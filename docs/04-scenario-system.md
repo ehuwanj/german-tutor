@@ -27,6 +27,18 @@ Required conceptual fields:
 - completion conditions
 - feedback focus hints
 
+The authoritative machine-readable form is the authored JSON under `content/scenarios/`, enforced by `scripts/validate-content.mjs`. Content references skills and expressions by stable key; the seeder resolves keys to database IDs (decision backlog §0.6).
+
+### 2.1 Objectives are checkable, not prose
+
+An objective is an object, not a sentence. Each objective carries `key`, `required`, learner-facing `textZh`, and one or more `checks`. A check has a `checkKey`, a `type` of `learner_produced` / `tutor_provided` / `either`, and a `matcher` of kind `lexical_any`, `lexical_all`, `lexical_regex`, or `semantic`.
+
+This exists so objective completion is **detected deterministically** rather than asserted by a model. Lexical matchers run over finalized transcript turns during roleplay; semantic matchers are resolved by post-session analysis. The full evaluation rule, including which side may satisfy or invalidate a check, is `docs/13-learning-rules.md` §6.
+
+### 2.2 Completion conditions
+
+`completionConditions` states `minMeaningfulSpokenTurns` (must equal the top-level value), `requiredObjectiveKeys` (must contain every objective marked `required`), `maxDurationSeconds`, and `tutorMayCloseScene`. A Scenario cannot be marked completed while either the turn minimum or a required objective check is unsatisfied. What counts as a meaningful spoken turn is defined in `docs/13-learning-rules.md` §2 — it is not left to the provider or the UI.
+
 ## 3. ScenarioSession
 
 Runtime state:

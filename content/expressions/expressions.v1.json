@@ -1,0 +1,67 @@
+[
+  {
+    "key": "expr.wie_hoch_ist_die_warmmiete",
+    "lemma": "Wie hoch ist die Warmmiete?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "glossZh": "包含取暖和杂费的总租金是多少？",
+    "domains": ["housing"]
+  },
+  {
+    "key": "expr.was_ist_in_den_nebenkosten_enthalten",
+    "lemma": "Was ist in den Nebenkosten enthalten?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "glossZh": "杂费里包含什么？",
+    "domains": ["housing"]
+  },
+  {
+    "key": "expr.ab_wann_waere_verfuegbar",
+    "lemma": "Ab wann wäre die Wohnung verfügbar?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "glossZh": "这套房什么时候可以入住？",
+    "domains": ["housing"]
+  },
+  {
+    "key": "expr.ich_interessiere_mich_fuer",
+    "lemma": "sich interessieren für + Akkusativ",
+    "itemType": "collocation",
+    "cefrLevel": "B1",
+    "glossZh": "对……感兴趣（固定搭配，用第四格）",
+    "domains": ["housing", "work", "social"],
+    "relatedSkillKeys": ["grammar.verb_preposition.interessieren_fuer"]
+  },
+  {
+    "key": "expr.am_wochenende_habe_ich",
+    "lemma": "Am Wochenende habe ich ...",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "glossZh": "周末我……（讲述周末经历的句框）",
+    "domains": ["work", "social"]
+  },
+  {
+    "key": "expr.eigentlich",
+    "lemma": "eigentlich",
+    "itemType": "discourse_marker",
+    "cefrLevel": "B1",
+    "glossZh": "其实、本来（软化语气的口语小词）",
+    "domains": ["work", "social"]
+  },
+  {
+    "key": "expr.und_wie_war_dein_wochenende",
+    "lemma": "Und wie war dein Wochenende?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "glossZh": "那你周末怎么样？（反问）",
+    "domains": ["work", "social"]
+  },
+  {
+    "key": "expr.klingt_gut",
+    "lemma": "Klingt gut!",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "glossZh": "听起来不错！（自然回应）",
+    "domains": ["work", "social"]
+  }
+]

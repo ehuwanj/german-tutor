@@ -62,6 +62,17 @@ Records hint event and returns only the requested support level.
 ### `completeRoleplay(sessionId)`
 Checks minimum speaking evidence and objective state; moves to ROLEPLAY_COMPLETE or requests more interaction.
 
+Both inputs are server-derived: meaningful turns from the utterance classification in `docs/13-learning-rules.md` §2, objective state from the deterministic checks in §6. Neither comes from the client or the roleplay model.
+
+### `initializeRealtimeCall(sessionId, sdpOffer)`
+Validates session-count entitlement, active-session uniqueness, rate limits, and ownership; then combines the SDP offer with trusted provider configuration and initializes the call through the provider's unified server endpoint. Returns the SDP answer and an opaque application call handle. The client receives no standard provider key or reusable client secret (`docs/15-cost-metering-and-monetization.md` §4.1–§4.2).
+
+### `reportSessionUsage(sessionId, cumulativeSeconds)`
+Accepts advisory client heartbeats. Monotonic and clamped; never authoritative for metering or metrics.
+
+### `settleSessionUsage(sessionId)`
+Applies the deterministic classifier to finalized utterance metadata, preserves each input's `sourceTrust`, and writes one append-only `usage_ledger` row for learning analytics and cost estimation. Client-relayed timing is not hostile-client billing authority. Idempotent on `(sessionId, 'settlement')`.
+
 ## 5. AnalysisService
 
 ### `analyzeCompletedSession(sessionId)`
@@ -102,7 +113,7 @@ Evaluates whether target language/skill was successfully produced with current s
 ## 8. LearnerStateService
 
 ### `applyLearningEvidence(evidenceBatch)`
-Updates SkillState/VocabularyState/ErrorPattern deterministically according to versioned learning rules.
+Updates SkillState/VocabularyState/ErrorPattern deterministically according to versioned learning rules — the formulas and thresholds in `docs/13-learning-rules.md` §3–§5. Runs in one audited transaction and is idempotent by analysis version.
 
 ### `getLearningContext(userId, scenarioDefinition)`
 Returns only relevant learner state needed for personalization.
