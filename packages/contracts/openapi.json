@@ -1,0 +1,2721 @@
+{
+  "components": {
+    "parameters": {},
+    "schemas": {
+      "ApiError": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z0-9_]+$",
+                "type": "string"
+              },
+              "details": {
+                "additionalProperties": {
+                  "nullable": true
+                },
+                "type": "object"
+              },
+              "message": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "BaselineAssessment": {
+        "properties": {
+          "bandConfidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "dimensionBands": {
+            "properties": {
+              "activeVocabulary": {
+                "enum": [
+                  "needs_practice",
+                  "developing",
+                  "mostly_reliable",
+                  "reliable"
+                ],
+                "type": "string"
+              },
+              "comprehensibility": {
+                "enum": [
+                  "needs_practice",
+                  "developing",
+                  "mostly_reliable",
+                  "reliable"
+                ],
+                "type": "string"
+              },
+              "fluency": {
+                "enum": [
+                  "needs_practice",
+                  "developing",
+                  "mostly_reliable",
+                  "reliable"
+                ],
+                "type": "string"
+              },
+              "grammar": {
+                "enum": [
+                  "needs_practice",
+                  "developing",
+                  "mostly_reliable",
+                  "reliable"
+                ],
+                "type": "string"
+              },
+              "pragmatics": {
+                "enum": [
+                  "needs_practice",
+                  "developing",
+                  "mostly_reliable",
+                  "reliable"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "fluency",
+              "grammar",
+              "activeVocabulary",
+              "comprehensibility",
+              "pragmatics"
+            ],
+            "type": "object"
+          },
+          "estimatedCefr": {
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "evidenceSufficient": {
+            "type": "boolean"
+          },
+          "observedErrorCandidates": {
+            "items": {
+              "properties": {
+                "category": {
+                  "$ref": "#/components/schemas/ErrorCategory"
+                },
+                "confidence": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "correctedDe": {
+                  "type": "string"
+                },
+                "originalDe": {
+                  "type": "string"
+                },
+                "skillKey": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "category",
+                "skillKey",
+                "originalDe",
+                "correctedDe",
+                "confidence"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "producedExpressions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schemaVersion": {
+            "enum": [
+              1
+            ],
+            "type": "number"
+          },
+          "speechSeconds": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "estimatedCefr",
+          "bandConfidence",
+          "dimensionBands",
+          "observedErrorCandidates",
+          "producedExpressions",
+          "speechSeconds",
+          "evidenceSufficient",
+          "confidence"
+        ],
+        "type": "object"
+      },
+      "BaselineSessionRequest": {
+        "properties": {
+          "speechSeconds": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "speechSeconds"
+        ],
+        "type": "object"
+      },
+      "CreateScenarioSessionRequest": {
+        "properties": {
+          "difficultyMode": {
+            "default": "standard",
+            "enum": [
+              "easy",
+              "standard",
+              "hard"
+            ],
+            "type": "string"
+          },
+          "scenarioKey": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenarioKey"
+        ],
+        "type": "object"
+      },
+      "CursorPage": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "minLength": 1,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nextCursor",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "DailyMissionResponse": {
+        "properties": {
+          "estimatedMinutes": {
+            "maximum": 30,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "localDate": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$/u",
+            "type": "string"
+          },
+          "reasonParams": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "reasonTemplateKeys": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 2,
+            "type": "array"
+          },
+          "selectionRule": {
+            "enum": [
+              "resume_incomplete",
+              "long_inactivity_restart",
+              "short_inactivity_familiar",
+              "review_then_speak",
+              "failed_retry_followup",
+              "top_ranked_scenario"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "opened",
+              "started",
+              "completed",
+              "dismissed"
+            ],
+            "type": "string"
+          },
+          "targetKey": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "scenario",
+              "review",
+              "micro_speaking",
+              "resume"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "localDate",
+          "type",
+          "selectionRule",
+          "estimatedMinutes",
+          "status",
+          "reasonTemplateKeys",
+          "reasonParams"
+        ],
+        "type": "object"
+      },
+      "DueReviewResponse": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "dueAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "payload": {
+                  "additionalProperties": {
+                    "nullable": true
+                  },
+                  "type": "object"
+                },
+                "reviewType": {
+                  "enum": [
+                    "correction_rebuild",
+                    "grammar_form",
+                    "recall_from_intent",
+                    "spoken_production",
+                    "mini_roleplay",
+                    "listen_and_respond"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reviewType",
+                "dueAt",
+                "payload"
+              ],
+              "type": "object"
+            },
+            "maxItems": 12,
+            "type": "array"
+          },
+          "nextCursor": {
+            "minLength": 1,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "EntitlementsResponse": {
+        "properties": {
+          "blockedReason": {
+            "enum": [
+              "no_sessions",
+              "active_session",
+              "flagged",
+              "rate_limited",
+              "no_speaking_minutes",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "measuredSpeakingSeconds": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "remainingSessions": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sessionLimit": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "speakingSecondsSoftLimit": {
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "tier": {
+            "enum": [
+              "free",
+              "pro",
+              "comp"
+            ],
+            "type": "string"
+          },
+          "windowResetsAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "remainingSessions",
+          "sessionLimit",
+          "windowResetsAt",
+          "speakingSecondsSoftLimit",
+          "measuredSpeakingSeconds"
+        ],
+        "type": "object"
+      },
+      "ErrorCategory": {
+        "enum": [
+          "case.nominative_accusative",
+          "case.dative",
+          "case.genitive",
+          "case.after_preposition",
+          "preposition.choice",
+          "preposition.verb_collocation",
+          "word_order.main_clause_v2",
+          "word_order.subordinate_verb_final",
+          "word_order.verb_bracket",
+          "word_order.time_manner_place",
+          "verb.conjugation",
+          "verb.tense_choice",
+          "verb.aux_haben_sein",
+          "verb.reflexive",
+          "verb.modal_usage",
+          "article.gender",
+          "article.missing_or_extra",
+          "noun.plural",
+          "adjective.ending",
+          "pronoun.reference",
+          "negation.form_or_position",
+          "lexis.word_choice",
+          "lexis.false_friend",
+          "lexis.register",
+          "pragmatics.politeness",
+          "pragmatics.directness",
+          "discourse.cohesion",
+          "fluency.fragmentation",
+          "comprehension.breakdown",
+          "pronunciation.comprehensibility",
+          "pronunciation.segmental",
+          "pronunciation.stress_or_prosody"
+        ],
+        "type": "string"
+      },
+      "ExpressionNormalization": {
+        "properties": {
+          "canonicalLemmaDe": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "matchedExisting": {
+            "type": "boolean"
+          },
+          "normalizedKey": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "schemaVersion": {
+            "enum": [
+              1
+            ],
+            "type": "number"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "normalizedKey",
+          "canonicalLemmaDe",
+          "matchedExisting",
+          "confidence"
+        ],
+        "type": "object"
+      },
+      "FeedbackRatingRequest": {
+        "properties": {
+          "rating": {
+            "enum": [
+              "helpful",
+              "not_helpful",
+              "not_an_error"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "type": "object"
+      },
+      "IdempotencyKey": {
+        "maxLength": 128,
+        "minLength": 8,
+        "pattern": "^[A-Za-z0-9._:-]+$",
+        "type": "string"
+      },
+      "LearningEvidenceKind": {
+        "enum": [
+          "spoken_unassisted_success",
+          "spoken_hinted_success",
+          "spoken_error",
+          "self_correction",
+          "recognition_success",
+          "task_success"
+        ],
+        "type": "string"
+      },
+      "NormalizedUtterance": {
+        "properties": {
+          "asrConfidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "isFinal": {
+            "type": "boolean"
+          },
+          "modality": {
+            "enum": [
+              "speech",
+              "text"
+            ],
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "overlappedTutorAudioMs": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "learner",
+              "tutor",
+              "system"
+            ],
+            "type": "string"
+          },
+          "sourceTrust": {
+            "enum": [
+              "client_relayed",
+              "provider_attested",
+              "server_observed"
+            ],
+            "type": "string"
+          },
+          "speechMs": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transcript": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "modality",
+          "transcript",
+          "speechMs",
+          "isFinal",
+          "occurredAt",
+          "sourceTrust"
+        ],
+        "type": "object"
+      },
+      "OnboardingRequest": {
+        "properties": {
+          "correctionMode": {
+            "enum": [
+              "light",
+              "balanced",
+              "intensive"
+            ],
+            "type": "string"
+          },
+          "customLocalTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$/u",
+            "type": "string"
+          },
+          "explanationLanguage": {
+            "enum": [
+              "zh-CN",
+              "de-DE",
+              "en-US"
+            ],
+            "type": "string"
+          },
+          "goalKeys": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          },
+          "preferredSessionMinutes": {
+            "maximum": 60,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "selfReportedCefr": {
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "timezone": {
+            "minLength": 3,
+            "type": "string"
+          },
+          "windowKind": {
+            "default": "none",
+            "enum": [
+              "morning",
+              "lunch",
+              "evening",
+              "custom",
+              "none"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "explanationLanguage",
+          "selfReportedCefr",
+          "goalKeys",
+          "correctionMode",
+          "preferredSessionMinutes",
+          "timezone"
+        ],
+        "type": "object"
+      },
+      "OnboardingResponse": {
+        "properties": {
+          "estimatedCefr": {
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "nextStep": {
+            "enum": [
+              "baseline_speaking",
+              "first_scenario"
+            ],
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "estimatedCefr",
+          "nextStep"
+        ],
+        "type": "object"
+      },
+      "ProgressSummaryResponse": {
+        "properties": {
+          "completedSessions": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "domainCompetence": {
+            "items": {
+              "properties": {
+                "band": {
+                  "enum": [
+                    "needs_practice",
+                    "developing",
+                    "mostly_reliable",
+                    "reliable"
+                  ],
+                  "type": "string"
+                },
+                "domain": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "domain",
+                "band"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "estimatedCefrTrend": {
+            "properties": {
+              "band": {
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "direction": {
+                "enum": [
+                  "improving",
+                  "stable",
+                  "declining",
+                  "unknown"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "band",
+              "direction"
+            ],
+            "type": "object"
+          },
+          "focusAreas": {
+            "items": {
+              "properties": {
+                "nameZh": {
+                  "type": "string"
+                },
+                "priority": {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "type": "string"
+                },
+                "skillKey": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "skillKey",
+                "nameZh",
+                "priority"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "improvingSkills": {
+            "items": {
+              "properties": {
+                "band": {
+                  "enum": [
+                    "needs_practice",
+                    "developing",
+                    "mostly_reliable",
+                    "reliable"
+                  ],
+                  "type": "string"
+                },
+                "nameZh": {
+                  "type": "string"
+                },
+                "skillKey": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "skillKey",
+                "nameZh",
+                "band"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "meaningfulSpeakingSeconds": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "newlyProducedExpressions": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "periodEnd": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$/u",
+            "type": "string"
+          },
+          "periodStart": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$/u",
+            "type": "string"
+          },
+          "speakingDays": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "meaningfulSpeakingSeconds",
+          "speakingDays",
+          "completedSessions",
+          "improvingSkills",
+          "focusAreas",
+          "newlyProducedExpressions",
+          "domainCompetence"
+        ],
+        "type": "object"
+      },
+      "RealtimeCallRequest": {
+        "properties": {
+          "sdpOffer": {
+            "maxLength": 200000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sdpOffer"
+        ],
+        "type": "object"
+      },
+      "RealtimeCallResponse": {
+        "properties": {
+          "callId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "sdpAnswer": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "voiceMode": {
+            "enum": [
+              "realtime"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId",
+          "sdpAnswer",
+          "voiceMode"
+        ],
+        "type": "object"
+      },
+      "RetryAssessment": {
+        "properties": {
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "correctnessDe": {
+            "enum": [
+              "correct",
+              "minor_deviation",
+              "incorrect"
+            ],
+            "type": "string"
+          },
+          "hintLevelUsed": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "matchedElements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "producedTarget": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "enum": [
+              1
+            ],
+            "type": "number"
+          },
+          "shortFeedbackZh": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "producedTarget",
+          "hintLevelUsed",
+          "correctnessDe",
+          "matchedElements",
+          "shortFeedbackZh",
+          "confidence"
+        ],
+        "type": "object"
+      },
+      "RetryAttemptRequest": {
+        "properties": {
+          "utterance": {
+            "properties": {
+              "asrConfidence": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "isFinal": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "modality": {
+                "enum": [
+                  "speech"
+                ],
+                "type": "string"
+              },
+              "occurredAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "overlappedTutorAudioMs": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "role": {
+                "enum": [
+                  "learner"
+                ],
+                "type": "string"
+              },
+              "sourceTrust": {
+                "enum": [
+                  "client_relayed"
+                ],
+                "type": "string"
+              },
+              "speechMs": {
+                "exclusiveMinimum": true,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "transcript": {
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "role",
+              "modality",
+              "transcript",
+              "speechMs",
+              "isFinal",
+              "occurredAt",
+              "sourceTrust"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "utterance"
+        ],
+        "type": "object"
+      },
+      "ReviewResultRequest": {
+        "properties": {
+          "hintLevelUsed": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "modality": {
+            "enum": [
+              "speech",
+              "text"
+            ],
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "unassisted_success",
+              "hinted_success",
+              "failure"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "hintLevelUsed",
+          "modality"
+        ],
+        "type": "object"
+      },
+      "ScenarioRecommendationsResponse": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "cefrMax": {
+                  "enum": [
+                    "A1",
+                    "A2",
+                    "B1",
+                    "B2",
+                    "C1",
+                    "C2",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "cefrMin": {
+                  "enum": [
+                    "A1",
+                    "A2",
+                    "B1",
+                    "B2",
+                    "C1",
+                    "C2",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "estimatedMinutes": {
+                  "exclusiveMinimum": true,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "scenarioKey": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "scenarioVersion": {
+                  "exclusiveMinimum": true,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "titleZh": {
+                  "type": "string"
+                },
+                "whyThisTemplateKeys": {
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 2,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "scenarioKey",
+                "scenarioVersion",
+                "titleZh",
+                "domain",
+                "estimatedMinutes",
+                "cefrMin",
+                "cefrMax",
+                "whyThisTemplateKeys"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "minLength": 1,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "ScenarioSessionResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "learningRulesVersion": {
+            "exclusiveMinimum": true,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "meaningfulSpokenTurns": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scenarioKey": {
+            "type": "string"
+          },
+          "scenarioVersion": {
+            "exclusiveMinimum": true,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "created",
+              "briefed",
+              "roleplay_active",
+              "roleplay_complete",
+              "analysis_pending",
+              "feedback_ready",
+              "retry_active",
+              "completed",
+              "abandoned",
+              "failed_technical",
+              "analysis_failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenarioKey",
+          "scenarioVersion",
+          "state",
+          "meaningfulSpokenTurns",
+          "learningRulesVersion"
+        ],
+        "type": "object"
+      },
+      "SessionAnalysis": {
+        "properties": {
+          "audioQualityObserved": {
+            "enum": [
+              "ok",
+              "noisy",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "comprehensibility": {
+            "enum": [
+              "clear",
+              "mostly_clear",
+              "effortful",
+              "often_unclear"
+            ],
+            "type": "string"
+          },
+          "errorOccurrences": {
+            "items": {
+              "properties": {
+                "blockedCommunication": {
+                  "type": "boolean"
+                },
+                "category": {
+                  "$ref": "#/components/schemas/ErrorCategory"
+                },
+                "confidence": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "correctedDe": {
+                  "type": "string"
+                },
+                "localizationConfidence": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "originalDe": {
+                  "type": "string"
+                },
+                "skillKey": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "sourceTurnIndex": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "category",
+                "skillKey",
+                "originalDe",
+                "correctedDe",
+                "sourceTurnIndex",
+                "confidence",
+                "blockedCommunication"
+              ],
+              "type": "object"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "expressionCandidates": {
+            "items": {
+              "properties": {
+                "confidence": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "hintLevelUsed": {
+                  "maximum": 3,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "lemmaDe": {
+                  "type": "string"
+                },
+                "producedByLearner": {
+                  "type": "boolean"
+                },
+                "sourceTurnIndex": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "lemmaDe",
+                "producedByLearner",
+                "hintLevelUsed",
+                "sourceTurnIndex",
+                "confidence"
+              ],
+              "type": "object"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "feedbackItems": {
+            "items": {
+              "properties": {
+                "category": {
+                  "$ref": "#/components/schemas/ErrorCategory"
+                },
+                "communicationImpact": {
+                  "enum": [
+                    "blocked",
+                    "hindered",
+                    "cosmetic"
+                  ],
+                  "type": "string"
+                },
+                "confidence": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "correctedDe": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "explanationZh": {
+                  "maxLength": 240,
+                  "type": "string"
+                },
+                "naturalAlternativeDe": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "originalDe": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "rank": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        1
+                      ],
+                      "type": "number"
+                    },
+                    {
+                      "enum": [
+                        2
+                      ],
+                      "type": "number"
+                    },
+                    {
+                      "enum": [
+                        3
+                      ],
+                      "type": "number"
+                    }
+                  ]
+                },
+                "relatedOccurrenceIndex": {
+                  "minimum": 0,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "titleZh": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rank",
+                "category",
+                "titleZh",
+                "originalDe",
+                "correctedDe",
+                "explanationZh",
+                "naturalAlternativeDe",
+                "relatedOccurrenceIndex",
+                "communicationImpact",
+                "confidence"
+              ],
+              "type": "object"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "overallConfidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "retryTask": {
+            "properties": {
+              "expectedElementsDe": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              "promptZh": {
+                "type": "string"
+              },
+              "targetExpressionKey": {
+                "nullable": true,
+                "type": "string"
+              },
+              "targetSkillKey": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "targetSkillKey",
+              "targetExpressionKey",
+              "promptZh",
+              "expectedElementsDe"
+            ],
+            "type": "object"
+          },
+          "satisfiedSemanticChecks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schemaVersion": {
+            "enum": [
+              1
+            ],
+            "type": "number"
+          },
+          "skillEvidence": {
+            "items": {
+              "properties": {
+                "confidence": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "hintLevel": {
+                  "maximum": 3,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/LearningEvidenceKind"
+                },
+                "skillKey": {
+                  "type": "string"
+                },
+                "sourceTurnIndex": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "skillKey",
+                "kind",
+                "hintLevel",
+                "sourceTurnIndex",
+                "confidence"
+              ],
+              "type": "object"
+            },
+            "maxItems": 12,
+            "type": "array"
+          },
+          "strength": {
+            "properties": {
+              "explanation": {
+                "type": "string"
+              },
+              "quoteDe": {
+                "maxLength": 160,
+                "type": "string"
+              },
+              "skillKey": {
+                "nullable": true,
+                "type": "string"
+              },
+              "sourceTurnIndex": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "skillKey",
+              "quoteDe",
+              "explanation",
+              "sourceTurnIndex"
+            ],
+            "type": "object"
+          },
+          "taskSuccess": {
+            "enum": [
+              "full",
+              "partial",
+              "not_achieved"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "taskSuccess",
+          "satisfiedSemanticChecks",
+          "strength",
+          "errorOccurrences",
+          "feedbackItems",
+          "expressionCandidates",
+          "skillEvidence",
+          "retryTask",
+          "comprehensibility",
+          "audioQualityObserved",
+          "overallConfidence",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "SessionFeedbackResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "correctedDe": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "explanationZh": {
+                  "maxLength": 240,
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "naturalAlternativeDe": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "originalDe": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "rank": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        1
+                      ],
+                      "type": "number"
+                    },
+                    {
+                      "enum": [
+                        2
+                      ],
+                      "type": "number"
+                    },
+                    {
+                      "enum": [
+                        3
+                      ],
+                      "type": "number"
+                    }
+                  ]
+                },
+                "titleZh": {
+                  "type": "string"
+                },
+                "userRating": {
+                  "enum": [
+                    "helpful",
+                    "not_helpful",
+                    "not_an_error",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "rank",
+                "titleZh",
+                "explanationZh",
+                "originalDe",
+                "correctedDe",
+                "naturalAlternativeDe"
+              ],
+              "type": "object"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "retryTask": {
+            "properties": {
+              "expectedElementsDe": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              "promptZh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "promptZh",
+              "expectedElementsDe"
+            ],
+            "type": "object"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "strength": {
+            "properties": {
+              "quoteDe": {
+                "maxLength": 160,
+                "type": "string"
+              },
+              "titleZh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "titleZh",
+              "quoteDe"
+            ],
+            "type": "object"
+          },
+          "taskSuccess": {
+            "enum": [
+              "full",
+              "partial",
+              "not_achieved",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "taskSuccess",
+          "strength",
+          "items",
+          "retryTask"
+        ],
+        "type": "object"
+      },
+      "SessionUsageRequest": {
+        "properties": {
+          "learnerAudioSeconds": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "turnCount": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tutorAudioSeconds": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "learnerAudioSeconds",
+          "tutorAudioSeconds",
+          "turnCount"
+        ],
+        "type": "object"
+      },
+      "SubmitUtteranceRequest": {
+        "properties": {
+          "asrConfidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "isFinal": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "modality": {
+            "enum": [
+              "speech",
+              "text"
+            ],
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "overlappedTutorAudioMs": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "learner"
+            ],
+            "type": "string"
+          },
+          "sourceTrust": {
+            "enum": [
+              "client_relayed"
+            ],
+            "type": "string"
+          },
+          "speechMs": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transcript": {
+            "maxLength": 10000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "modality",
+          "transcript",
+          "speechMs",
+          "isFinal",
+          "occurredAt",
+          "sourceTrust"
+        ],
+        "type": "object"
+      },
+      "SubmitUtteranceResponse": {
+        "properties": {
+          "countsTowardTurnMinimum": {
+            "type": "boolean"
+          },
+          "evidenceEligible": {
+            "type": "boolean"
+          },
+          "meaningfulSpokenTurns": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "messageId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "utteranceClass": {
+            "enum": [
+              "noise",
+              "minimal",
+              "meaningful",
+              "substantive"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageId",
+          "utteranceClass",
+          "countsTowardTurnMinimum",
+          "evidenceEligible",
+          "meaningfulSpokenTurns"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "AI Tutor API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/v1/baseline-sessions": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BaselineSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaselineAssessment"
+                }
+              }
+            },
+            "description": "Baseline assessment"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Record a baseline speaking sample"
+      }
+    },
+    "/v1/daily-missions/today": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyMissionResponse"
+                }
+              }
+            },
+            "description": "One mission for the learner's local date"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Get or create today's Daily Mission"
+      }
+    },
+    "/v1/entitlements": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementsResponse"
+                }
+              }
+            },
+            "description": "Entitlements"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Current entitlement window"
+      }
+    },
+    "/v1/feedback/{feedbackItemId}/rating": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedbackItemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRatingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Recorded"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Rate feedback"
+      }
+    },
+    "/v1/onboarding": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingResponse"
+                }
+              }
+            },
+            "description": "Learner profile created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Complete learner setup"
+      }
+    },
+    "/v1/progress/summary": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressSummaryResponse"
+                }
+              }
+            },
+            "description": "Progress summary"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Progress summary in bands, never raw scores"
+      }
+    },
+    "/v1/review-items/{reviewItemId}/attempts": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewItemId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewResultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Recorded"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Record review result"
+      }
+    },
+    "/v1/review-items/due": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DueReviewResponse"
+                }
+              }
+            },
+            "description": "At most twelve due items"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Bounded due-review queue"
+      }
+    },
+    "/v1/scenario-sessions": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScenarioSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioSessionResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Create a Scenario session"
+      }
+    },
+    "/v1/scenario-sessions/{sessionId}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioSessionResponse"
+                }
+              }
+            },
+            "description": "Session state"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Read Scenario session state"
+      }
+    },
+    "/v1/scenario-sessions/{sessionId}/commands/{command}": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "command",
+            "required": true,
+            "schema": {
+              "enum": [
+                "brief",
+                "start_roleplay",
+                "complete_roleplay",
+                "close_scene_at_duration_limit",
+                "begin_analysis",
+                "publish_feedback",
+                "begin_retry",
+                "complete",
+                "abandon",
+                "fail_technical"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioSessionResponse"
+                }
+              }
+            },
+            "description": "New session state"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Apply a session state-machine command"
+      }
+    },
+    "/v1/scenario-sessions/{sessionId}/feedback": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionFeedbackResponse"
+                }
+              }
+            },
+            "description": "Ranked feedback and retry task"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Read focused post-session feedback"
+      }
+    },
+    "/v1/scenario-sessions/{sessionId}/realtime-call": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RealtimeCallRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealtimeCallResponse"
+                }
+              }
+            },
+            "description": "SDP answer"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Initialize a provider-neutral Realtime WebRTC call"
+      }
+    },
+    "/v1/scenario-sessions/{sessionId}/retry-attempts": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryAttemptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAssessment"
+                }
+              }
+            },
+            "description": "Retry assessment"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Submit a spoken retry attempt"
+      }
+    },
+    "/v1/scenario-sessions/{sessionId}/usage": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionUsageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Heartbeat accepted; advisory only"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Advisory usage heartbeat"
+      }
+    },
+    "/v1/scenario-sessions/{sessionId}/utterances": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitUtteranceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitUtteranceResponse"
+                }
+              }
+            },
+            "description": "Classified utterance"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Submit a finalized utterance for server-side classification"
+      }
+    },
+    "/v1/scenarios/recommendations": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioRecommendationsResponse"
+                }
+              }
+            },
+            "description": "Ranked scenarios"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Ranked Scenario recommendations"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.example.invalid"
+    }
+  ]
+}

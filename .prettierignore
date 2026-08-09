@@ -2,6 +2,7 @@ node_modules
 dist
 .expo
 package-lock.json
+packages/contracts/openapi.json
 *.sql
 .claude
 content

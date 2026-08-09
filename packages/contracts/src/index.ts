@@ -1,1 +1,2 @@
-export const contractsPackage = "@ai-tutor/contracts" as const;
+export * from "./schemas.js";
+export * from "./openapi.js";
