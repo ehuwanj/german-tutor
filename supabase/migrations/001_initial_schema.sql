@@ -117,7 +117,36 @@ $$;
 create or replace function forbid_update_delete() returns trigger
 language plpgsql as $$
 begin
+  -- Referential actions execute in a nested trigger. Permit those so account
+  -- deletion can cascade/anonymize without turning an audit table into an
+  -- undeletable blocker. Direct UPDATE/DELETE reaches depth 1 and is rejected.
+  if pg_trigger_depth() > 1 then
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
+  end if;
+  -- Retention is still deletion, not mutation: the dedicated deletion worker
+  -- may purge rows after their documented retention period when it has an
+  -- explicit DELETE grant. It never receives UPDATE on append-only tables.
+  if tg_op = 'DELETE' and current_user = 'app_deletion' then
+    return old;
+  end if;
   raise exception 'table %.% is append-only', tg_table_schema, tg_table_name;
+end
+$$;
+
+-- Protects immutable snapshot columns while allowing the rest of a row to
+-- follow its explicit state machine.
+create or replace function forbid_column_update() returns trigger
+language plpgsql as $$
+declare
+  column_name text := tg_argv[0];
+begin
+  if to_jsonb(old) -> column_name is distinct from to_jsonb(new) -> column_name then
+    raise exception 'column %.%.% is immutable', tg_table_schema, tg_table_name, column_name;
+  end if;
+  return new;
 end
 $$;
 
@@ -337,9 +366,18 @@ create table scenario_sessions (
     check (state <> 'completed' or completed_at is not null)
 );
 
+-- Composite parent keys are referenced by every denormalized user-owned child.
+-- This makes an ownership mismatch impossible even for a bypass-RLS backend.
+alter table scenario_sessions add constraint scenario_sessions_id_user_unique
+  unique (id, user_id);
+
 create trigger trg_scenario_sessions_updated_at
   before update on scenario_sessions
   for each row execute function set_updated_at();
+
+create trigger trg_scenario_sessions_version_immutable
+  before update on scenario_sessions
+  for each row execute function forbid_column_update('scenario_version');
 
 -- Enforces "one active speaking session per user" from docs/15 §4.1 in the
 -- database, because credential issuance is the only chokepoint the server has.
@@ -814,20 +852,117 @@ create unique index uniq_daily_notification_per_local_date
 
 create table deletion_audit (
   id uuid primary key default gen_random_uuid(),
+  request_id uuid not null,
   subject_user_id uuid not null,
   request_kind text not null
     check (request_kind in ('account_deletion','learning_history_reset','audio_purge','transcript_purge')),
-  requested_at timestamptz not null default now(),
-  completed_at timestamptz,
+  event_kind text not null
+    check (event_kind in ('requested','in_progress','completed','failed')),
+  recorded_at timestamptz not null default now(),
   category_counts jsonb not null default '{}'::jsonb,
   processor_confirmations jsonb not null default '{}'::jsonb,
-  status text not null default 'requested'
-    check (status in ('requested','in_progress','completed','failed'))
+  error_code text,
+  unique (request_id, event_kind)
 );
 
 create trigger trg_deletion_audit_append_only
-  before delete on deletion_audit
+  before update or delete on deletion_audit
   for each row execute function forbid_update_delete();
+
+-- ---------------------------------------------------------------------------
+-- Ownership-consistent parent/child relationships
+--
+-- RLS is not a defense against the privileged API/background roles. These
+-- composite keys ensure a child cannot name user B while referencing a parent
+-- belonging to user A. Existing single-column foreign keys retain their
+-- lifecycle behavior; these constraints add the ownership invariant.
+-- ---------------------------------------------------------------------------
+
+alter table conversations add constraint conversations_id_user_unique unique (id, user_id);
+alter table messages add constraint messages_id_user_unique unique (id, user_id);
+alter table session_analyses add constraint session_analyses_id_user_unique unique (id, user_id);
+alter table error_occurrences add constraint error_occurrences_id_user_unique unique (id, user_id);
+alter table ai_executions add constraint ai_executions_id_user_unique unique (id, user_id);
+alter table daily_missions add constraint daily_missions_id_user_unique unique (id, user_id);
+
+alter table scenario_objective_checks add constraint objective_checks_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table conversations add constraint conversations_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table messages add constraint messages_conversation_owner_fk
+  foreign key (conversation_id, user_id) references conversations(id, user_id) on delete cascade;
+alter table hint_events add constraint hint_events_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table session_analyses add constraint session_analyses_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table error_occurrences add constraint error_occurrences_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table error_occurrences add constraint error_occurrences_analysis_owner_fk
+  foreign key (session_analysis_id, user_id) references session_analyses(id, user_id) on delete cascade;
+alter table error_occurrences add constraint error_occurrences_message_owner_fk
+  foreign key (source_message_id, user_id) references messages(id, user_id) on delete set null (source_message_id);
+alter table scenario_objective_checks add constraint objective_checks_message_owner_fk
+  foreign key (source_message_id, user_id) references messages(id, user_id) on delete set null (source_message_id);
+alter table learning_evidence add constraint learning_evidence_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table learning_evidence add constraint learning_evidence_analysis_owner_fk
+  foreign key (session_analysis_id, user_id) references session_analyses(id, user_id) on delete cascade;
+alter table learning_evidence add constraint learning_evidence_message_owner_fk
+  foreign key (source_message_id, user_id) references messages(id, user_id) on delete set null (source_message_id);
+alter table learning_evidence add constraint learning_evidence_occurrence_owner_fk
+  foreign key (error_occurrence_id, user_id) references error_occurrences(id, user_id) on delete cascade;
+alter table feedback_items add constraint feedback_items_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table feedback_items add constraint feedback_items_analysis_owner_fk
+  foreign key (session_analysis_id, user_id) references session_analyses(id, user_id) on delete cascade;
+alter table feedback_items add constraint feedback_items_occurrence_owner_fk
+  foreign key (error_occurrence_id, user_id) references error_occurrences(id, user_id) on delete set null (error_occurrence_id);
+alter table review_items add constraint review_items_session_owner_fk
+  foreign key (origin_scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete set null (origin_scenario_session_id);
+alter table daily_missions add constraint daily_missions_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete set null (scenario_session_id);
+alter table assessments add constraint assessments_session_owner_fk
+  foreign key (source_scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete set null (source_scenario_session_id);
+alter table audio_assets add constraint audio_assets_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table audio_assets add constraint audio_assets_message_owner_fk
+  foreign key (message_id, user_id) references messages(id, user_id) on delete set null (message_id);
+alter table ai_executions add constraint ai_executions_session_has_owner
+  check (scenario_session_id is null or user_id is not null);
+alter table ai_executions add constraint ai_executions_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete set null (scenario_session_id);
+alter table ai_output_quarantine add constraint quarantine_session_has_owner
+  check (scenario_session_id is null or user_id is not null);
+alter table ai_output_quarantine add constraint quarantine_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete cascade;
+alter table ai_output_quarantine add constraint quarantine_execution_owner_fk
+  foreign key (ai_execution_id, user_id) references ai_executions(id, user_id) on delete set null (ai_execution_id);
+alter table learner_state_mutations add constraint state_mutations_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete set null (scenario_session_id);
+alter table learner_state_mutations add constraint state_mutations_analysis_owner_fk
+  foreign key (session_analysis_id, user_id) references session_analyses(id, user_id) on delete set null (session_analysis_id);
+alter table usage_ledger add constraint usage_ledger_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete set null (scenario_session_id);
+alter table usage_reconciliations add constraint usage_reconciliations_session_owner_fk
+  foreign key (scenario_session_id, user_id) references scenario_sessions(id, user_id) on delete set null (scenario_session_id);
+alter table notification_sends add constraint notification_sends_mission_owner_fk
+  foreign key (daily_mission_id, user_id) references daily_missions(id, user_id) on delete set null (daily_mission_id);
+
+-- The bucket is private. Clients never receive an object policy; the Node API
+-- uses a privileged Storage client to issue single-purpose signed URLs capped
+-- at five minutes (docs/16 section 12).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'learner-audio',
+  'learner-audio',
+  false,
+  10485760,
+  array['audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/webm']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 -- ---------------------------------------------------------------------------
 -- Indexes
@@ -921,6 +1056,90 @@ create policy ai_executions_owner_read on ai_executions
 -- Deletion audit is operator-only: no policy is granted, so RLS denies all
 -- access to `authenticated` while the table stays readable to the privileged backend role.
 alter table deletion_audit enable row level security;
+alter table deletion_audit force row level security;
+
+alter table ai_executions force row level security;
+
+-- The Data API receives only the capabilities explicitly declared here. RLS
+-- then narrows authenticated SELECTs to the JWT owner. Anonymous users receive
+-- no table privileges at all.
+revoke all on all tables in schema public from anon, authenticated;
+grant select on skill_definitions, vocabulary_items, scenario_definitions to authenticated;
+grant select on
+  learner_profiles, learning_goals, skill_states, skill_state_snapshots,
+  vocabulary_states, scenario_sessions, scenario_objective_checks, conversations,
+  messages, hint_events, session_analyses, error_occurrences, error_patterns,
+  learning_evidence, feedback_items, review_items, daily_missions, assessments,
+  audio_assets, ai_executions, ai_output_quarantine, learner_state_mutations,
+  command_idempotency, entitlements, usage_ledger, usage_reconciliations,
+  push_tokens, notification_sends
+to authenticated;
+
+-- Enforceable capability roles for server-side PostgreSQL connections. They
+-- are deliberately NOLOGIN: staging/production provisioning creates separate
+-- login identities and grants exactly one role. Both bypass client RLS, so
+-- every query still requires an explicit user ownership predicate.
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'app_api') then
+    create role app_api nologin noinherit bypassrls;
+  end if;
+  if not exists (select 1 from pg_roles where rolname = 'app_background') then
+    create role app_background nologin noinherit bypassrls;
+  end if;
+  if not exists (select 1 from pg_roles where rolname = 'app_deletion') then
+    create role app_deletion nologin noinherit bypassrls;
+  end if;
+end
+$$;
+
+-- The migration/operator identity provisions runtime login roles and is also
+-- used by local pgTAP to exercise the exact capability roles. NOINHERIT means
+-- these grants confer nothing until an explicit SET ROLE.
+grant app_api, app_background, app_deletion to postgres;
+
+grant usage on schema public to app_api, app_background, app_deletion;
+grant usage, select on all sequences in schema public to app_api, app_background, app_deletion;
+grant execute on function set_updated_at() to app_api, app_background, app_deletion;
+grant execute on function forbid_update_delete() to app_api, app_background, app_deletion;
+grant execute on function forbid_column_update() to app_api, app_background, app_deletion;
+
+grant select on skill_definitions, vocabulary_items, scenario_definitions to app_api, app_background;
+grant select, insert, update, delete on
+  learner_profiles, learning_goals, skill_states, vocabulary_states,
+  scenario_sessions, scenario_objective_checks, conversations, messages,
+  hint_events, feedback_items, review_items, daily_missions, assessments,
+  audio_assets, command_idempotency, entitlements, push_tokens
+to app_api;
+grant select on
+  skill_state_snapshots, session_analyses, error_occurrences, error_patterns,
+  learning_evidence, ai_executions, ai_output_quarantine,
+  learner_state_mutations, usage_ledger, usage_reconciliations,
+  notification_sends, deletion_audit
+to app_api;
+
+grant select, insert, update on
+  skill_states, skill_state_snapshots, vocabulary_states, scenario_sessions,
+  scenario_objective_checks, session_analyses, error_occurrences, error_patterns,
+  learning_evidence, feedback_items, review_items, daily_missions, assessments,
+  audio_assets, ai_output_quarantine, command_idempotency, entitlements,
+  usage_reconciliations, notification_sends, push_tokens
+to app_background;
+grant select, insert on
+  ai_executions, learner_state_mutations, usage_ledger, deletion_audit
+to app_background;
+grant select on learner_profiles, conversations, messages to app_background;
+
+-- Retention/deletion is isolated from both request handling and learning jobs.
+-- This role can remove only expiring source/operational data and can append
+-- lifecycle audit events. It cannot mutate learner state or feedback.
+grant select on learner_profiles, scenario_sessions to app_deletion;
+grant select, update, delete on audio_assets to app_deletion;
+grant select, delete on
+  messages, conversations, ai_output_quarantine, command_idempotency,
+  ai_executions, usage_ledger
+to app_deletion;
+grant select, insert on deletion_audit to app_deletion;
 
 -- ---------------------------------------------------------------------------
 -- Notes for the implementer

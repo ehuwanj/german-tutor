@@ -1,0 +1,2 @@
+-- Content seeding is implemented later. Keep local resets deterministic without
+-- inserting application rows here.

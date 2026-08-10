@@ -3,6 +3,7 @@ dist
 .expo
 package-lock.json
 packages/contracts/openapi.json
+supabase/.temp/
 *.sql
 .claude
 content
