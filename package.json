@@ -34,6 +34,7 @@
     "test:db": "supabase test db",
     "test:storage": "node scripts/test-storage.mjs",
     "test:step4": "npm run db:reset && npm run test:db && npm run test:storage",
+    "test:step5": "npm run db:reset && cross-env STEP5_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres npm run test --workspace=@ai-tutor/data-supabase",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "validate:docs": "node scripts/validate-doc-links.mjs",
     "validate:content": "node scripts/validate-content.mjs",
@@ -44,6 +45,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.13.3",
+    "cross-env": "^10.1.0",
     "eslint": "10.0.1",
     "eslint-config-prettier": "10.1.8",
     "globals": "17.9.0",

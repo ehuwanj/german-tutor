@@ -10,9 +10,18 @@
     }
   },
   "scripts": {
+    "prebuild": "npm run build --workspace=@ai-tutor/domain",
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "pretest": "npm run build --workspace=@ai-tutor/domain",
     "test": "vitest run --passWithNoTests",
+    "pretypecheck": "npm run build --workspace=@ai-tutor/domain",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ai-tutor/domain": "^0.1.0",
+    "@types/pg": "^8.15.5",
+    "kysely": "^0.28.8",
+    "pg": "^8.16.3"
   }
 }

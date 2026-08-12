@@ -133,6 +133,50 @@ export function applyEvidence(
   };
 }
 
+/**
+ * Applies an already-normalized signed evidence weight during persistence
+ * replay. The transaction stores the effective weight and whether the item was
+ * independent, so replay never needs to reconstruct provider-era inputs.
+ */
+export function applyEffectiveEvidence(
+  current: MasteryEstimate,
+  effectiveWeight: number,
+  independent: boolean,
+): MasteryEstimate {
+  const magnitude = Math.abs(effectiveWeight);
+  if (magnitude === 0) {
+    return { ...current, evidenceCount: current.evidenceCount + 1 };
+  }
+  const alpha =
+    rules.alphaBase +
+    rules.alphaConfidenceSpan * (1 - current.estimateConfidence);
+  const mastery =
+    effectiveWeight > 0
+      ? current.mastery + alpha * magnitude * (1 - current.mastery)
+      : current.mastery - alpha * magnitude * current.mastery;
+  const independence = independent ? 1 : rules.dependentEvidenceFactor;
+  return {
+    mastery: clamp(mastery, rules.masteryMin, rules.masteryMax),
+    estimateConfidence: Math.min(
+      rules.confidenceMax,
+      current.estimateConfidence +
+        rules.confidenceGainPerEvidence * magnitude * independence,
+    ),
+    evidenceCount: current.evidenceCount + 1,
+  };
+}
+
+export function recomputeMasteryFromEffectiveEvidence(
+  seed: MasteryEstimate,
+  chain: readonly { effectiveWeight: number; independent: boolean }[],
+): MasteryEstimate {
+  return chain.reduce(
+    (state, item) =>
+      applyEffectiveEvidence(state, item.effectiveWeight, item.independent),
+    seed,
+  );
+}
+
 /** Text input may never masquerade as one of the persisted spoken evidence kinds. */
 export function isEvidenceModalityCompatible(
   input: Pick<EvidenceApplication, "kind" | "modality">,

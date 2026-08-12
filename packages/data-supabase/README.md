@@ -1,7 +1,15 @@
 # Supabase data adapter
 
 Supabase/Postgres persistence boundary. SQL migrations are the only schema
-authority; Kysely repositories begin in Step 5.
+authority. `src/database.ts` is the maintained query-type projection of that
+migration; it must change in the same pull request as any table or column used by
+the adapter. Kysely never creates or migrates schema.
+
+All user-owned repository methods require an `OwnershipContext`. The learning
+commit uses one PostgreSQL transaction for analysis, evidence, feedback, review,
+derived skill/vocabulary/error state, audit rows, and the session transition.
+Duplicate analysis versions are absorbed by the database unique constraint;
+duplicate API commands are serialized with a transaction-scoped advisory lock.
 
 ## Local verification
 
@@ -10,6 +18,14 @@ Docker must be running. From the repository root:
 ```text
 npm run db:start
 npm run test:step4
+npm run test:step5
+```
+
+For database-only development where the full local stack is unhealthy, start
+PostgreSQL with:
+
+```text
+npx supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 ```
 
 The reset recreates the database from empty before pgTAP runs constraint,
