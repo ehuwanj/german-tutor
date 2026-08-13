@@ -7,6 +7,7 @@ const config: ApiConfig = {
   HOST: "127.0.0.1",
   PORT: 8080,
   LOG_LEVEL: "silent",
+  EXPOSE_OPENAPI: false,
 };
 const apps: ReturnType<typeof buildApp>[] = [];
 

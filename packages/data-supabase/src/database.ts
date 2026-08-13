@@ -175,7 +175,12 @@ export interface Database {
   };
   daily_missions: OwnedRow & { local_date: string; [key: string]: unknown };
   usage_ledger: OwnedRow & {
-    scenario_session_id: string;
+    scenario_session_id: string | null;
+    // NOT NULL with no default: an insert built from these types fails at runtime
+    // unless the writer supplies them, so they must be declared.
+    source: string;
+    window_start: Timestamp;
+    window_end: Timestamp;
     [key: string]: unknown;
   };
   learner_state_mutations: {
@@ -206,6 +211,247 @@ export interface Database {
     [key: string]: unknown;
   };
 }
+/**
+ * Column names declared in the `Database` interface above, per table.
+ *
+ * The interface's `[key: string]: unknown` index signatures let a partially
+ * declared row typecheck, which also means a column typo or a renamed column
+ * produces no type error. This list is the input to the schema-drift test, which
+ * compares it against `information_schema` in a real database and fails in both
+ * directions — declared-but-absent, and required-but-undeclared.
+ *
+ * Keep it in sync when editing `Database`. A generated-types step would remove the
+ * need for both this list and the index signatures; until then, drift is caught by
+ * test rather than by the compiler.
+ */
+export const DATABASE_COLUMNS: Readonly<Record<string, readonly string[]>> =
+  Object.freeze({
+    learner_profiles: ["user_id"],
+    scenario_definitions: [
+      "id",
+      "scenario_key",
+      "version",
+      "is_active",
+      "content_hash",
+      "title_de",
+      "title_zh",
+      "domain",
+      "cefr_min",
+      "cefr_max",
+      "estimated_minutes",
+      "learner_role",
+      "tutor_role",
+      "setting",
+      "objectives",
+      "success_criteria",
+      "min_meaningful_spoken_turns",
+      "max_duration_seconds",
+      "opening_de",
+      "schema_version",
+    ],
+    scenario_sessions: [
+      "id",
+      "user_id",
+      "scenario_definition_id",
+      "scenario_version",
+      "state",
+      "difficulty_mode",
+      "task_success",
+      "learning_rules_version",
+    ],
+    conversations: ["id", "user_id", "scenario_session_id", "kind"],
+    messages: [
+      "id",
+      "user_id",
+      "conversation_id",
+      "role",
+      "modality",
+      "sequence_no",
+    ],
+    session_analyses: [
+      "id",
+      "user_id",
+      "scenario_session_id",
+      "analysis_version",
+      "prompt_key",
+      "prompt_version",
+      "model_id",
+      "output_schema_version",
+      "learning_rules_version",
+      "task_success",
+      "comprehensibility",
+      "audio_quality_observed",
+      "overall_confidence",
+      "applied_at",
+    ],
+    error_occurrences: [
+      "id",
+      "user_id",
+      "scenario_session_id",
+      "session_analysis_id",
+      "source_message_id",
+      "skill_id",
+      "category",
+      "normalized_key",
+      "original_text",
+      "corrected_text",
+      "confidence",
+      "blocked_communication",
+      "localization_confidence",
+      "disputed",
+      "learning_rules_version",
+      "created_at",
+    ],
+    error_patterns: [
+      "id",
+      "user_id",
+      "normalized_key",
+      "category",
+      "skill_id",
+      "status",
+      "occurrence_count",
+      "distinct_session_count",
+      "disputed_count",
+      "recent_success_count",
+      "mean_confidence",
+      "priority",
+      "example_corrected_text",
+      "first_occurred_at",
+      "last_occurred_at",
+      "last_success_at",
+      "suppressed",
+      "learning_rules_version",
+    ],
+    learning_evidence: [
+      "id",
+      "user_id",
+      "scenario_session_id",
+      "session_analysis_id",
+      "source_message_id",
+      "error_occurrence_id",
+      "skill_id",
+      "vocabulary_item_id",
+      "kind",
+      "hint_level",
+      "raw_weight",
+      "effective_weight",
+      "modality",
+      "confidence",
+      "disputed",
+      "learning_rules_version",
+      "prompt_version",
+      "model_id",
+      "metadata",
+      "created_at",
+    ],
+    skill_states: [
+      "user_id",
+      "skill_id",
+      "mastery",
+      "estimate_confidence",
+      "evidence_count",
+      "trend",
+      "last_practiced_at",
+      "last_unassisted_spoken_success_at",
+      "next_review_at",
+      "learning_rules_version",
+    ],
+    vocabulary_states: [
+      "user_id",
+      "vocabulary_item_id",
+      "stage",
+      "seen_count",
+      "recall_success_count",
+      "spoken_success_count",
+      "spoken_failure_count",
+      "consecutive_spoken_failures",
+      "current_hint_dependency_level",
+      "last_seen_at",
+      "last_produced_at",
+      "next_review_at",
+      "learning_rules_version",
+    ],
+    feedback_items: [
+      "id",
+      "user_id",
+      "scenario_session_id",
+      "session_analysis_id",
+      "error_occurrence_id",
+      "rank",
+      "category",
+      "title_zh",
+      "explanation_zh",
+      "original_text",
+      "corrected_text",
+      "natural_alternative",
+      "communication_impact",
+      "confidence",
+      "user_rating",
+      "rated_at",
+    ],
+    review_items: [
+      "id",
+      "user_id",
+      "source_type",
+      "source_id",
+      "review_type",
+      "skill_id",
+      "vocabulary_item_id",
+      "payload",
+      "interval_index",
+      "due_at",
+      "status",
+      "origin_scenario_session_id",
+      "learning_rules_version",
+    ],
+    daily_missions: [
+      "id",
+      "user_id",
+      "local_date",
+      "mission_type",
+      "target_kind",
+      "reason_template_keys",
+      "reason_params",
+      "selection_rule",
+      "estimated_minutes",
+      "status",
+    ],
+    usage_ledger: [
+      "id",
+      "user_id",
+      "scenario_session_id",
+      "source",
+      "window_start",
+      "window_end",
+    ],
+    learner_state_mutations: [
+      "id",
+      "user_id",
+      "entity_table",
+      "entity_key",
+      "operation",
+      "before_state",
+      "after_state",
+      "cause",
+      "scenario_session_id",
+      "session_analysis_id",
+      "learning_rules_version",
+      "prompt_version",
+      "model_id",
+      "created_at",
+    ],
+    command_idempotency: [
+      "idempotency_key",
+      "user_id",
+      "endpoint",
+      "request_fingerprint",
+      "response_status",
+      "response_body",
+      "state",
+      "completed_at",
+    ],
+  });
+
 export interface DatabaseConfig {
   connectionString: string;
   maxConnections?: number;

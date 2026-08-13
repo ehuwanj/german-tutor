@@ -11,7 +11,17 @@ if (!process.env.STORAGE_TEST_API_URL) {
   const serviceKey = status.SERVICE_ROLE_KEY;
   const anonKey = status.ANON_KEY;
   if (!serviceKey || !anonKey) {
-    throw new Error("Local Supabase API credentials are unavailable");
+    // `supabase db start` brings up only Postgres, which is enough for the SQL and
+    // Step 5 suites but not for Storage. Failing with a raw error here reads like a
+    // broken test; say what is actually missing and how to get it.
+    throw new Error(
+      [
+        "Local Supabase API credentials are unavailable.",
+        "The Storage suite needs the full stack, not just the database container.",
+        "Run `npx supabase start` (not `supabase db start`), then retry `npm run test:storage`.",
+        "To point at an already-running stack instead, set STORAGE_TEST_API_URL.",
+      ].join("\n"),
+    );
   }
 
   const container = "supabase_storage_german-tutor";

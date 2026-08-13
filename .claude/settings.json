@@ -2,10 +2,16 @@
   "permissions": {
     "allow": [
       "Bash(npm *)",
+      "Bash(npm)",
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npm run *)",
       "Bash(npx *)",
       "Bash(docker *)",
       "Bash(node *)",
+      "Bash(node scripts/*)",
       "Bash(git *)",
+      "Bash(cd *)",
       "Bash(grep *)",
       "Bash(rg *)",
       "Bash(head *)",
@@ -28,6 +34,7 @@
       "Bash(true)",
       "Bash(curl *)",
       "Bash(command *)",
+      "Skill(update-config)",
       "Skill(update-config:*)"
     ]
   }

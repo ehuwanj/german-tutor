@@ -23,3 +23,29 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: docker build --file apps/api/Dockerfile --tag ai-tutor-api:ci .
+
+  # The Step 4 and Step 5 suites are the gates that prove the migration applies and
+  # that the learning commit is transactional, idempotent, and ownership-scoped.
+  # They are skipped by `npm test` when no database URL is present, so without this
+  # job they never run in CI and a regression reaches main unnoticed.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase stack
+        run: npx supabase start
+      - name: Step 4 — schema, RLS, privileged roles, storage
+        run: npm run test:step4
+      - name: Step 5 — repositories, transaction, idempotency, drift
+        run: npm run test:step5
+      - name: Fail if the Step 5 suite was skipped
+        run: npm run verify:db-gate
+      - name: Stop local Supabase stack
+        if: always()
+        run: npx supabase stop --no-backup
