@@ -1,0 +1,65 @@
+appId: com.vmate.tutor
+name: Session interruption recovery
+env:
+  # The simulate-network-loss control is compiled in only under this flag, so the
+  # deterministic interruption never exists in a shipped build.
+  EXPO_PUBLIC_E2E: "true"
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: start-onboarding
+- tapOn: "Weiter zur Sprechprobe"
+- tapOn:
+    id: complete-baseline
+- tapOn:
+    id: open-mission
+- tapOn:
+    id: start-session
+
+# Speak twice, then lose the connection mid-session.
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          id: record-turn
+      - tapOn:
+          id: record-turn
+      - waitForAnimationToEnd
+
+- tapOn:
+    id: simulate-network-loss
+# The learner must never be left guessing whether the app is listening.
+- assertVisible: "Verbindung wird wiederhergestellt"
+# Recording must be unavailable while disconnected.
+- assertVisible:
+    id: record-turn
+    enabled: false
+
+- tapOn:
+    id: recover-session
+- assertVisible: "Bereit – tippe zum Sprechen"
+
+# Progress survives the interruption: the two earlier turns still count, so three
+# remain of the Scenario's five.
+- assertVisible: "3 Beiträge fehlen"
+
+# Finish the remaining turns and confirm the loop still closes.
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: record-turn
+      - tapOn:
+          id: record-turn
+      - waitForAnimationToEnd
+- tapOn:
+    id: finish-session
+- assertVisible: "Aufgabe geschafft"
+
+# The hint ladder and captions remain reachable after recovery.
+- tapOn:
+    id: start-retry
+- tapOn:
+    id: submit-retry
+- assertVisible: "Gut angewendet"

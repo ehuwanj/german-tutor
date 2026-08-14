@@ -1,0 +1,34 @@
+appId: com.vmate.tutor
+name: Fake provider learning loop
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: start-onboarding
+- tapOn: "Weiter zur Sprechprobe"
+- tapOn:
+    id: complete-baseline
+- tapOn:
+    id: open-mission
+- tapOn:
+    id: start-session
+
+# Five meaningful spoken turns: housing.apartment_viewing declares
+# minMeaningfulSpokenTurns: 5. Four would leave the finish control disabled.
+- repeat:
+    times: 5
+    commands:
+      - tapOn:
+          id: record-turn
+      - tapOn:
+          id: record-turn
+      - waitForAnimationToEnd
+
+- tapOn:
+    id: finish-session
+- assertVisible: "Aufgabe geschafft"
+- tapOn:
+    id: start-retry
+- tapOn:
+    id: submit-retry
+- assertVisible: "Gut angewendet"
