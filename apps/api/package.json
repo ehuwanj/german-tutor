@@ -13,7 +13,7 @@
     }
   },
   "scripts": {
-    "prebuild": "npm run build --workspace=@ai-tutor/contracts && npm run build --workspace=@ai-tutor/application && npm run build --workspace=@ai-tutor/domain && npm run build --workspace=@ai-tutor/data-supabase",
+    "prebuild": "npm run build --workspace=@ai-tutor/contracts && npm run build --workspace=@ai-tutor/application && npm run build --workspace=@ai-tutor/domain && npm run build --workspace=@ai-tutor/data-supabase && npm run build --workspace=@ai-tutor/providers-openai",
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "dev": "tsx watch src/main.ts",
@@ -28,6 +28,7 @@
     "@ai-tutor/contracts": "^0.1.0",
     "@ai-tutor/data-supabase": "^0.1.0",
     "@ai-tutor/domain": "^0.1.0",
+    "@ai-tutor/providers-openai": "^0.1.0",
     "@fastify/rate-limit": "^10.3.0",
     "fastify": "5.11.3",
     "jose": "^6.1.3",

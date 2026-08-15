@@ -9,6 +9,7 @@ import {
   FakeRealtimeVoiceProvider,
   rawAnalysisFixture,
 } from "@ai-tutor/application";
+import type { RealtimeVoiceProvider } from "@ai-tutor/application";
 
 export interface FakeSession {
   id: string;
@@ -32,7 +33,7 @@ export class FakeLifecycleStore {
     string,
     { fingerprint: string; status: number; body: unknown }
   >();
-  realtime = new FakeRealtimeVoiceProvider();
+  realtime: RealtimeVoiceProvider = new FakeRealtimeVoiceProvider();
   analysis = new FakePedagogyAnalysisProvider();
   async completeProfile(userId: string, _input: unknown): Promise<void> {
     void _input;

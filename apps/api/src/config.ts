@@ -14,6 +14,17 @@ const environmentSchema = z
     SUPABASE_JWT_ISSUER: z.string().url().optional(),
     EXPOSE_OPENAPI: z.coerce.boolean().default(false),
     DATABASE_URL: z.string().url().optional(),
+    OPENAI_API_KEY: z.string().min(20).optional(),
+    OPENAI_REALTIME_MODEL: z.string().optional(),
+    OPENAI_REALTIME_VOICE: z.string().optional(),
+    OPENAI_REALTIME_BASE_URL: z.string().url().optional(),
+    OPENAI_REALTIME_INSTRUCTIONS: z.string().min(20).optional(),
+    OPENAI_REALTIME_MAX_OUTPUT_TOKENS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(4096)
+      .optional(),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV === "production" && !value.DATABASE_URL) {

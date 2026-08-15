@@ -9,7 +9,13 @@
       "default": "./dist/index.js"
     }
   },
+  "dependencies": {
+    "@ai-tutor/application": "*",
+    "@ai-tutor/contracts": "*"
+  },
   "scripts": {
+    "pretest": "npm run build --workspace=@ai-tutor/application",
+    "pretypecheck": "npm run build --workspace=@ai-tutor/application",
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "test": "vitest run --passWithNoTests",

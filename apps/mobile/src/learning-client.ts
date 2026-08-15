@@ -6,7 +6,15 @@ export interface LearningClient {
   submitBaseline(speechSeconds: number): Promise<void>;
   getMission(): Promise<Mission>;
   createSession(scenarioKey: string): Promise<string>;
-  submitSpeech(sessionId: string, transcript: string): Promise<string>;
+  initializeRealtime(
+    sessionId: string,
+    sdpOffer: string,
+  ): Promise<{ callId: string; sdpAnswer: string }>;
+  submitSpeech(
+    sessionId: string,
+    transcript: string,
+    speechMs?: number,
+  ): Promise<string>;
   completeRoleplay(sessionId: string): Promise<Feedback>;
   submitRetry(sessionId: string, transcript: string): Promise<boolean>;
   rateFeedback(
@@ -57,8 +65,13 @@ export class FakeLearningClient implements LearningClient {
     await delay();
     return "session-1";
   }
-  async submitSpeech(_sessionId: string, transcript: string) {
-    this.spokenSeconds += 3;
+  async initializeRealtime(_sessionId: string, sdpOffer: string) {
+    void _sessionId;
+    await delay();
+    return { callId: "fake-call", sdpAnswer: `fake-answer:${sdpOffer}` };
+  }
+  async submitSpeech(_sessionId: string, transcript: string, speechMs = 3000) {
+    this.spokenSeconds += speechMs / 1000;
     await delay();
     return transcript.includes("Nebenkosten")
       ? "Ja. Die Nebenkosten sind in der Warmmiete enthalten. Wann möchten Sie einziehen?"
@@ -224,7 +237,17 @@ export class HttpLearningClient implements LearningClient {
       },
     );
   }
-  async submitSpeech(sessionId: string, transcript: string) {
+  async initializeRealtime(sessionId: string, sdpOffer: string) {
+    return this.request<{ callId: string; sdpAnswer: string }>(
+      `/v1/scenario-sessions/${sessionId}/realtime-call`,
+      {
+        method: "POST",
+        headers: { "idempotency-key": `realtime-${sessionId}-${Date.now()}` },
+        body: JSON.stringify({ sdpOffer }),
+      },
+    );
+  }
+  async submitSpeech(sessionId: string, transcript: string, speechMs = 0) {
     await this.request(`/v1/scenario-sessions/${sessionId}/utterances`, {
       method: "POST",
       headers: { "idempotency-key": `turn-${Date.now()}` },
@@ -232,7 +255,7 @@ export class HttpLearningClient implements LearningClient {
         role: "learner",
         modality: "speech",
         transcript,
-        speechMs: 3000,
+        speechMs,
         isFinal: true,
         occurredAt: new Date().toISOString(),
         sourceTrust: "client_relayed",

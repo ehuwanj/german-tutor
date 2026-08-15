@@ -7,6 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/provider-contract.d.ts",
+      "default": "./dist/testing/provider-contract.js"
     }
   },
   "scripts": {

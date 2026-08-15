@@ -37,6 +37,7 @@ import {
 } from "./auth.js";
 import { FakeLifecycleStore, type FakeSession } from "./fake-store.js";
 import type { JsonValue } from "@ai-tutor/data-supabase";
+import type { RealtimeVoiceProvider } from "@ai-tutor/application";
 
 interface FakeFeedbackAnalysis {
   taskSuccess: "full" | "partial" | "not_achieved";
@@ -58,6 +59,8 @@ export interface BuildAppOptions {
   authVerifier?: AuthVerifier;
   store?: FakeLifecycleStore;
   commandExecutor?: CommandExecutor;
+  realtimeProvider?: RealtimeVoiceProvider;
+  realtimeInstructions?: (scenarioKey: string) => string;
 }
 export interface CommandExecutor {
   execute(
@@ -87,7 +90,10 @@ export function buildApp({
   }),
   store = new FakeLifecycleStore(),
   commandExecutor,
+  realtimeProvider,
+  realtimeInstructions,
 }: BuildAppOptions): FastifyInstance {
+  if (realtimeProvider) store.realtime = realtimeProvider;
   const app = Fastify({
     logger:
       config.NODE_ENV === "test"
@@ -304,11 +310,19 @@ export function buildApp({
       const { sessionId } = parse(uuidParams, request.params);
       const body = parse(RealtimeCallRequestSchema, request.body);
       const result = await mutation(request, userId, async () => {
-        await store.requireSession(userId, sessionId);
+        const session = await store.requireSession(userId, sessionId);
         const call = await store.realtime.initializeCall({
           sessionId,
           sdpOffer: body.sdpOffer,
-          safeConfiguration: { maxOutputTokens: 256 },
+          safeConfiguration: {
+            ...(config.OPENAI_REALTIME_INSTRUCTIONS || realtimeInstructions
+              ? {
+                  instructions:
+                    config.OPENAI_REALTIME_INSTRUCTIONS ??
+                    realtimeInstructions?.(session.scenarioKey),
+                }
+              : {}),
+          },
         });
         return {
           status: 200,

@@ -1,58 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  analysisProviderContract,
+  realtimeProviderContract,
+} from "../src/testing/provider-contract.js";
+import {
   FakePedagogyAnalysisProvider,
   FakeRealtimeVoiceProvider,
   ProviderError,
-  type PedagogyAnalysisProvider,
-  type RealtimeVoiceProvider,
 } from "../src/index.js";
 
-export function realtimeProviderContract(
-  name: string,
-  create: () => RealtimeVoiceProvider,
-): void {
-  describe(`${name} realtime provider contract`, () => {
-    it("returns an opaque call id and SDP answer", async () => {
-      const provider = create();
-      const call = await provider.initializeCall({
-        sessionId: "session-1",
-        sdpOffer: "offer",
-        safeConfiguration: { language: "de" },
-      });
-      expect(call.callId).not.toContain("session-1");
-      expect(call.sdpAnswer).toContain("offer");
-    });
-    it("emits provider-neutral finalized events", async () => {
-      const events = [];
-      for await (const event of create().normalizedEvents("call-1"))
-        events.push(event);
-      expect(events.length).toBeGreaterThan(0);
-      expect(events.every((event) => event.isFinal)).toBe(true);
-    });
-    it("supports cancellation and idempotent call closure", async () => {
-      const provider = create();
-      await provider.cancelResponse("call-1");
-      await provider.closeCall("call-1");
-      await provider.closeCall("call-1");
-    });
-  });
-}
-export function analysisProviderContract(
-  name: string,
-  create: () => PedagogyAnalysisProvider,
-): void {
-  describe(`${name} analysis provider contract`, () => {
-    it("returns schema-versioned structured analysis", async () => {
-      const result = await create().analyzeSession({
-        scenarioSessionId: "s1",
-        analysisVersion: "p1.0:1:1",
-        transcript: [],
-      });
-      expect(result.schemaVersion).toBe(1);
-      expect(result.retryTask.promptZh.length).toBeGreaterThan(0);
-    });
-  });
-}
 realtimeProviderContract("fake", () => new FakeRealtimeVoiceProvider());
 analysisProviderContract("fake", () => new FakePedagogyAnalysisProvider());
 

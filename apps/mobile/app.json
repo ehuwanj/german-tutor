@@ -7,8 +7,17 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "plugins": ["expo-router"],
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.vmate.tutor" },
-    "android": { "package": "com.vmate.tutor" },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vmate.tutor",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "vmate benötigt das Mikrofon für deine deutschen Sprechübungen."
+      }
+    },
+    "android": {
+      "package": "com.vmate.tutor",
+      "permissions": ["RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"]
+    },
     "web": { "bundler": "metro", "output": "static" },
     "experiments": { "typedRoutes": true }
   }

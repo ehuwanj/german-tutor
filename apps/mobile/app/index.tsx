@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useReducer, useState } from "react";
+import { useMemo, useReducer, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -13,6 +13,7 @@ import {
 import { learningClient } from "../src/learning-client";
 import { initialSessionState, sessionReducer } from "../src/session-machine";
 import type { AppRoute, Feedback } from "../src/types";
+import type { RealtimeTransport } from "../src/realtime-transport";
 
 const colors = {
   ink: "#14221b",
@@ -121,6 +122,8 @@ export default function HomeScreen() {
   const [cefr, setCefr] = useState("B1");
   const [sessionId, setSessionId] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const realtime = useRef<RealtimeTransport | null>(null);
+  const speechStartedAt = useRef<number | null>(null);
   const [session, dispatch] = useReducer(sessionReducer, initialSessionState);
   const queryClient = useQueryClient();
   const mission = useQuery({
@@ -157,6 +160,64 @@ export default function HomeScreen() {
           initialSessionState.minSpokenTurns,
       });
       go("session");
+    });
+  const connectRealtime = () =>
+    busy.mutate(async () => {
+      const { RealtimeTransport: NativeRealtimeTransport } =
+        await import("../src/realtime-transport");
+      const transport = new NativeRealtimeTransport(
+        (sdpOffer) => learningClient.initializeRealtime(sessionId, sdpOffer),
+        {
+          onState: (state) => {
+            if (state === "reconnecting") dispatch({ type: "NETWORK_LOST" });
+            if (state === "error") dispatch({ type: "FAILED" });
+            if (state === "connected") dispatch({ type: "RETRY" });
+          },
+          onEvent: (event) => {
+            if (event.type === "input_audio_buffer.speech_started") {
+              speechStartedAt.current = Date.now();
+              transport.interrupt();
+            }
+            if (
+              event.type ===
+                "conversation.item.input_audio_transcription.completed" &&
+              typeof event.transcript === "string"
+            ) {
+              dispatch({ type: "SUBMIT_SPEECH", transcript: event.transcript });
+              const speechMs = speechStartedAt.current
+                ? Math.min(
+                    90_000,
+                    Math.max(0, Date.now() - speechStartedAt.current),
+                  )
+                : 0;
+              speechStartedAt.current = null;
+              void learningClient
+                .submitSpeech(sessionId, event.transcript, speechMs)
+                .catch(() => dispatch({ type: "FAILED" }));
+            }
+            if (
+              event.type === "conversation.item.done" &&
+              typeof event.item === "object" &&
+              event.item !== null
+            ) {
+              const item = event.item as {
+                role?: string;
+                content?: Array<{ transcript?: string }>;
+              };
+              const transcript = item.content?.find(
+                (part) => typeof part.transcript === "string",
+              )?.transcript;
+              if (item.role === "assistant" && transcript)
+                dispatch({ type: "AI_RESPONDED", transcript });
+            }
+            if (event.type === "response.done")
+              dispatch({ type: "AI_FINISHED" });
+          },
+          onError: () => dispatch({ type: "FAILED" }),
+        },
+      );
+      realtime.current = transport;
+      await transport.connect();
     });
   const record = () => {
     if (session.voice !== "listening") {
@@ -419,6 +480,20 @@ export default function HomeScreen() {
                 <Text>{hints[session.hintLevel]}</Text>
               </View>
             )}
+            {process.env.EXPO_PUBLIC_USE_REALTIME === "true" &&
+              realtime.current === null && (
+                <Card>
+                  <Text style={styles.cardTitle}>Live-Gespräch verbinden</Text>
+                  <Text style={styles.muted}>
+                    Deine Stimme wird für dieses Rollenspiel von OpenAI
+                    verarbeitet. Die App erhält keinen Anbieter-Schlüssel.
+                  </Text>
+                  <Button
+                    title="Mikrofon freigeben"
+                    onPress={connectRealtime}
+                  />
+                </Card>
+              )}
             <Button
               testID="record-turn"
               title={
@@ -468,9 +543,11 @@ export default function HomeScreen() {
                 secondary
                 title={session.voice === "paused" ? "Fortsetzen" : "Pause"}
                 onPress={() =>
-                  dispatch({
-                    type: session.voice === "paused" ? "RESUME" : "PAUSE",
-                  })
+                  (() => {
+                    const resuming = session.voice === "paused";
+                    realtime.current?.setMicrophoneEnabled(resuming);
+                    dispatch({ type: resuming ? "RESUME" : "PAUSE" });
+                  })()
                 }
               />
               <Button
@@ -484,6 +561,8 @@ export default function HomeScreen() {
                 disabled={!session.canFinish}
                 onPress={() =>
                   busy.mutate(async () => {
+                    await realtime.current?.close();
+                    realtime.current = null;
                     const value =
                       await learningClient.completeRoleplay(sessionId);
                     setFeedback(value);
@@ -495,7 +574,13 @@ export default function HomeScreen() {
             {session.voice === "error" && (
               <Button
                 title="Erneut versuchen"
-                onPress={() => dispatch({ type: "RETRY" })}
+                onPress={() => {
+                  if (realtime.current)
+                    void realtime.current
+                      .reconnect()
+                      .catch(() => dispatch({ type: "FAILED" }));
+                  else dispatch({ type: "RETRY" });
+                }}
               />
             )}
           </>
