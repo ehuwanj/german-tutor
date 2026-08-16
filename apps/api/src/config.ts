@@ -28,6 +28,12 @@ const environmentSchema = z
     OPENAI_ANALYSIS_MODEL: z.string().optional(),
     OPENAI_RETRY_MODEL: z.string().optional(),
     OPENAI_ANALYSIS_BASE_URL: z.string().url().optional(),
+    GOOGLE_CLOUD_PROJECT: z.string().min(1).optional(),
+    GOOGLE_CLOUD_LOCATION: z.enum(["europe-west3", "europe-west4"]).optional(),
+    GOOGLE_CLOUD_TASKS_QUEUE: z.string().min(1).optional(),
+    INTERNAL_HANDLER_BASE_URL: z.string().url().optional(),
+    TASK_SERVICE_ACCOUNT_EMAIL: z.string().email().optional(),
+    TASK_OIDC_AUDIENCE: z.string().url().optional(),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV === "production" && !value.DATABASE_URL) {
@@ -35,6 +41,21 @@ const environmentSchema = z
         code: "custom",
         path: ["DATABASE_URL"],
         message: "DATABASE_URL is required in production",
+      });
+    }
+    const taskFields = [
+      value.GOOGLE_CLOUD_PROJECT,
+      value.GOOGLE_CLOUD_LOCATION,
+      value.GOOGLE_CLOUD_TASKS_QUEUE,
+      value.INTERNAL_HANDLER_BASE_URL,
+      value.TASK_SERVICE_ACCOUNT_EMAIL,
+      value.TASK_OIDC_AUDIENCE,
+    ];
+    if (taskFields.some(Boolean) && !taskFields.every(Boolean)) {
+      context.addIssue({
+        code: "custom",
+        path: ["GOOGLE_CLOUD_PROJECT"],
+        message: "All Google Cloud Tasks settings must be configured together",
       });
     }
   });

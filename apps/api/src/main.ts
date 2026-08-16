@@ -9,12 +9,24 @@ import {
   OpenAiPedagogyAnalysisProvider,
   OpenAiRealtimeVoiceProvider,
 } from "@ai-tutor/providers-openai";
-import { FakePedagogyAnalysisProvider } from "@ai-tutor/application";
+import {
+  FakePedagogyAnalysisProvider,
+  type TaskPort,
+} from "@ai-tutor/application";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRealtimePromptRenderer } from "./realtime-prompt.js";
 import { AnalysisWorkflow } from "./analysis-workflow.js";
 import { AdaptiveLearningService } from "./adaptive-learning.js";
+import {
+  GoogleCloudTasksPort,
+  GoogleMetadataAccessTokenProvider,
+} from "./cloud-tasks.js";
+import {
+  GoogleOidcTaskVerifier,
+  registerInternalTaskRoutes,
+} from "./internal-tasks.js";
+import type { TaskPayload } from "./analysis-workflow.js";
 
 try {
   process.loadEnvFile(resolve(process.cwd(), ".env"));
@@ -40,6 +52,34 @@ const analysisProvider = config.OPENAI_API_KEY
       retryAssessmentInstructions: promptBody("retry-assessment.p1.0.md"),
     })
   : new FakePedagogyAnalysisProvider();
+const cloudTasksEnabled =
+  config.GOOGLE_CLOUD_PROJECT !== undefined &&
+  config.GOOGLE_CLOUD_LOCATION !== undefined &&
+  config.GOOGLE_CLOUD_TASKS_QUEUE !== undefined &&
+  config.INTERNAL_HANDLER_BASE_URL !== undefined &&
+  config.TASK_SERVICE_ACCOUNT_EMAIL !== undefined &&
+  config.TASK_OIDC_AUDIENCE !== undefined;
+const taskPort: TaskPort | undefined = cloudTasksEnabled
+  ? new GoogleCloudTasksPort(
+      {
+        projectId: config.GOOGLE_CLOUD_PROJECT!,
+        location: config.GOOGLE_CLOUD_LOCATION!,
+        queue: config.GOOGLE_CLOUD_TASKS_QUEUE!,
+        handlerBaseUrl: config.INTERNAL_HANDLER_BASE_URL!,
+        serviceAccountEmail: config.TASK_SERVICE_ACCOUNT_EMAIL!,
+        audience: config.TASK_OIDC_AUDIENCE!,
+      },
+      new GoogleMetadataAccessTokenProvider(),
+    )
+  : undefined;
+const analysisWorkflow = database
+  ? new AnalysisWorkflow(
+      database,
+      analysisProvider,
+      config.OPENAI_API_KEY ? analysisModel : "fake-analysis-v1",
+      taskPort,
+    )
+  : undefined;
 const app = buildApp({
   config,
   realtimeInstructions,
@@ -72,15 +112,29 @@ const app = buildApp({
               work(),
             ),
         },
-        pedagogicalClosure: new AnalysisWorkflow(
-          database,
-          analysisProvider,
-          config.OPENAI_API_KEY ? analysisModel : "fake-analysis-v1",
-        ),
+        pedagogicalClosure: analysisWorkflow!,
         adaptiveLearning: new AdaptiveLearningService(database),
       }
     : {}),
 });
+if (
+  cloudTasksEnabled &&
+  analysisWorkflow &&
+  config.TASK_OIDC_AUDIENCE &&
+  config.TASK_SERVICE_ACCOUNT_EMAIL
+) {
+  registerInternalTaskRoutes(
+    app,
+    new GoogleOidcTaskVerifier(
+      config.TASK_OIDC_AUDIENCE,
+      config.TASK_SERVICE_ACCOUNT_EMAIL,
+    ),
+    {
+      "session-analysis": async (payload) =>
+        analysisWorkflow.handleAnalysisTask(payload as TaskPayload),
+    },
+  );
+}
 
 function promptBody(name: string): string {
   const source = readFileSync(

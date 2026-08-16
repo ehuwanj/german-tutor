@@ -7,6 +7,7 @@ import {
   enqueueSessionAnalysis,
   mapAnalysisToLearningCommit,
   type PedagogyAnalysisProvider,
+  type TaskPort,
 } from "@ai-tutor/application";
 import type {
   NormalizedUtteranceContract,
@@ -20,7 +21,7 @@ import {
 } from "@ai-tutor/data-supabase";
 
 type FeedbackResponse = z.infer<typeof SessionFeedbackResponseSchema>;
-type TaskPayload = {
+export type TaskPayload = {
   userId: string;
   scenarioSessionId: string;
   analysisVersion: string;
@@ -56,18 +57,21 @@ interface AnalysisMessageRow {
 /** Production-shaped Step 9 coordinator. Local execution uses the same stable task identity Cloud Tasks will use. */
 export class AnalysisWorkflow {
   private readonly commits: LearningCommitService;
-  private readonly tasks: InProcessTaskPort;
+  private readonly tasks: TaskPort;
 
   constructor(
     private readonly db: Kysely<Database>,
     private readonly provider: PedagogyAnalysisProvider,
     private readonly modelId: string,
+    tasks?: TaskPort,
   ) {
     this.commits = new LearningCommitService(db);
-    this.tasks = new InProcessTaskPort({
-      "session-analysis": async (payload) =>
-        this.analyze(payload as TaskPayload),
-    });
+    this.tasks =
+      tasks ??
+      new InProcessTaskPort({
+        "session-analysis": async (payload) =>
+          this.handleAnalysisTask(payload as TaskPayload),
+      });
   }
 
   enqueue(userId: string, scenarioSessionId: string): Promise<void> {
@@ -190,7 +194,7 @@ export class AnalysisWorkflow {
     return this.commits.rateFeedback(userId, feedbackItemId, rating);
   }
 
-  private async analyze(payload: TaskPayload): Promise<void> {
+  async handleAnalysisTask(payload: TaskPayload): Promise<void> {
     const assembled = await this.assemble(
       payload.userId,
       payload.scenarioSessionId,
