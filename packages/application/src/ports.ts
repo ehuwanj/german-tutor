@@ -98,6 +98,16 @@ export interface AnalysisInput {
   scenarioSessionId: string;
   analysisVersion: string;
   transcript: readonly NormalizedUtteranceContract[];
+  /** The bounded, task-specific context supplied to the analysis prompt. */
+  context?: AnalysisContext;
+  repairInstruction?: string;
+}
+export interface AnalysisContext {
+  scenarioBlock: string;
+  pendingSemanticCheckKeys: readonly string[];
+  allowedSkillKeys: readonly string[];
+  allowedExpressionKeys: readonly string[];
+  targetSummary: string;
 }
 export interface PedagogyAnalysisProvider {
   /**
@@ -112,7 +122,30 @@ export interface PedagogyAnalysisProvider {
   assessRetry(input: {
     scenarioSessionId: string;
     utterance: NormalizedUtteranceContract;
+    retryTask?: {
+      promptZh: string;
+      expectedElementsDe: readonly string[];
+    };
   }): Promise<RetryAssessment>;
+}
+
+export interface AnalysisQuarantinePort {
+  save(input: {
+    scenarioSessionId: string;
+    analysisVersion: string;
+    stage: string;
+    reason: string;
+    path: string;
+    value: unknown;
+  }): Promise<void>;
+}
+
+export interface ValidatedAnalysisCommitPort {
+  commit(input: {
+    scenarioSessionId: string;
+    analysisVersion: string;
+    analysis: SessionAnalysis;
+  }): Promise<{ applied: boolean }>;
 }
 
 export interface ConversationModelProvider {

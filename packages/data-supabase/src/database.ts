@@ -56,7 +56,19 @@ export interface Database {
     comprehensibility: string | null;
     audio_quality_observed: string | null;
     overall_confidence: number | null;
+    strength: Json | null;
+    retry_task: Json | null;
+    satisfied_semantic_checks: Json;
     applied_at: Timestamp;
+  };
+  ai_output_quarantine: OwnedRow & {
+    scenario_session_id: string | null;
+    ai_execution_id: string | null;
+    item_kind: string;
+    reason: string;
+    payload: Json;
+    purge_after: Timestamp;
+    created_at: Timestamp;
   };
   error_occurrences: OwnedRow & {
     scenario_session_id: string;
@@ -282,6 +294,9 @@ export const DATABASE_COLUMNS: Readonly<Record<string, readonly string[]>> =
       "comprehensibility",
       "audio_quality_observed",
       "overall_confidence",
+      "strength",
+      "retry_task",
+      "satisfied_semantic_checks",
       "applied_at",
     ],
     error_occurrences: [
@@ -449,6 +464,17 @@ export const DATABASE_COLUMNS: Readonly<Record<string, readonly string[]>> =
       "response_body",
       "state",
       "completed_at",
+    ],
+    ai_output_quarantine: [
+      "id",
+      "user_id",
+      "scenario_session_id",
+      "ai_execution_id",
+      "item_kind",
+      "reason",
+      "payload",
+      "created_at",
+      "purge_after",
     ],
   });
 

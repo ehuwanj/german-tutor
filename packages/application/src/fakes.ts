@@ -54,6 +54,7 @@ export class FakePedagogyAnalysisProvider implements PedagogyAnalysisProvider {
   async assessRetry(_input: {
     scenarioSessionId: string;
     utterance: NormalizedUtteranceContract;
+    retryTask?: { promptZh: string; expectedElementsDe: readonly string[] };
   }): Promise<RetryAssessment> {
     void _input;
     return RetryAssessmentSchema.parse({

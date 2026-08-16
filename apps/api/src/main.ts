@@ -5,9 +5,15 @@ import {
   createDatabase,
 } from "@ai-tutor/data-supabase";
 import { DatabaseLifecycleStore } from "./database-store.js";
-import { OpenAiRealtimeVoiceProvider } from "@ai-tutor/providers-openai";
+import {
+  OpenAiPedagogyAnalysisProvider,
+  OpenAiRealtimeVoiceProvider,
+} from "@ai-tutor/providers-openai";
+import { FakePedagogyAnalysisProvider } from "@ai-tutor/application";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRealtimePromptRenderer } from "./realtime-prompt.js";
+import { AnalysisWorkflow } from "./analysis-workflow.js";
 
 try {
   process.loadEnvFile(resolve(process.cwd(), ".env"));
@@ -22,6 +28,17 @@ const realtimeInstructions = createRealtimePromptRenderer(
 const database = config.DATABASE_URL
   ? createDatabase({ connectionString: config.DATABASE_URL })
   : undefined;
+const analysisModel = config.OPENAI_ANALYSIS_MODEL ?? "gpt-5.2-2025-12-11";
+const analysisProvider = config.OPENAI_API_KEY
+  ? new OpenAiPedagogyAnalysisProvider({
+      apiKey: config.OPENAI_API_KEY,
+      model: analysisModel,
+      retryModel: config.OPENAI_RETRY_MODEL ?? analysisModel,
+      baseUrl: config.OPENAI_ANALYSIS_BASE_URL ?? "https://eu.api.openai.com",
+      sessionAnalysisInstructions: promptBody("session-analysis.p1.0.md"),
+      retryAssessmentInstructions: promptBody("retry-assessment.p1.0.md"),
+    })
+  : new FakePedagogyAnalysisProvider();
 const app = buildApp({
   config,
   realtimeInstructions,
@@ -54,9 +71,23 @@ const app = buildApp({
               work(),
             ),
         },
+        pedagogicalClosure: new AnalysisWorkflow(
+          database,
+          analysisProvider,
+          config.OPENAI_API_KEY ? analysisModel : "fake-analysis-v1",
+        ),
       }
     : {}),
 });
+
+function promptBody(name: string): string {
+  const source = readFileSync(
+    resolve(process.cwd(), "content", "prompts", name),
+    "utf8",
+  );
+  const closing = source.indexOf("\n---", 4);
+  return closing < 0 ? source : source.slice(closing + 4).trim();
+}
 let shuttingDown = false;
 
 async function shutdown(signal: NodeJS.Signals): Promise<void> {

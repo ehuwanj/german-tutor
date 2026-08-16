@@ -1,6 +1,7 @@
 node_modules
 dist
 .expo
+**/.cxx/
 package-lock.json
 packages/contracts/openapi.json
 supabase/.temp/

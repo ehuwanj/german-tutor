@@ -1203,6 +1203,7 @@
                 "localizationConfidence": {
                   "maximum": 1,
                   "minimum": 0,
+                  "nullable": true,
                   "type": "number"
                 },
                 "originalDe": {

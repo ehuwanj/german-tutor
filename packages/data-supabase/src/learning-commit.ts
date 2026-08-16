@@ -15,7 +15,7 @@ import type {
   VocabularyAttemptKind,
   VocabularyProgress,
 } from "@ai-tutor/domain";
-import type { Kysely, Transaction } from "kysely";
+import { sql, type Kysely, type Transaction } from "kysely";
 import type { Database, JsonValue } from "./database.js";
 import { OwnershipError } from "./repositories.js";
 
@@ -79,6 +79,9 @@ export interface ValidatedLearningCommit {
   comprehensibility?: string;
   audioQualityObserved?: string;
   overallConfidence?: number;
+  strength?: Record<string, JsonValue>;
+  retryTask?: Record<string, JsonValue>;
+  satisfiedSemanticChecks?: string[];
   occurrences: CommitOccurrence[];
   evidence: CommitEvidence[];
   feedback: CommitFeedback[];
@@ -191,6 +194,141 @@ export class LearningCommitService {
       );
     });
   }
+
+  async rateFeedback(
+    userId: string,
+    feedbackItemId: string,
+    rating: "helpful" | "not_helpful" | "not_an_error",
+  ): Promise<void> {
+    if (rating === "not_an_error") {
+      await this.disputeFeedback(userId, feedbackItemId);
+      return;
+    }
+    const updated = await this.db
+      .updateTable("feedback_items")
+      .set({ user_rating: rating, rated_at: new Date() })
+      .where("id", "=", feedbackItemId)
+      .where("user_id", "=", userId)
+      .executeTakeFirst();
+    if (Number(updated.numUpdatedRows) === 0) throw new OwnershipError();
+  }
+
+  async commitRetryEvidence(input: {
+    attemptId: string;
+    userId: string;
+    scenarioSessionId: string;
+    skillId?: string;
+    vocabularyItemId?: string;
+    kind: string;
+    hintLevel: number;
+    rawWeight: number;
+    effectiveWeight: number;
+    modality: "speech" | "text";
+    confidence: number;
+    independent: boolean;
+    learningRulesVersion: number;
+  }): Promise<{ applied: boolean }> {
+    if (!input.skillId && !input.vocabularyItemId)
+      throw new Error("retry evidence requires a learning target");
+    return this.db.transaction().execute(async (trx) => {
+      const existing = await trx
+        .selectFrom("learning_evidence")
+        .select("id")
+        .where("user_id", "=", input.userId)
+        .where("scenario_session_id", "=", input.scenarioSessionId)
+        .where(sql<boolean>`metadata ->> 'retryAttemptId' = ${input.attemptId}`)
+        .executeTakeFirst();
+      if (existing) return { applied: false };
+      const session = await trx
+        .selectFrom("scenario_sessions")
+        .select("id")
+        .where("id", "=", input.scenarioSessionId)
+        .where("user_id", "=", input.userId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!session) throw new OwnershipError();
+      await trx
+        .insertInto("learning_evidence")
+        .values({
+          id: randomUUID(),
+          user_id: input.userId,
+          scenario_session_id: input.scenarioSessionId,
+          session_analysis_id: null,
+          source_message_id: null,
+          error_occurrence_id: null,
+          skill_id: input.skillId ?? null,
+          vocabulary_item_id: input.vocabularyItemId ?? null,
+          kind: input.kind,
+          hint_level: input.hintLevel,
+          raw_weight: input.rawWeight,
+          effective_weight: input.effectiveWeight,
+          modality: input.modality,
+          confidence: input.confidence,
+          disputed: false,
+          learning_rules_version: input.learningRulesVersion,
+          prompt_version: "p1.0",
+          model_id: null,
+          metadata: {
+            independent: input.independent,
+            retryAttemptId: input.attemptId,
+          },
+          created_at: new Date(),
+        })
+        .execute();
+      if (input.skillId)
+        await replaySkillStates(
+          trx,
+          input.userId,
+          "retry_result",
+          input.scenarioSessionId,
+          undefined,
+          undefined,
+          [input.skillId],
+        );
+      if (input.vocabularyItemId)
+        await replayVocabularyStates(
+          trx,
+          input.userId,
+          "retry_result",
+          input.scenarioSessionId,
+          undefined,
+          undefined,
+          [input.vocabularyItemId],
+        );
+      if (input.kind === "spoken_error") {
+        const sourceId = input.skillId ?? input.vocabularyItemId!;
+        await trx
+          .insertInto("review_items")
+          .values({
+            id: randomUUID(),
+            user_id: input.userId,
+            source_type: "retry_target",
+            source_id: sourceId,
+            review_type: "spoken_production",
+            skill_id: input.skillId ?? null,
+            vocabulary_item_id: input.vocabularyItemId ?? null,
+            payload: { retryAttemptId: input.attemptId },
+            interval_index: 0,
+            due_at: new Date(),
+            status: "due",
+            origin_scenario_session_id: input.scenarioSessionId,
+            learning_rules_version: input.learningRulesVersion,
+          })
+          .onConflict((oc) =>
+            oc
+              .columns([
+                "user_id",
+                "source_type",
+                "source_id",
+                "learning_rules_version",
+              ])
+              .doNothing(),
+          )
+          .execute();
+      }
+      return { applied: true };
+    });
+  }
 }
 
 async function applyCommit(
@@ -223,6 +361,17 @@ async function applyCommit(
       comprehensibility: input.comprehensibility ?? null,
       audio_quality_observed: input.audioQualityObserved ?? null,
       overall_confidence: input.overallConfidence ?? null,
+      strength: input.strength
+        ? (JSON.stringify(input.strength) as JsonValue)
+        : null,
+      retry_task: input.retryTask
+        ? (JSON.stringify(input.retryTask) as JsonValue)
+        : null,
+      // node-postgres treats a JavaScript array as a PostgreSQL array. Explicit
+      // serialization is required for a jsonb array.
+      satisfied_semantic_checks: JSON.stringify(
+        input.satisfiedSemanticChecks ?? [],
+      ) as JsonValue,
       applied_at: new Date(),
     })
     .onConflict((oc) =>
@@ -655,6 +804,39 @@ async function replayErrorPatterns(
         oc.columns(["user_id", "normalized_key"]).doUpdateSet(after),
       )
       .execute();
+    if (
+      provenance !== undefined &&
+      qualifying.some((row) => row.session_analysis_id === analysisId)
+    ) {
+      await trx
+        .insertInto("review_items")
+        .values({
+          id: randomUUID(),
+          user_id: userId,
+          source_type: "error_pattern",
+          source_id: patternId,
+          review_type: "correction_rebuild",
+          skill_id: first.skill_id,
+          vocabulary_item_id: null,
+          payload: { normalizedKey },
+          interval_index: 0,
+          due_at: new Date(),
+          status: "due",
+          origin_scenario_session_id: sessionId,
+          learning_rules_version: after.learning_rules_version,
+        })
+        .onConflict((oc) =>
+          oc
+            .columns([
+              "user_id",
+              "source_type",
+              "source_id",
+              "learning_rules_version",
+            ])
+            .doNothing(),
+        )
+        .execute();
+    }
     await trx
       .insertInto("learner_state_mutations")
       .values({

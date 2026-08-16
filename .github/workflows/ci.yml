@@ -38,14 +38,36 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # A dedicated Postgres plus a small auth/storage shim, rather than the full
+      # Supabase stack. These suites touch only the database, and depending on the
+      # API gateway made the gate fail on any machine with that port in use.
+      - name: Start test database
+        run: npm run testdb:up
+      - name: Step 5 and Step 9 — repositories, transaction, idempotency, drift, analysis commit
+        run: npm run test:db-suites
+      - name: Fail if the database suites were skipped
+        run: npm run verify:db-gate
+        env:
+          STEP5_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55432/postgres
+      - name: Stop test database
+        if: always()
+        run: npm run testdb:down
+
+  # Storage and the pgTAP suites need the real Supabase stack, so they stay on it.
+  supabase-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - name: Start local Supabase stack
         run: npx supabase start
       - name: Step 4 — schema, RLS, privileged roles, storage
         run: npm run test:step4
-      - name: Step 5 — repositories, transaction, idempotency, drift
-        run: npm run test:step5
-      - name: Fail if the Step 5 suite was skipped
-        run: npm run verify:db-gate
       - name: Stop local Supabase stack
         if: always()
         run: npx supabase stop --no-backup

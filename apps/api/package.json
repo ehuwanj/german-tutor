@@ -19,7 +19,7 @@
     "dev": "tsx watch src/main.ts",
     "start": "node dist/main.js",
     "pretest": "npm run prebuild",
-    "test": "vitest run",
+    "test": "vitest run --maxWorkers=1",
     "pretypecheck": "npm run prebuild",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

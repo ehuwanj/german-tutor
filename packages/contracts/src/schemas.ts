@@ -147,7 +147,8 @@ const occurrence = z.object({
   sourceTurnIndex: z.number().int().nonnegative(),
   confidence,
   blockedCommunication: z.boolean(),
-  localizationConfidence: confidence.optional(),
+  // Strict provider JSON schemas represent optional fields as required+nullable.
+  localizationConfidence: confidence.nullable().optional(),
 });
 const feedback = z.object({
   rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),

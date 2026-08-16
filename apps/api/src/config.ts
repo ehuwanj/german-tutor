@@ -25,6 +25,9 @@ const environmentSchema = z
       .min(1)
       .max(4096)
       .optional(),
+    OPENAI_ANALYSIS_MODEL: z.string().optional(),
+    OPENAI_RETRY_MODEL: z.string().optional(),
+    OPENAI_ANALYSIS_BASE_URL: z.string().url().optional(),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV === "production" && !value.DATABASE_URL) {

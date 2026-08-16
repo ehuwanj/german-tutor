@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@ai-tutor/application": "*",
-    "@ai-tutor/contracts": "*"
+    "@ai-tutor/contracts": "*",
+    "zod": "^4.1.5"
   },
   "scripts": {
     "pretest": "npm run build --workspace=@ai-tutor/application",

@@ -9,6 +9,7 @@
       "Bash(npx *)",
       "Bash(docker *)",
       "Bash(node *)",
+      "Bash(node -e *)",
       "Bash(node scripts/*)",
       "Bash(git *)",
       "Bash(cd *)",

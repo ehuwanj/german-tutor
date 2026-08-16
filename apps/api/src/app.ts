@@ -38,6 +38,10 @@ import {
 import { FakeLifecycleStore, type FakeSession } from "./fake-store.js";
 import type { JsonValue } from "@ai-tutor/data-supabase";
 import type { RealtimeVoiceProvider } from "@ai-tutor/application";
+import type {
+  NormalizedUtteranceContract,
+  RetryAssessment,
+} from "@ai-tutor/contracts";
 
 interface FakeFeedbackAnalysis {
   taskSuccess: "full" | "partial" | "not_achieved";
@@ -61,6 +65,22 @@ export interface BuildAppOptions {
   commandExecutor?: CommandExecutor;
   realtimeProvider?: RealtimeVoiceProvider;
   realtimeInstructions?: (scenarioKey: string) => string;
+  pedagogicalClosure?: PedagogicalClosure;
+}
+export interface PedagogicalClosure {
+  enqueue(userId: string, scenarioSessionId: string): Promise<void>;
+  feedback(userId: string, scenarioSessionId: string): Promise<unknown>;
+  retry(input: {
+    attemptId: string;
+    userId: string;
+    scenarioSessionId: string;
+    utterance: NormalizedUtteranceContract;
+  }): Promise<{ assessment: RetryAssessment }>;
+  rate(
+    userId: string,
+    feedbackItemId: string,
+    rating: "helpful" | "not_helpful" | "not_an_error",
+  ): Promise<void>;
 }
 export interface CommandExecutor {
   execute(
@@ -92,6 +112,7 @@ export function buildApp({
   commandExecutor,
   realtimeProvider,
   realtimeInstructions,
+  pedagogicalClosure,
 }: BuildAppOptions): FastifyInstance {
   if (realtimeProvider) store.realtime = realtimeProvider;
   const app = Fastify({
@@ -296,6 +317,8 @@ export function buildApp({
           params.command,
           request.headers["idempotency-key"] as string,
         );
+        if (params.command === "begin_analysis" && pedagogicalClosure)
+          await pedagogicalClosure.enqueue(userId, session.id);
         if (params.command === "publish_feedback")
           await store.publishFeedback(session);
         return { status: 200, body: sessionResponse(session) };
@@ -372,6 +395,11 @@ export function buildApp({
     const userId = await user(request);
     const { sessionId } = parse(uuidParams, request.params);
     const session = await store.requireSession(userId, sessionId);
+    if (pedagogicalClosure)
+      return response(
+        SessionFeedbackResponseSchema,
+        await pedagogicalClosure.feedback(userId, sessionId),
+      );
     const analysis = (await store.publishFeedback(
       session,
     )) as FakeFeedbackAnalysis;
@@ -402,10 +430,19 @@ export function buildApp({
       const body = parse(RetryAttemptRequestSchema, request.body);
       const result = await mutation(request, userId, async () => {
         const session = await store.requireSession(userId, sessionId);
-        const assessed = await store.analysis.assessRetry({
-          scenarioSessionId: sessionId,
-          utterance: body.utterance,
-        });
+        const assessed = pedagogicalClosure
+          ? (
+              await pedagogicalClosure.retry({
+                attemptId: request.headers["idempotency-key"] as string,
+                userId,
+                scenarioSessionId: sessionId,
+                utterance: body.utterance,
+              })
+            ).assessment
+          : await store.analysis.assessRetry({
+              scenarioSessionId: sessionId,
+              utterance: body.utterance,
+            });
         session.retryOutcomeRecorded = true;
         return { status: 201, body: response(RetryAssessmentSchema, assessed) };
       });
@@ -415,8 +452,12 @@ export function buildApp({
   app.post("/v1/feedback/:feedbackItemId/rating", async (request, reply) => {
     const userId = await user(request);
     const { feedbackItemId } = parse(itemParams, request.params);
-    parse(FeedbackRatingRequestSchema, request.body);
-    const result = await mutation(request, userId, () => {
+    const body = parse(FeedbackRatingRequestSchema, request.body);
+    const result = await mutation(request, userId, async () => {
+      if (pedagogicalClosure) {
+        await pedagogicalClosure.rate(userId, feedbackItemId, body.rating);
+        return { status: 204, body: null };
+      }
       if (store.feedbackOwners.get(feedbackItemId) !== userId)
         throw new Error("not_found");
       return { status: 204, body: null };
