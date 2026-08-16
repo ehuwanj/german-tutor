@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRealtimePromptRenderer } from "./realtime-prompt.js";
 import { AnalysisWorkflow } from "./analysis-workflow.js";
+import { AdaptiveLearningService } from "./adaptive-learning.js";
 
 try {
   process.loadEnvFile(resolve(process.cwd(), ".env"));
@@ -76,6 +77,7 @@ const app = buildApp({
           analysisProvider,
           config.OPENAI_API_KEY ? analysisModel : "fake-analysis-v1",
         ),
+        adaptiveLearning: new AdaptiveLearningService(database),
       }
     : {}),
 });

@@ -66,6 +66,25 @@ export interface BuildAppOptions {
   realtimeProvider?: RealtimeVoiceProvider;
   realtimeInstructions?: (scenarioKey: string) => string;
   pedagogicalClosure?: PedagogicalClosure;
+  adaptiveLearning?: AdaptiveLearning;
+}
+export interface AdaptiveLearning {
+  baseline(userId: string, speechSeconds: number): Promise<unknown>;
+  dueReviews(userId: string): Promise<unknown>;
+  recordReview(
+    userId: string,
+    reviewItemId: string,
+    input: {
+      outcome: "unassisted_success" | "hinted_success" | "failure";
+      hintLevelUsed: number;
+    },
+    now: string,
+  ): Promise<void>;
+  progress(userId: string, now: string): Promise<unknown>;
+  /** Ranked recommendations driven by learner state (docs/13 §8). */
+  recommendations?(userId: string): Promise<unknown>;
+  /** One mission per learner local date, selected by the docs/13 §9 policy. */
+  dailyMission?(userId: string, now: string): Promise<unknown>;
 }
 export interface PedagogicalClosure {
   enqueue(userId: string, scenarioSessionId: string): Promise<void>;
@@ -113,6 +132,7 @@ export function buildApp({
   realtimeProvider,
   realtimeInstructions,
   pedagogicalClosure,
+  adaptiveLearning,
 }: BuildAppOptions): FastifyInstance {
   if (realtimeProvider) store.realtime = realtimeProvider;
   const app = Fastify({
@@ -241,23 +261,38 @@ export function buildApp({
   app.post("/v1/baseline-sessions", async (request, reply) => {
     const userId = await user(request);
     const body = parse(BaselineSessionRequestSchema, request.body);
-    const result = await mutation(request, userId, () => ({
+    const result = await mutation(request, userId, async () => ({
       status: 201,
-      body: {
-        schemaVersion: 1,
-        estimatedCefr: "B1",
-        dimensionBands: { fluency: "developing" },
-        observedErrorCandidates: [],
-        producedExpressions: [],
-        speechSeconds: body.speechSeconds,
-        evidenceSufficient: body.speechSeconds >= 30,
-        confidence: 0.7,
-      },
+      body: adaptiveLearning
+        ? await adaptiveLearning.baseline(userId, body.speechSeconds)
+        : {
+            schemaVersion: 1,
+            estimatedCefr: "B1",
+            bandConfidence: 0.1,
+            dimensionBands: {
+              fluency: "developing",
+              grammar: "developing",
+              activeVocabulary: "developing",
+              comprehensibility: "developing",
+              pragmatics: "developing",
+            },
+            observedErrorCandidates: [],
+            producedExpressions: [],
+            speechSeconds: body.speechSeconds,
+            evidenceSufficient: body.speechSeconds >= 60,
+            confidence: 0.1,
+          },
     }));
     return reply.code(result.status).send(result.body);
   });
   app.get("/v1/daily-missions/today", async (request) => {
-    await user(request);
+    const userId = await user(request);
+    if (adaptiveLearning?.dailyMission) {
+      return response(
+        DailyMissionResponseSchema,
+        await adaptiveLearning.dailyMission(userId, new Date().toISOString()),
+      );
+    }
     return response(DailyMissionResponseSchema, {
       id: randomUUID(),
       localDate: new Date().toISOString().slice(0, 10),
@@ -271,7 +306,13 @@ export function buildApp({
     });
   });
   app.get("/v1/scenarios/recommendations", async (request) => {
-    await user(request);
+    const userId = await user(request);
+    if (adaptiveLearning?.recommendations) {
+      return response(
+        ScenarioRecommendationsResponseSchema,
+        await adaptiveLearning.recommendations(userId),
+      );
+    }
     return response(ScenarioRecommendationsResponseSchema, {
       items: [
         {
@@ -465,7 +506,12 @@ export function buildApp({
     return reply.code(result.status).send();
   });
   app.get("/v1/review-items/due", async (request) => {
-    await user(request);
+    const userId = await user(request);
+    if (adaptiveLearning)
+      return response(
+        DueReviewResponseSchema,
+        await adaptiveLearning.dueReviews(userId),
+      );
     return response(DueReviewResponseSchema, {
       items: [],
       nextCursor: null,
@@ -477,8 +523,17 @@ export function buildApp({
     async (request, reply) => {
       const userId = await user(request);
       const { reviewItemId } = parse(reviewParams, request.params);
-      parse(ReviewResultRequestSchema, request.body);
-      const result = await mutation(request, userId, () => {
+      const body = parse(ReviewResultRequestSchema, request.body);
+      const result = await mutation(request, userId, async () => {
+        if (adaptiveLearning) {
+          await adaptiveLearning.recordReview(
+            userId,
+            reviewItemId,
+            body,
+            new Date().toISOString(),
+          );
+          return { status: 204, body: null };
+        }
         if (store.reviews.get(reviewItemId) !== userId)
           throw new Error("not_found");
         return { status: 204, body: null };
@@ -487,7 +542,12 @@ export function buildApp({
     },
   );
   app.get("/v1/progress/summary", async (request) => {
-    await user(request);
+    const userId = await user(request);
+    if (adaptiveLearning)
+      return response(
+        ProgressSummaryResponseSchema,
+        await adaptiveLearning.progress(userId, new Date().toISOString()),
+      );
     const day = new Date().toISOString().slice(0, 10);
     return response(ProgressSummaryResponseSchema, {
       periodStart: day,

@@ -31,6 +31,16 @@ function deepFreeze<T>(value: T): T {
 const config = {
   version: LEARNING_RULES_VERSION,
 
+  /** docs/13 §3.2 — provisional baseline evidence and launch-graph seeding. */
+  baseline: {
+    sufficientSpeechSeconds: 60,
+    sufficientConfidence: 0.2,
+    insufficientConfidence: 0.1,
+  },
+
+  /** docs/11 §12 — the default Progress summary window. */
+  progress: { summaryPeriodDays: 7 },
+
   /** Shared priority→score table used by review queue and recommendation scoring. */
   priorityScores: { high: 1, medium: 0.6, low: 0.3 } satisfies Record<
     PriorityLevel,

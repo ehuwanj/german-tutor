@@ -476,7 +476,29 @@ async function applyCommit(
       )
       .execute();
   await options.afterStage?.("feedback");
-  for (const item of input.reviewItems)
+  for (const item of input.reviewItems) {
+    // A fresh qualifying occurrence may reactivate a retired target. Updating
+    // only retired rows preserves ordinary idempotency and the learner's current
+    // schedule while satisfying docs/13 §7.2's explicit reactivation rule.
+    await trx
+      .updateTable("review_items")
+      .set({
+        review_type: item.reviewType,
+        skill_id: item.skillId ?? null,
+        vocabulary_item_id: item.vocabularyItemId ?? null,
+        payload: item.payload as JsonValue,
+        interval_index: item.intervalIndex,
+        due_at: item.dueAt,
+        status: "scheduled",
+        consecutive_unassisted_successes: 0,
+        origin_scenario_session_id: input.scenarioSessionId,
+      })
+      .where("user_id", "=", input.userId)
+      .where("source_type", "=", item.sourceType)
+      .where("source_id", "=", item.sourceId ?? null)
+      .where("learning_rules_version", "=", input.learningRulesVersion)
+      .where("status", "=", "retired")
+      .execute();
     await trx
       .insertInto("review_items")
       .values({
@@ -505,6 +527,7 @@ async function applyCommit(
           .doNothing(),
       )
       .execute();
+  }
   await options.afterStage?.("reviews");
   await replaySkillStates(
     trx,
