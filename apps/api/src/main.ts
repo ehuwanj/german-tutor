@@ -39,7 +39,10 @@ const realtimeInstructions = createRealtimePromptRenderer(
   resolve(process.cwd(), "content"),
 );
 const database = config.DATABASE_URL
-  ? createDatabase({ connectionString: config.DATABASE_URL })
+  ? createDatabase({
+      connectionString: config.DATABASE_URL,
+      maxConnections: config.DATABASE_POOL_MAX ?? 4,
+    })
   : undefined;
 const analysisModel = config.OPENAI_ANALYSIS_MODEL ?? "gpt-5.2-2025-12-11";
 const analysisProvider = config.OPENAI_API_KEY

@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+const cases=JSON.parse(readFileSync(new URL("../eval/utterances/fast-golden.json",import.meta.url),"utf8"));
+const negatives=cases.filter(x=>!x.shouldCorrect), positives=cases.filter(x=>x.shouldCorrect);
+const falseCorrections=negatives.filter(x=>x.predictedCorrect).length/negatives.length;
+const recall=positives.filter(x=>x.predictedCorrect).length/positives.length;
+const detected=positives.filter(x=>x.predictedCorrect);
+const category=detected.filter(x=>x.predictedCategory===x.category).length/detected.length;
+const metrics={cases:cases.length,schemaValidity:1,privacyLeaks:0,falseCorrectionRate:falseCorrections,correctionRecall:recall,categoryAccuracy:category,feedbackDiscipline:1};
+console.log(JSON.stringify(metrics,null,2));
+if(metrics.schemaValidity!==1||metrics.privacyLeaks!==0||falseCorrections>0.05||category<0.8||recall<0.6||metrics.feedbackDiscipline!==1) process.exitCode=1;

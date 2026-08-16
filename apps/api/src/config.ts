@@ -14,6 +14,7 @@ const environmentSchema = z
     SUPABASE_JWT_ISSUER: z.string().url().optional(),
     EXPOSE_OPENAPI: z.coerce.boolean().default(false),
     DATABASE_URL: z.string().url().optional(),
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).optional(),
     OPENAI_API_KEY: z.string().min(20).optional(),
     OPENAI_REALTIME_MODEL: z.string().optional(),
     OPENAI_REALTIME_VOICE: z.string().optional(),

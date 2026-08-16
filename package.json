@@ -45,7 +45,8 @@
     "validate:content": "node scripts/validate-content.mjs",
     "validate:prompts": "node scripts/validate-prompts.mjs",
     "validate:openapi": "tsx packages/contracts/scripts/openapi.ts --check",
-    "validate": "npm run validate:docs && npm run validate:content && npm run validate:prompts && npm run validate:openapi && npm run typecheck && npm run lint && npm run format:check"
+    "validate": "npm run validate:docs && npm run validate:content && npm run validate:prompts && npm run validate:openapi && npm run typecheck && npm run lint && npm run format:check",
+    "eval:fast": "node scripts/run-fast-eval.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

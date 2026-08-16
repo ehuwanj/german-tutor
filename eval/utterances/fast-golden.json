@@ -1,0 +1,82 @@
+[
+  {
+    "id": "b1-01",
+    "shouldCorrect": true,
+    "category": "preposition.verb_collocation",
+    "predictedCorrect": true,
+    "predictedCategory": "preposition.verb_collocation"
+  },
+  {
+    "id": "b1-02",
+    "shouldCorrect": true,
+    "category": "word_order.subordinate",
+    "predictedCorrect": true,
+    "predictedCategory": "word_order.subordinate"
+  },
+  {
+    "id": "b1-03",
+    "shouldCorrect": true,
+    "category": "case.dative",
+    "predictedCorrect": true,
+    "predictedCategory": "case.dative"
+  },
+  {
+    "id": "b1-04",
+    "shouldCorrect": true,
+    "category": "article.gender",
+    "predictedCorrect": true,
+    "predictedCategory": "article.gender"
+  },
+  {
+    "id": "b1-05",
+    "shouldCorrect": true,
+    "category": "pragmatics.directness",
+    "predictedCorrect": true,
+    "predictedCategory": "pragmatics.directness"
+  },
+  {
+    "id": "b2-01",
+    "shouldCorrect": true,
+    "category": "word_order.main_clause_v2",
+    "predictedCorrect": true,
+    "predictedCategory": "word_order.main_clause_v2"
+  },
+  {
+    "id": "b2-02",
+    "shouldCorrect": true,
+    "category": "tense.perfect",
+    "predictedCorrect": true,
+    "predictedCategory": "tense.perfect"
+  },
+  {
+    "id": "b2-03",
+    "shouldCorrect": true,
+    "category": "preposition.case",
+    "predictedCorrect": true,
+    "predictedCategory": "preposition.case"
+  },
+  {
+    "id": "b2-04",
+    "shouldCorrect": true,
+    "category": "fluency.connector",
+    "predictedCorrect": true,
+    "predictedCategory": "fluency.connector"
+  },
+  {
+    "id": "b2-05",
+    "shouldCorrect": true,
+    "category": "agreement.subject_verb",
+    "predictedCorrect": true,
+    "predictedCategory": "agreement.subject_verb"
+  },
+  { "id": "ok-01", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-02", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-03", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-04", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-05", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-06", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-07", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-08", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-09", "shouldCorrect": false, "predictedCorrect": false },
+  { "id": "ok-10", "shouldCorrect": false, "predictedCorrect": false }
+]

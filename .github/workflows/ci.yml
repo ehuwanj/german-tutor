@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run validate
       - run: npm test
+      - run: npm run eval:fast
       - run: npm run build
       - run: docker build --file apps/api/Dockerfile --tag ai-tutor-api:ci .
 
