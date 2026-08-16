@@ -45,6 +45,132 @@ Adaptive review
 Reuse in a later real scenario
 ```
 
+## System architecture
+
+The application is a TypeScript monorepo with an Expo mobile client, a stateless Node.js API/BFF, deterministic learning-domain packages, Supabase persistence, and provider adapters. The backend owns authorization, session transitions, trusted model configuration, validation, learner-state writes, recommendations, review scheduling, and retention workflows.
+
+```mermaid
+flowchart TB
+    Mobile["Expo mobile app<br/>Today · Scenario · Voice · Feedback · Review · Progress"]
+    API["Node.js 24 API / BFF<br/>Fastify on Cloud Run"]
+    Orchestrator["Learning Orchestrator<br/>session state · context · validation"]
+    Domain["Deterministic domain rules<br/>mastery · patterns · review · missions"]
+    Content["Versioned content<br/>scenarios · skills · prompts"]
+    DB[("Supabase Postgres<br/>state · audit · idempotency")]
+    Storage[("Supabase Storage<br/>short-lived private audio")]
+    OpenAI["OpenAI adapters<br/>Realtime + structured analysis"]
+    Tasks["Cloud Tasks"]
+    Scheduler["Cloud Scheduler"]
+    Push["Expo Push"]
+
+    Mobile -->|"REST + Supabase JWT"| API
+    API --> Orchestrator
+    Orchestrator --> Domain
+    Orchestrator --> Content
+    Orchestrator --> DB
+    API --> Storage
+    API -->|"trusted SDP initialization"| OpenAI
+    Mobile ==>|"direct WebRTC media"| OpenAI
+    API --> Tasks
+    Scheduler -->|OIDC| API
+    Tasks -->|OIDC| API
+    API --> Push
+```
+
+### Component boundaries
+
+- **`apps/mobile`** — Expo/React Native UI, onboarding, Daily Mission, native WebRTC control, captions, reconnect/interruption state, feedback/retry, review, and progress.
+- **`apps/api`** — versioned REST API, JWT verification, ownership checks, Scenario lifecycle, realtime initialization, adaptive endpoints, internal jobs, and health probes.
+- **`packages/application`** — provider-neutral ports and orchestration services.
+- **`packages/domain`** — pure session state machines and versioned learning rules; no vendor SDK calls.
+- **`packages/contracts`** — Zod HTTP/AI schemas and generated OpenAPI.
+- **`packages/data-supabase`** — Kysely repositories and transactional, idempotent, auditable learning commits.
+- **`packages/providers-openai`** — OpenAI Realtime and structured-analysis transport details.
+- **`content`** — immutable versioned Scenarios, skills, expressions, and prompt templates.
+
+### Voice and learning flow
+
+Cloud Run initializes realtime calls but does not proxy ongoing audio. The provider key, tutor instructions, model, voice, and output limits stay on the server.
+
+```mermaid
+sequenceDiagram
+    participant M as Mobile
+    participant A as Cloud Run API
+    participant O as OpenAI
+    participant Q as Cloud Tasks
+    participant P as Postgres
+
+    M->>A: Create and start ScenarioSession
+    A->>P: Persist state, version, and targets
+    M->>A: SDP offer
+    A->>O: SDP plus trusted configuration
+    O-->>A: SDP answer and opaque call handle
+    A-->>M: SDP answer
+    M<==>O: Direct WebRTC audio and events
+    M->>A: Final normalized learner events
+    A->>P: Messages, objective checks, speaking evidence
+    A->>Q: Enqueue analysis with stable key
+    Q->>A: Authenticated retryable task
+    A->>O: Minimal-context structured analysis
+    O-->>A: Structured candidate output
+    A->>A: Schema, reference, grounding, confidence, privacy checks
+    A->>P: Atomic feedback, memory, and review commit
+    A-->>M: Feedback and targeted spoken retry
+```
+
+Realtime output never writes persistent learner state directly. Objective completion and meaningful spoken turns are classified server-side. Post-session AI output must pass the validation/quarantine pipeline before an auditable transaction updates mastery, error patterns, vocabulary state, feedback, and review items.
+
+## Deployment architecture
+
+The target topology keeps application compute and primary data in EU regions: Supabase in Frankfurt and Google Cloud in `europe-west3` (or `europe-west4`). Cloud Run instances are stateless and connect through a bounded Supabase pooler.
+
+```mermaid
+flowchart LR
+    App["Expo iOS / Android"]
+    subgraph GCP["Google Cloud — Frankfurt"]
+      Run["Cloud Run API<br/>non-root · min 1/max 5<br/>concurrency 40"]
+      CT["Cloud Tasks"]
+      CS["Cloud Scheduler"]
+      SM["Secret Manager"]
+      Obs["EU logs / metrics / traces"]
+    end
+    subgraph SB["Supabase — EU Frankfurt"]
+      Auth["Auth + JWKS"]
+      PG[("Postgres + RLS")]
+      Obj[("Private Storage")]
+    end
+    AI["OpenAI API / Realtime"]
+    Expo["Expo Push → APNs / FCM"]
+
+    App -->|HTTPS| Run
+    App -->|WebRTC| AI
+    Run --> Auth
+    Run --> PG
+    Run --> Obj
+    Run --> AI
+    Run --> CT
+    CT -->|OIDC| Run
+    CS -->|OIDC sweeps| Run
+    SM -->|runtime injection| Run
+    Run --> Obs
+    Run --> Expo
+```
+
+Cloud Scheduler runs bounded sweeps for analysis recovery, Daily Missions, notifications, audio deletion, transcript retention, skill snapshots/confidence decay, quarantine purge, and cost reconciliation. Per-item Cloud Tasks use stable names and database idempotency so duplicate or out-of-order delivery is safe.
+
+Raw audio is private and deleted on the next calendar day by default. Audio, transcripts, quarantined output, and derived learning evidence have separate retention policies. Deletion audits retain outcomes and counts, never media content.
+
+### Build, release, and rollback
+
+1. CI installs from the lockfile and runs docs/content/prompt/OpenAPI validation, strict TypeScript, lint/format checks, tests, database/RLS suites, the fast evaluation gate, and the container build.
+2. The multi-stage Docker build produces a Node 24 image whose runtime uses the unprivileged `node` user.
+3. The image is pushed to Frankfurt Artifact Registry; Supabase migrations are applied with the least-privilege API, background, or deletion identity.
+4. Deploy a zero-traffic revision from [`deploy/cloudrun.staging.yaml`](deploy/cloudrun.staging.yaml). Secrets are Secret Manager references, never values in source or images.
+5. Verify `/health/live`, `/health/ready`, smoke/E2E, retention, migration compatibility, and evaluation gates before shifting traffic.
+6. Roll back by routing traffic to the previous healthy Cloud Run revision. Database evolution follows expand/contract discipline and is tested against a restored staging backup.
+
+Local development uses fake provider/task/push adapters, keeping the full learning loop deterministic without cloud access. Live release still requires provisioned EU infrastructure, least-privilege identities, native-device testing, funded provider access, and compliance approval. See [`docs/release-readiness-step12.md`](docs/release-readiness-step12.md).
+
 ## Repository structure
 
 ```text
@@ -119,10 +245,8 @@ Potentially reuse skill state, mastery, adaptive planning, session orchestration
 ### Future Phase 3 — Personal AI Assistant
 Potentially expand memory from learner-specific context to life context and add tools/actions. Do **not** store broad life facts or build generic agent infrastructure in Phase 1.
 
-## Status
+## Current status
 
-This repository contains the design baseline, the quantitative learning/AI/cost/compliance specifications needed to build against it, and domain/data scaffolding. No application code exists yet.
-
-The next development task is the vertical slice defined in `docs/19-implementation-plan.md`: onboarding → one voice Scenario → feedback → learner memory update → next-day review recommendation.
+The deterministic vertical-slice implementation now spans mobile, API, domain rules, contracts, persistence, provider adapters, asynchronous jobs, retention, and evaluation tooling. Local validation and automated tests pass. Live native voice, fully provisioned staging infrastructure, provider-cost measurement, human pedagogical review, and legal/compliance approval remain release gates; see [`docs/release-readiness-step12.md`](docs/release-readiness-step12.md).
 
 Read before implementing: `docs/13-learning-rules.md` (all thresholds and formulas), `docs/14-ai-prompt-and-output-contracts.md` (prompt and structured-output contracts), `docs/15-cost-metering-and-monetization.md` (speaking-minute enforcement), and `docs/16-compliance-and-data-protection.md` (region, retention, and deletion obligations).

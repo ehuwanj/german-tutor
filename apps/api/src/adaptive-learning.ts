@@ -507,6 +507,7 @@ export class AdaptiveLearningService {
       type: mission.type,
       selectionRule: mission.selectionRule,
       estimatedMinutes: mission.estimatedMinutes,
+      minMeaningfulSpokenTurns: mission.minMeaningfulSpokenTurns,
       status: "planned" as const,
       reasonTemplateKeys: mission.whyThisTemplateKeys,
       reasonParams: { goal: state.activeGoalDomain },

@@ -299,6 +299,7 @@ export function buildApp({
       type: "scenario",
       selectionRule: "top_ranked_scenario",
       estimatedMinutes: 8,
+      minMeaningfulSpokenTurns: 5,
       status: "planned",
       reasonTemplateKeys: ["mission.first_scenario"],
       reasonParams: {},

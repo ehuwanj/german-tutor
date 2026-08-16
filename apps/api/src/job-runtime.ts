@@ -56,11 +56,16 @@ export class JobRuntime {
         return this.enqueueRows(
           await sql<{
             id: string;
-          }>`select id from scenario_sessions where state in ('analysis_pending','analysis_failed') and updated_at < ${now}::timestamptz - interval '5 minutes' order by updated_at limit 100`.execute(
+            user_id: string;
+          }>`select id,user_id from scenario_sessions where state in ('analysis_pending','analysis_failed') and updated_at < ${now}::timestamptz - interval '5 minutes' order by updated_at limit 100`.execute(
             this.db,
           ),
           "session-analysis",
-          (row) => ({ scenarioSessionId: row.id, analysisVersion: "v1" }),
+          (row) => ({
+            userId: row.user_id,
+            scenarioSessionId: row.id,
+            analysisVersion: "v1",
+          }),
           (row) => `${row.id}:v1`,
         );
       case "audio-deletion":

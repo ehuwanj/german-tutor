@@ -214,6 +214,7 @@ describe("new request and response schemas", () => {
         type: "scenario",
         selectionRule: "top_ranked_scenario",
         estimatedMinutes: 8,
+        minMeaningfulSpokenTurns: 5,
         status: "planned",
         reasonTemplateKeys: ["goalRelevance"],
         reasonParams: { goal: "work" },

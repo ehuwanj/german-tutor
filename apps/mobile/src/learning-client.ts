@@ -201,7 +201,7 @@ export class HttpLearningClient implements LearningClient {
       id: string;
       estimatedMinutes: number;
       targetKey?: string;
-      minMeaningfulSpokenTurns?: number;
+      minMeaningfulSpokenTurns: number;
     }>("/v1/daily-missions/today");
     return {
       id: value.id,
@@ -209,11 +209,7 @@ export class HttpLearningClient implements LearningClient {
       estimatedMinutes: value.estimatedMinutes,
       reason: "Deine nächste passende Sprechaufgabe.",
       scenarioKey: value.targetKey ?? "housing.apartment_viewing",
-      // TODO(step-8): DailyMissionResponse does not yet carry the Scenario's
-      // speaking minimum. Falling back to 5 matches every authored Scenario, but
-      // the API should supply it so a future Scenario with a different minimum
-      // cannot silently desynchronise the finish gate.
-      minMeaningfulSpokenTurns: value.minMeaningfulSpokenTurns ?? 5,
+      minMeaningfulSpokenTurns: value.minMeaningfulSpokenTurns,
     };
   }
   async createSession(scenarioKey: string) {

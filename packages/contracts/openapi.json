@@ -247,6 +247,10 @@
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$/u",
             "type": "string"
           },
+          "minMeaningfulSpokenTurns": {
+            "minimum": 3,
+            "type": "integer"
+          },
           "reasonParams": {
             "additionalProperties": {
               "type": "string"
@@ -301,6 +305,7 @@
           "type",
           "selectionRule",
           "estimatedMinutes",
+          "minMeaningfulSpokenTurns",
           "status",
           "reasonTemplateKeys",
           "reasonParams"

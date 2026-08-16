@@ -333,6 +333,7 @@ export const DailyMissionResponseSchema = z
       "top_ranked_scenario",
     ]),
     estimatedMinutes: z.number().int().min(2).max(30),
+    minMeaningfulSpokenTurns: z.number().int().min(3),
     status: z.enum(["planned", "opened", "started", "completed", "dismissed"]),
     /** Template keys plus params; never free model prose (docs/13 §8.1). */
     reasonTemplateKeys: z.array(z.string().min(1)).max(2),
