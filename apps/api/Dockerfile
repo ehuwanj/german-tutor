@@ -35,6 +35,7 @@ COPY --from=build /workspace/packages/domain/dist packages/domain/dist
 COPY --from=build /workspace/packages/data-supabase/dist packages/data-supabase/dist
 COPY --from=build /workspace/packages/providers-openai/dist packages/providers-openai/dist
 COPY --from=build /workspace/content content
+COPY deploy/certs/prod-ca-2021.crt certs/prod-ca-2021.crt
 USER node
 EXPOSE 8080
 CMD ["node", "apps/api/dist/main.js"]

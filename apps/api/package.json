@@ -13,7 +13,7 @@
     }
   },
   "scripts": {
-    "prebuild": "npm run build --workspace=@ai-tutor/contracts && npm run build --workspace=@ai-tutor/application && npm run build --workspace=@ai-tutor/domain && npm run build --workspace=@ai-tutor/data-supabase && npm run build --workspace=@ai-tutor/providers-openai",
+    "prebuild": "npm run build --workspace=@ai-tutor/contracts && npm run build --workspace=@ai-tutor/domain && npm run build --workspace=@ai-tutor/application && npm run build --workspace=@ai-tutor/data-supabase && npm run build --workspace=@ai-tutor/providers-openai",
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "dev": "tsx watch src/main.ts",

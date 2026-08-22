@@ -14,12 +14,12 @@
     }
   },
   "scripts": {
-    "prebuild": "npm run build --workspace=@ai-tutor/contracts",
+    "prebuild": "npm run build --workspace=@ai-tutor/contracts && npm run build --workspace=@ai-tutor/domain",
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "pretest": "npm run build --workspace=@ai-tutor/contracts",
+    "pretest": "npm run build --workspace=@ai-tutor/contracts && npm run build --workspace=@ai-tutor/domain",
     "test": "vitest run --passWithNoTests",
-    "pretypecheck": "npm run build --workspace=@ai-tutor/contracts",
+    "pretypecheck": "npm run build --workspace=@ai-tutor/contracts && npm run build --workspace=@ai-tutor/domain",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

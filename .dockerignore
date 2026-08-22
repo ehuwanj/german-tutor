@@ -6,7 +6,6 @@ node_modules
 .claude
 .expo
 docs
-content
 supabase
 *.log
 .env*
