@@ -1,9 +1,26 @@
 # Supabase data adapter
 
-Supabase/Postgres persistence boundary. SQL migrations are the only schema
+`@ai-tutor/data-supabase` is the Supabase/Postgres persistence adapter for the application ports. SQL migrations are the only schema
 authority. `src/database.ts` is the maintained query-type projection of that
 migration; it must change in the same pull request as any table or column used by
 the adapter. Kysely never creates or migrates schema.
+
+## Architecture
+
+| File | Purpose |
+| --- | --- |
+| `database.ts` | Kysely database types and connection construction. |
+| `repositories.ts` | Owner-scoped queries and persistence operations. |
+| `learning-commit.ts` | Atomic commit of analysis, evidence, feedback, review, derived state, audit, and session transition. |
+| `command-idempotency.ts` | Serialized idempotent mutation execution. |
+
+```text
+application port
+  -> ownership/idempotency checks
+  -> Kysely query or PostgreSQL transaction
+  -> migration-defined constraints and grants
+  -> typed result
+```
 
 All user-owned repository methods require an `OwnershipContext`. The learning
 commit uses one PostgreSQL transaction for analysis, evidence, feedback, review,

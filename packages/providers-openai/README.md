@@ -3,6 +3,16 @@
 OpenAI adapters behind the ports in `@ai-tutor/application`. Vendor model,
 transport, and event details stop at this package boundary.
 
+## Package layout
+
+| File | Purpose |
+| --- | --- |
+| `src/realtime.ts` | WebRTC call creation, trusted realtime session configuration, event normalization, and hangup. |
+| `src/analysis.ts` | Structured post-session analysis and retry-assessment calls. |
+| `src/index.ts` | Public adapter exports. |
+
+The API supplies authenticated learner/session context and trusted prompts; this adapter translates them into OpenAI requests and maps responses back to application contracts. It does not decide mastery, objective completion, feedback priority, or persistence.
+
 ## Realtime voice
 
 `OpenAiRealtimeVoiceProvider` implements the direct-WebRTC topology from ADR 006:
@@ -15,6 +25,12 @@ authentication, a privacy-preserving safety identifier, a German transcription
 configuration, semantic VAD, a configured voice, and `max_output_tokens`. It returns
 the SDP answer and preserves the provider call handle from the `Location` header so
 the documented hangup operation remains available.
+
+```text
+mobile SDP offer -> API authorization -> this adapter -> OpenAI SDP answer
+mobile media/data channel <---------------------------> OpenAI Realtime
+client-relayed final events -> API -> server-side evidence classification
+```
 
 The default live configuration uses:
 

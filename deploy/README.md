@@ -1,5 +1,33 @@
-# Staging deployment
+# Deployment
 
-Replace `PROJECT_ID` and `IMAGE_TAG` in `cloudrun.staging.yaml` in the release pipeline, never in source. Secrets are injected from Secret Manager. The API, task invoker, scheduler invoker, and deletion worker use separate service accounts; only the API reads application secrets, only the task identities invoke internal endpoints, and only the deletion worker can purge retention-bound data.
+This directory contains infrastructure-facing artifacts for packaging and running the API on Google Cloud Run. It is configuration, not application business logic.
 
-Deploy a new revision with zero traffic, verify live/ready probes plus smoke and evaluation gates, then shift traffic. Roll back by routing traffic to the prior revision. Use Frankfurt (`europe-west3`, alternatively `europe-west4`) for Cloud Run, Tasks, Scheduler, logging, and dependent data services.
+## Contents
+
+| Path | Purpose |
+| --- | --- |
+| `cloudrun.staging.yaml` | Declarative staging service template: container, resources, probes, scaling, environment, secrets, and service account. |
+| `certs/prod-ca-2021.crt` | Trusted Supabase/Postgres CA copied into the API image for verified TLS. |
+
+The container recipe itself is [`apps/api/Dockerfile`](../apps/api/Dockerfile), because it packages that application. Container images are stored in Artifact Registry; Cloud Run creates immutable revisions from those images. This is a serverless-container deployment, not a GKE/Kubernetes cluster deployment.
+
+## Release workflow
+
+```text
+validate/test/evaluate
+  -> build API container
+  -> push immutable image tag to Artifact Registry
+  -> deploy Cloud Run revision with zero traffic
+  -> verify live and ready probes
+  -> run authenticated smoke tests
+  -> shift traffic to the new revision
+  -> monitor; route traffic back to the previous revision if needed
+```
+
+Replace `PROJECT_ID` and `IMAGE_TAG` in `cloudrun.staging.yaml` in the release pipeline, never in source. Do not use a floating production tag such as `latest`.
+
+## Security and regional rules
+
+Secrets are injected from Secret Manager. The API, task invoker, scheduler invoker, and deletion worker use separate identities; task identities may invoke internal endpoints, while only the deletion identity may purge retention-bound data. Database and provider credentials must not be included in the image or YAML.
+
+Use the configured EU region—currently Frankfurt (`europe-west3`; `europe-west4` is the documented alternative)—for Cloud Run, Tasks, Scheduler, logs, and dependent GCP services. The Supabase database is separately deployed in Frankfurt and is reached over certificate-verified TLS.
