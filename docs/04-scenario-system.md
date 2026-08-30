@@ -9,7 +9,7 @@ A Scenario is a structured speaking exercise representing a real communicative s
 Required conceptual fields:
 
 - id / version
-- title (zh/de)
+- German title plus localized learner-facing titles keyed by BCP 47 tag
 - domain
 - CEFR range
 - estimated duration
@@ -31,7 +31,7 @@ The authoritative machine-readable form is the authored JSON under `content/scen
 
 ### 2.1 Objectives are checkable, not prose
 
-An objective is an object, not a sentence. Each objective carries `key`, `required`, learner-facing `textZh`, and one or more `checks`. A check has a `checkKey`, a `type` of `learner_produced` / `tutor_provided` / `either`, and a `matcher` of kind `lexical_any`, `lexical_all`, `lexical_regex`, or `semantic`.
+An objective is an object, not a sentence. Each objective carries `key`, `required`, learner-facing localized text keyed by BCP 47 tag, and one or more `checks`. Existing v1 content may still use `text` while it is migrated; this is a compatibility field, not the extensibility model. A check has a `checkKey`, a `type` of `learner_produced` / `tutor_provided` / `either`, and a `matcher` of kind `lexical_any`, `lexical_all`, `lexical_regex`, or `semantic`.
 
 This exists so objective completion is **detected deterministically** rather than asserted by a model. Lexical matchers run over finalized transcript turns during roleplay; semantic matchers are resolved by post-session analysis. The full evaluation rule, including which side may satisfy or invalidate a check, is `docs/13-learning-rules.md` §6.
 
@@ -112,27 +112,32 @@ AI must not redefine the Scenario’s learning objective at runtime.
 
 ## 8. Launch Scenario catalog (B1 → B2)
 
-The launch wedge contains ten curated Scenario families. Each family can later have multiple objectives and difficulty variants.
+The launch catalog contains exactly five concrete Scenarios in each of eight
+domains. `npm run validate:content` enforces this 8 × 5 structure.
 
-| Priority | Scenario family | Example launch objective | B1 → B2 capability |
-|---|---|---|---|
-| 1 | Landlord / Hausverwaltung | Report a broken heater, explain impact, agree next steps | describe, justify urgency, negotiate |
-| 2 | Doctor | Describe symptoms and answer follow-up questions | narrate timeline, qualify severity, clarify |
-| 3 | Bürgeramt / Ausländerbehörde | Clarify a missing document and next step | request clarification, paraphrase official language |
-| 4 | Telephone appointment | Make or reschedule an appointment | repair misunderstandings, confirm details |
-| 5 | Work meeting | Give a status update and respond to a concern | structure longer turns, justify, disagree politely |
-| 6 | Restaurant | Resolve a wrong order or make a specific request | complain politely, propose resolution |
-| 7 | DHL / parcel delivery | Locate a parcel or explain a failed delivery | provide details, ask targeted follow-ups |
-| 8 | Car repair workshop | Explain a fault and clarify estimate/timeline | describe symptoms, compare options, confirm cost |
-| 9 | Kita / school | Discuss an absence, concern, or appointment | explain context, ask about expectations, agree action |
-| 10 | Supermarket | Ask about a product or resolve a checkout/return issue | specify needs, clarify policy, respond spontaneously |
+| Domain | Authored Scenario keys |
+|---|---|
+| Daily Life | `daily_life.small_talk_strangers`, `daily_life.appointment_by_phone`, `daily_life.ordering_food`, `daily_life.shop_help`, `daily_life.parcel_problem` |
+| Housing | `housing.viewing_apartment`, `housing.talking_to_landlord`, `housing.report_repair`, `housing.property_management`, `housing.rent_and_utilities` |
+| Healthcare | `healthcare.doctor_appointment`, `healthcare.describe_symptoms`, `healthcare.understand_advice`, `healthcare.pharmacy_medicine`, `healthcare.family_member_doctor` |
+| Government & Administration | `administration.address_registration`, `administration.immigration_office`, `administration.required_documents`, `administration.application_status`, `administration.tax_question` |
+| Workplace | `workplace.colleague_small_talk`, `workplace.team_update`, `workplace.ask_clarification`, `workplace.express_opinion`, `workplace.disagree_politely` |
+| Career | `career.interview_introduction`, `career.work_experience`, `career.common_interview_questions`, `career.salary_conditions`, `career.performance_development` |
+| Social Life | `social_life.first_meeting`, `social_life.weekend_talk`, `social_life.join_group`, `social_life.invitations`, `social_life.keep_talking` |
+| Family & Children | `family_children.school_staff`, `family_children.development_performance`, `family_children.call_in_sick`, `family_children.other_parents`, `family_children.parent_teacher_meeting` |
 
 Catalog rules:
 
-- The family label is not itself a complete Scenario; each definition still requires one concrete objective and success criteria.
-- Phone and administration variants should deliberately train clarification and repetition strategies.
-- B2 variants increase unpredictability, follow-up depth, polite negotiation, and length of learner turns rather than merely adding rare vocabulary.
-- Initial vertical slice: select 5–8 representative definitions across the ten families. Public MVP: at least one quality-assured definition for every family.
+- Every definition represents one concrete communicative task with three
+  checkable objectives, not merely a topic label.
+- Each Scenario requires at least five meaningful learner turns and supplies
+  easy, standard, and hard conversational conditions.
+- B2 difficulty comes from ambiguity, follow-up depth, negotiation, repair, and
+  longer connected turns rather than rare vocabulary.
+- Healthcare, administration, career, and child-related roleplays use invented
+  details and must not invite real identifiers, medical facts, or financial data.
+- The pedagogical and native-German review gates in
+  `docs/17-operations-and-content-workflow.md` §3.1 still apply before activation.
 
 ## 9. Scenario personalization example
 

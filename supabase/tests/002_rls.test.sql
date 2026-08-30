@@ -9,13 +9,13 @@ insert into learner_profiles (user_id, age_confirmed_adult) values
   ('00000000-0000-4000-8000-000000000011', true),
   ('00000000-0000-4000-8000-000000000012', true);
 insert into scenario_definitions (
-  id, scenario_key, version, content_hash, title_de, title_zh, domain,
+  id, scenario_key, version, content_hash, title_de, localized_titles, domain,
   cefr_min, cefr_max, estimated_minutes, learner_role, tutor_role, setting,
   objectives, success_criteria, min_meaningful_spoken_turns,
   max_duration_seconds, opening_de, is_active
 ) values (
   '10000000-0000-4000-8000-000000000011', 'test.rls', 1, 'rls-hash',
-  'Test', 'Test', 'housing', 'B1', 'B2', 5, 'learner', 'landlord',
+  'Test', '{"de-DE":"Test"}', 'housing', 'B1', 'B2', 5, 'learner', 'landlord',
   'office', '[]', '{}', 3, 300, 'Guten Tag', true
 );
 insert into scenario_sessions (
@@ -26,7 +26,7 @@ insert into scenario_sessions (
   '10000000-0000-4000-8000-000000000011', 1
 );
 insert into feedback_items (
-  id, user_id, scenario_session_id, rank, category, title_zh
+  id, user_id, scenario_session_id, rank, category, title
 ) values (
   '50000000-0000-4000-8000-000000000011',
   '00000000-0000-4000-8000-000000000011',

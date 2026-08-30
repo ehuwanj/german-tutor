@@ -48,7 +48,7 @@ Decision: optimize first for **B1 → B2**. Avoid A0-heavy curriculum in MVP; ad
 
 ## 3. First scenario wedge
 Status: decided at family level.
-Decision: landlord, doctor, Bürgeramt/Ausländerbehörde, telephone appointments, work meetings, restaurant, DHL/parcels, car repair, Kita/school, and supermarket. Implement 5–8 representative definitions in the first vertical slice and cover all ten families by public MVP.
+Decision: the launch catalog contains 40 high-priority Scenarios, exactly five in each of Daily Life, Housing, Healthcare, Government & Administration, Workplace, Career, Social Life, and Family & Children. Stable keys are authoritative in `docs/04-scenario-system.md` §8. Production activation still requires pedagogical and native-German review.
 
 ## 4. Voice interaction mode
 Status: implementation validation required.

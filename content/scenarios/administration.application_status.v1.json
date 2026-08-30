@@ -1,0 +1,130 @@
+{
+  "scenarioKey": "administration.application_status",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Nach dem Stand eines Antrags fragen",
+  "localizedTitles": {
+    "de-DE": "Nach dem Stand eines Antrags fragen",
+    "zh-CN": "询问申请进度"
+  },
+  "domain": "administration",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Applicant checking a fictional application status",
+  "tutorRole": "Clerk explaining the current processing stage",
+  "setting": "A phone call about a fictional application without a real case number.",
+  "objectives": [
+    {
+      "key": "request_status",
+      "required": true,
+      "description": "Learner requests the status",
+      "localizedText": {
+        "zh-CN": "礼貌询问申请当前进度"
+      },
+      "checks": [
+        {
+          "checkKey": "request_status_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "stand meines antrags",
+              "bearbeitungsstand",
+              "wie weit",
+              "status",
+              "nachfragen"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "understand_stage",
+      "required": true,
+      "description": "Learner understands the processing stage",
+      "localizedText": {
+        "zh-CN": "弄清申请目前处于哪个阶段以及是否有阻碍"
+      },
+      "checks": [
+        {
+          "checkKey": "understand_stage_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks enough follow-up questions to understand the current stage and any blocker."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_timing",
+      "required": true,
+      "description": "Learner confirms timing and follow-up",
+      "localizedText": {
+        "zh-CN": "确认预计时间和再次查询方式"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_timing_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "wie lange",
+              "wann",
+              "bearbeitungszeit",
+              "wieder melden",
+              "benachrichtigt"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner requests the status",
+    "Learner understands the processing stage",
+    "Learner confirms timing and follow-up"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.polite_request",
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "domain.administration"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Guten Tag. Wie kann ich Ihnen bei Ihrem Antrag helfen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the clerk cannot give an exact date and the learner must obtain a useful conditional answer"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "request_status",
+      "understand_stage",
+      "confirm_timing"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.polite_request",
+    "communication.ask_clarification",
+    "communication.confirm_details"
+  ]
+}

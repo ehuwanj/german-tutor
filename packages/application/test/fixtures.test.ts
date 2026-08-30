@@ -120,7 +120,7 @@ describe("partial fixture models unmet objectives", () => {
       "partial",
     ).analyzeSession(input);
     expect(partial.strength.quoteDe.length).toBeGreaterThan(0);
-    expect(partial.retryTask.promptZh.length).toBeGreaterThan(0);
+    expect(partial.retryTask.prompt.length).toBeGreaterThan(0);
   });
 });
 

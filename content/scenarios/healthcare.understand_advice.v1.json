@@ -1,0 +1,122 @@
+{
+  "scenarioKey": "healthcare.understand_advice",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Fragen und ärztliche Hinweise verstehen",
+  "localizedTitles": {
+    "de-DE": "Fragen und ärztliche Hinweise verstehen",
+    "zh-CN": "理解医生的问题和建议"
+  },
+  "domain": "healthcare",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Patient checking understanding of fictional medical advice",
+  "tutorRole": "Doctor asking questions and giving low-risk fictional advice",
+  "setting": "The closing part of a fictional medical consultation.",
+  "objectives": [
+    {
+      "key": "answer_questions",
+      "required": true,
+      "description": "Learner answers follow-up questions",
+      "localizedText": {
+        "zh-CN": "完整回答医生关于经过和影响的追问"
+      },
+      "checks": [
+        {
+          "checkKey": "answer_questions_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner answers at least two connected follow-up questions with fictional details."
+          }
+        }
+      ]
+    },
+    {
+      "key": "request_clarification",
+      "required": true,
+      "description": "Learner requests clarification",
+      "localizedText": {
+        "zh-CN": "对不理解的词语或建议请求解释"
+      },
+      "checks": [
+        {
+          "checkKey": "request_clarification_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "was bedeutet",
+              "noch einmal",
+              "nicht verstanden",
+              "anders erklären",
+              "wie meinen sie"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "teach_back_advice",
+      "required": true,
+      "description": "Learner confirms understanding through teach-back",
+      "localizedText": {
+        "zh-CN": "用自己的话复述建议并确认何时需要再次联系"
+      },
+      "checks": [
+        {
+          "checkKey": "teach_back_advice_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner summarizes the advice in their own words and confirms the follow-up condition."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner answers follow-up questions",
+    "Learner requests clarification",
+    "Learner confirms understanding through teach-back"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "domain.healthcare"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Ich möchte Ihnen noch ein paar Fragen stellen und dann besprechen wir, was Sie tun können."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the advice has two steps and one condition that must be distinguished"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "answer_questions",
+      "request_clarification",
+      "teach_back_advice"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.confirm_details"
+  ]
+}

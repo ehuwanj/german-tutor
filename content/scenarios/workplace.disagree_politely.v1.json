@@ -1,0 +1,123 @@
+{
+  "scenarioKey": "workplace.disagree_politely",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Einer Kollegin oder einem Kollegen höflich widersprechen",
+  "localizedTitles": {
+    "de-DE": "Einer Kollegin oder einem Kollegen höflich widersprechen",
+    "zh-CN": "礼貌地不同意同事"
+  },
+  "domain": "workplace",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Employee disagreeing about a fictional plan",
+  "tutorRole": "Colleague advocating a different approach",
+  "setting": "A one-to-one or small-team discussion about work priorities.",
+  "objectives": [
+    {
+      "key": "acknowledge_view",
+      "required": true,
+      "description": "Learner acknowledges the other view",
+      "localizedText": {
+        "zh-CN": "先承认同事观点中的合理部分"
+      },
+      "checks": [
+        {
+          "checkKey": "acknowledge_view_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner acknowledges the colleague perspective before disagreeing."
+          }
+        }
+      ]
+    },
+    {
+      "key": "state_disagreement",
+      "required": true,
+      "description": "Learner disagrees politely",
+      "localizedText": {
+        "zh-CN": "礼貌而明确地表达不同意见"
+      },
+      "checks": [
+        {
+          "checkKey": "state_disagreement_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "sehe ich anders",
+              "bin nicht ganz einverstanden",
+              "ich verstehe, aber",
+              "anderer meinung"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "propose_compromise",
+      "required": true,
+      "description": "Learner negotiates a compromise",
+      "localizedText": {
+        "zh-CN": "提出替代方案并协商折中"
+      },
+      "checks": [
+        {
+          "checkKey": "propose_compromise_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner proposes a workable alternative and responds to negotiation."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner acknowledges the other view",
+    "Learner disagrees politely",
+    "Learner negotiates a compromise"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.disagree_politely",
+    "communication.express_opinion",
+    "communication.negotiate_solution",
+    "domain.workplace"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Ich würde vorschlagen, dass wir alles auf nächste Woche verschieben."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the colleague pushes back twice and the compromise must protect two competing priorities"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "acknowledge_view",
+      "state_disagreement",
+      "propose_compromise"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.disagree_politely",
+    "communication.express_opinion",
+    "communication.negotiate_solution"
+  ]
+}

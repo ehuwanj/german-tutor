@@ -25,8 +25,8 @@ export interface Mission {
 
 export interface FeedbackItem {
   id: string;
-  titleZh: string;
-  explanationZh: string;
+  title: string;
+  explanation: string;
   originalDe: string;
   correctedDe: string;
   rating?: "helpful" | "not_helpful" | "not_an_error";

@@ -18,7 +18,7 @@ describe("Step 9 REST closure", () => {
     const store = new FakeLifecycleStore();
     const session = await store.createSession(
       userId,
-      "housing.apartment_viewing",
+      "housing.viewing_apartment",
     );
     const feedbackId = "00000000-0000-4000-8000-000000000072";
     const rate = vi.fn(async () => undefined);
@@ -38,20 +38,20 @@ describe("Step 9 REST closure", () => {
       feedback: async () => ({
         sessionId: session.id,
         taskSuccess: "full",
-        strength: { titleZh: "表达清楚", quoteDe: "Guten Tag" },
+        strength: { title: "表达清楚", quoteDe: "Guten Tag" },
         items: [
           {
             id: feedbackId,
             rank: 1,
-            titleZh: "介词",
-            explanationZh: "用 für。",
+            title: "介词",
+            explanation: "用 für。",
             originalDe: "Ich interessiere diese Wohnung.",
             correctedDe: "Ich interessiere mich für diese Wohnung.",
             naturalAlternativeDe: "Die Wohnung gefällt mir.",
           },
         ],
         retryTask: {
-          promptZh: "换一个语境再说一次。",
+          prompt: "换一个语境再说一次。",
           expectedElementsDe: ["interessiere mich für"],
         },
       }),

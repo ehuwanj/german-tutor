@@ -12,7 +12,7 @@ Phase 1 memory exists to improve German learning. It should not silently become 
 
 Relatively stable learning context:
 
-- native/explanation language;
+- one selected learner/support language (BCP 47; Chinese by default);
 - self-reported and estimated German level;
 - primary learning goals;
 - preferred scenario domains;

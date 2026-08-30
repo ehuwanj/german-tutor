@@ -1,0 +1,118 @@
+{
+  "scenarioKey": "career.common_interview_questions",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Typische Interviewfragen beantworten",
+  "localizedTitles": {
+    "de-DE": "Typische Interviewfragen beantworten",
+    "zh-CN": "回答常见面试问题"
+  },
+  "domain": "career",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 9,
+  "learnerRole": "Candidate answering fictional interview questions",
+  "tutorRole": "Interviewer asking about motivation, strengths, and a challenge",
+  "setting": "A realistic but fictional German job interview.",
+  "objectives": [
+    {
+      "key": "answer_motivation",
+      "required": true,
+      "description": "Learner answers the motivation question",
+      "localizedText": {
+        "zh-CN": "回答应聘动机并联系岗位特点"
+      },
+      "checks": [
+        {
+          "checkKey": "answer_motivation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives a specific, role-related motivation rather than a generic compliment."
+          }
+        }
+      ]
+    },
+    {
+      "key": "support_strength",
+      "required": true,
+      "description": "Learner substantiates a strength",
+      "localizedText": {
+        "zh-CN": "说明一个优势并提供例子"
+      },
+      "checks": [
+        {
+          "checkKey": "support_strength_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner names a relevant strength and supports it with a concrete fictional example."
+          }
+        }
+      ]
+    },
+    {
+      "key": "discuss_challenge",
+      "required": true,
+      "description": "Learner handles a development question",
+      "localizedText": {
+        "zh-CN": "诚实而建设性地谈论一个挑战和改进方法"
+      },
+      "checks": [
+        {
+          "checkKey": "discuss_challenge_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner describes a manageable challenge and a credible action taken to improve."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner answers the motivation question",
+    "Learner substantiates a strength",
+    "Learner handles a development question"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.describe_experience",
+    "communication.express_opinion",
+    "fluency.longer_answer",
+    "domain.career"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Warum möchten Sie gerade bei uns arbeiten?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the interviewer challenges a vague answer and asks for a second example"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "answer_motivation",
+      "support_strength",
+      "discuss_challenge"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_experience",
+    "communication.express_opinion",
+    "fluency.longer_answer"
+  ]
+}

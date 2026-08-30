@@ -29,4 +29,9 @@ npm run validate:prompts
 
 After an intentional prompt edit, update the lock with `npm run lock:prompts`, review the diff, and run the evaluation gates. Prompt/model versions must remain observable so results can be reproduced.
 
+The current authored seed catalog contains 40 Scenarios: five in each of the
+eight launch domains in `docs/04-scenario-system.md` §8. Definitions remain
+inactive unless included in the environment's
+`CONTENT_ACTIVE_SCENARIOS` allowlist (or seeded explicitly with `--activate-all`).
+
 The authoritative authoring and review rules are in [`docs/17-operations-and-content-workflow.md`](../docs/17-operations-and-content-workflow.md); Scenario structure is specified in [`docs/04-scenario-system.md`](../docs/04-scenario-system.md).

@@ -36,14 +36,14 @@ databaseDescribe("database-backed HTTP idempotency", () => {
     await sql`insert into auth.users (id) values (${userId}::uuid) on conflict do nothing`.execute(
       db,
     );
-    await sql`insert into scenario_definitions (id, scenario_key, version, content_hash, title_de, title_zh, domain, cefr_min, cefr_max, estimated_minutes, learner_role, tutor_role, setting, objectives, success_criteria, min_meaningful_spoken_turns, max_duration_seconds, opening_de, is_active) values ('10000000-0000-4000-8000-000000000072', 'housing.apartment_viewing', 1, 'step6', 'Wohnung', '看房', 'housing', 'B1', 'B2', 8, 'learner', 'landlord', 'flat', '[]', '[]', 3, 600, 'Guten Tag', true) on conflict (scenario_key, version) do nothing`.execute(
+    await sql`insert into scenario_definitions (id, scenario_key, version, content_hash, title_de, localized_titles, domain, cefr_min, cefr_max, estimated_minutes, learner_role, tutor_role, setting, objectives, success_criteria, min_meaningful_spoken_turns, max_duration_seconds, opening_de, is_active) values ('10000000-0000-4000-8000-000000000072', 'housing.viewing_apartment', 1, 'step6', 'Wohnung', '{"de-DE":"Wohnung","zh-CN":"看房"}'::jsonb, 'housing', 'B1', 'B2', 8, 'learner', 'landlord', 'flat', '[]', '[]', 3, 600, 'Guten Tag', true) on conflict (scenario_key, version) do nothing`.execute(
       db,
     );
   });
   afterAll(async () => {
     await app.close();
     await sql`delete from auth.users where id = ${userId}::uuid`.execute(db);
-    await sql`delete from scenario_definitions where scenario_key = 'housing.apartment_viewing' and content_hash = 'step6'`.execute(
+    await sql`delete from scenario_definitions where scenario_key = 'housing.viewing_apartment' and content_hash = 'step6'`.execute(
       db,
     );
     await db.destroy();
@@ -56,7 +56,7 @@ databaseDescribe("database-backed HTTP idempotency", () => {
         authorization: "Bearer test",
         "idempotency-key": "http-concurrent-1",
       },
-      payload: { scenarioKey: "housing.apartment_viewing" },
+      payload: { scenarioKey: "housing.viewing_apartment" },
     };
     const [first, second] = await Promise.all([
       app.inject(request),

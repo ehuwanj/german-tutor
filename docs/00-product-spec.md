@@ -159,7 +159,8 @@ Profile/settings should be accessible from Today or top navigation rather than o
 
 ### 6.2 Minimal onboarding questions
 
-1. Native/explanation language — default Chinese for target segment.
+1. Learner/support language — one selected language, default Chinese; English,
+   French, or another language may be selected instead.
 2. Self-reported German level — A1/A2/B1/B2/C1/Unsure.
 3. Main goal — Daily life / Work / Exam / Confidence / Other.
 4. Speaking priority — “I want to speak more” should be the default emphasis.
@@ -250,35 +251,26 @@ See `05-daily-engagement.md`.
 
 ### 8.1 Practice categories
 
-Initial categories:
+Initial catalog domains:
 
-- Alltag / Daily life
-- Arbeit / Work
-- Wohnung / Housing
-- Arzt & Gesundheit / Healthcare communication
-- Telefon / Phone calls
-- Behörde / Administration
-- Social / Small talk and relationships
-- Free conversation
+- Daily Life
+- Housing
+- Healthcare
+- Government & Administration
+- Workplace
+- Career
+- Social Life
+- Family & Children
 
 Exam mode can be added after the core speaking loop is validated.
 
 ### 8.2 Launch Scenario wedge (B1 → B2)
 
-The first catalog prioritizes ten high-frequency situations for Chinese-speaking adults living in Germany:
-
-1. communicate with a landlord or Hausverwaltung;
-2. visit a doctor and describe symptoms;
-3. handle an appointment at Bürgeramt / Ausländerbehörde;
-4. make or change an appointment by phone;
-5. contribute in a work meeting;
-6. handle a restaurant interaction, including a problem or request;
-7. resolve a DHL / parcel-delivery issue;
-8. explain a car problem and clarify a repair with a workshop;
-9. communicate with a Kita or school;
-10. handle a supermarket question, complaint, or checkout problem.
-
-These are Scenario families, not single prompts. Each ships as a curated skeleton with a concrete communication objective, multiple learner turns, difficulty variants, feedback, and a spoken retry. The first vertical slice may implement a representative 5–8; public MVP should cover all ten.
+The launch catalog contains 40 high-priority Scenarios: five concrete speaking
+tasks in each of the eight domains above. The authoritative catalog and stable
+keys are listed in `docs/04-scenario-system.md` §8. Each Scenario ships as a
+curated skeleton with checkable objectives, at least five meaningful spoken
+turns, difficulty variants, focused feedback, and a spoken retry.
 
 ### 8.3 Scenario card
 

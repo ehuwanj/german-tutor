@@ -45,7 +45,7 @@ LearningContext {
   scenario: { scenarioKey, version, titleDe, domain, setting,
               learnerRole, tutorRole, objectives[], difficultyMode,
               openingDe, allowedHints, feedbackFocusHints[] }
-  learner:  { explanationLanguage, estimatedCefr, preferredSessionMinutes,
+  learner:  { learnerLanguage, estimatedCefr, preferredSessionMinutes,
               correctionMode }
   targets:  { targetSkills[]   (≤ 5: key, nameDe, band, masteryBand),
               targetExpressions[] (≤ 6: key, lemma, stage),
@@ -150,7 +150,7 @@ return JSON matching the SessionAnalysis schema. Return JSON only.
 - Never include personal information from the conversation in any output field:
   no names, addresses, employers, health details, or numbers identifying a person.
   Replace with a neutral placeholder if a quote requires it.
-- Explanations in {{learner.explanationLanguage}}; all German examples in German.
+- Explanations in {{learner.learnerLanguage}}; all German examples in German.
 
 ## Allowed error categories
 {{errorCategoryEnum}}
@@ -180,7 +180,7 @@ SessionAnalysis {
   strength: {
     skillKey: string | null
     quoteDe: string                        // ≤ 160 chars, from the transcript
-    explanation: string                    // learner's explanation language
+    explanation: string                    // learner's selected support language
     sourceTurnIndex: number
   }
   errorOccurrences: Array<{                // ≤ 5
@@ -196,10 +196,10 @@ SessionAnalysis {
   feedbackItems: Array<{                   // ≤ 3
     rank: 1 | 2 | 3
     category: ErrorCategory
-    titleZh: string
+    title: string
     originalDe: string | null
     correctedDe: string | null
-    explanationZh: string                  // ≤ 240 chars
+    explanation: string                  // ≤ 240 chars
     naturalAlternativeDe: string | null
     relatedOccurrenceIndex: number | null  // index into errorOccurrences
     communicationImpact: 'blocked' | 'hindered' | 'cosmetic'
@@ -222,7 +222,7 @@ SessionAnalysis {
   retryTask: {
     targetSkillKey: string | null
     targetExpressionKey: string | null
-    promptZh: string                       // situational instruction, not a sentence to repeat
+    prompt: string                       // situational instruction, not a sentence to repeat
     expectedElementsDe: string[]           // ≤ 3 matcher hints for retry assessment
   }
   comprehensibility: 'clear' | 'mostly_clear' | 'effortful' | 'often_unclear'

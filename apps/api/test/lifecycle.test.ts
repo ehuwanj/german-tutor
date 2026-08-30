@@ -64,7 +64,7 @@ describe("fake-provider REST lifecycle", () => {
       url: "/v1/onboarding",
       headers: headers("a", "onboard-0001"),
       payload: {
-        explanationLanguage: "zh-CN",
+        learnerLanguage: "zh-CN",
         selfReportedCefr: "B1",
         goalKeys: ["daily_life"],
         correctionMode: "balanced",
@@ -193,7 +193,7 @@ describe("fake-provider REST lifecycle", () => {
       method: "POST" as const,
       url: "/v1/scenario-sessions",
       headers: headers("a", "safe-replay"),
-      payload: { scenarioKey: "housing.apartment_viewing" },
+      payload: { scenarioKey: "housing.viewing_apartment" },
     };
     const first = await app.inject(request);
     const second = await app.inject(request);

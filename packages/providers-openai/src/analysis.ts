@@ -81,7 +81,7 @@ export class OpenAiPedagogyAnalysisProvider implements PedagogyAnalysisProvider 
   async assessRetry(input: {
     scenarioSessionId: string;
     utterance: NormalizedUtteranceContract;
-    retryTask?: { promptZh: string; expectedElementsDe: readonly string[] };
+    retryTask?: { prompt: string; expectedElementsDe: readonly string[] };
   }): Promise<RetryAssessment> {
     const raw = await this.structuredCall(
       this.config.retryModel ?? this.config.model,

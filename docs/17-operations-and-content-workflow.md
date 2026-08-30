@@ -13,8 +13,8 @@ Covers the remaining gaps between the design baseline and buildable work: notifi
 | M0 — prototype | A (partial), E (spike), F (manual) | voice latency tolerable, feedback useful in manual review, ≥ 4 spoken turns reliable, cost inputs measured for `docs/17` §2.1 |
 | M1 — vertical learning slice | A, B, C, D, E, F, G | second session provably influenced by the first (`docs/13-learning-rules.md` §11 invariant 10) |
 | M2 — daily habit loop | H (missions, notifications, jobs) | one mission per learner local date, no duplicate or cross-timezone sends, measurable notification-to-speaking conversion |
-| M3 — private beta | H (observability, evaluation), catalog to 20–30 Scenarios, dispute controls | dispute rate within threshold, golden-set scores recorded, D7 and speaking frequency justify launch, DPAs signed (`docs/18` §13) |
-| M4 — public MVP | hardening, paywall, store readiness | `docs/18` §13 checklist complete, `docs/17` §7 checklist complete, all ten launch families covered |
+| M3 — private beta | H (observability, evaluation), reviewed subset of the 40 authored Scenarios, dispute controls | dispute rate within threshold, golden-set scores recorded, D7 and speaking frequency justify launch, DPAs signed (`docs/18` §13) |
+| M4 — public MVP | hardening, paywall, store readiness | `docs/18` §13 checklist complete, `docs/17` §7 checklist complete, all 40 Scenarios across eight launch domains reviewed |
 
 Sequencing rule: no phase starts before the phase it depends on has passing tests. Phases B and C may run in parallel; E and F may not (F consumes E's normalized utterances).
 
@@ -122,7 +122,7 @@ An utterance case:
 {
   "caseId": "de-b1-0001",
   "utteranceDe": "Ich warte für den Bus.",
-  "context": { "scenarioKey": "housing.apartment_viewing", "estimatedCefr": "B1" },
+  "context": { "scenarioKey": "housing.viewing_apartment", "estimatedCefr": "B1" },
   "expect": {
     "shouldCorrect": true,
     "category": "preposition.verb_collocation",
@@ -217,7 +217,9 @@ EU-hosted PostHog or a self-hosted equivalent in the same EU project. Decision c
 
 ## 6. Localization
 
-- **UI language** follows `explanationLanguage`; `zh-CN` is the launch default, with `en-US` as fallback for untranslated keys. German UI is not a launch requirement, but German *content* is never translated.
+- **Learner language** is one BCP 47 `learnerLanguage` value per learner. It defaults to `zh-CN`; `en-US`, `fr-FR`, or another valid tag is an alternative selection, not an additional simultaneous language. It controls coaching explanations and may also select UI copy when that catalog is installed.
+- **Target language** is fixed to German in Phase 1. Scenario objectives, German examples, tutor speech, correction forms, and speech recognition remain German regardless of `learnerLanguage`.
+- **Localization is optional per deployment.** JSON localization maps (`localized_names`, `localized_glosses`, `localized_titles`) may contain only the catalogs a deployment ships. Supporting a learner language for AI explanations does not require every Scenario to contain a translation in that language. Missing authored labels fall back to German. Do not add `*_fr`, `*_it`, or similar columns.
 - **String catalogs** as flat JSON per locale in `apps/mobile/src/i18n/{locale}.json`. Keys are semantic (`today.mission.cta.start`), never English sentences.
 - **Never translate**: Scenario German content, target expressions, tutor speech, corrected forms. Feedback explanations are localized; German examples stay German. This mixed-language rendering must be styled so the two are visually distinguishable.
 - **Notification copy** is localized and rendered server-side at send time from a template ID plus parameters, not composed on the client — the server owns the copy so it can be changed without an app release.

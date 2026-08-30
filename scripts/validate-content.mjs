@@ -9,6 +9,16 @@ const expressionsFile = path.join(root, 'content', 'expressions', 'expressions.v
 const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const MATCHER_KINDS = ['lexical_any', 'lexical_all', 'lexical_regex', 'semantic'];
 const CHECK_TYPES = ['learner_produced', 'tutor_provided', 'either'];
+const LAUNCH_DOMAINS = [
+  'daily_life',
+  'housing',
+  'healthcare',
+  'administration',
+  'workplace',
+  'career',
+  'social_life',
+  'family_children',
+];
 
 const errors = [];
 const fail = (where, message) => errors.push(`${where}: ${message}`);
@@ -45,7 +55,7 @@ for (const expression of expressions) {
 }
 
 const requiredScenarioFields = [
-  'scenarioKey', 'version', 'schemaVersion', 'titleDe', 'titleZh', 'domain',
+  'scenarioKey', 'version', 'schemaVersion', 'titleDe', 'localizedTitles', 'domain',
   'cefrMin', 'cefrMax', 'estimatedMinutes', 'learnerRole', 'tutorRole', 'setting',
   'objectives', 'successCriteria', 'minMeaningfulSpokenTurns', 'targetSkillKeys',
   'targetExpressionKeys', 'opening', 'difficultyControls', 'allowedHints',
@@ -54,12 +64,16 @@ const requiredScenarioFields = [
 
 const seenScenarioVersions = new Set();
 let scenarioCount = 0;
+const coveredDomains = new Set();
+const scenarioCountByDomain = new Map();
 
 for (const name of fs.readdirSync(scenarioDir).filter((n) => n.endsWith('.json')).sort()) {
   const where = `scenarios/${name}`;
   const data = readJson(path.join(scenarioDir, name));
   if (!data) continue;
   scenarioCount++;
+  coveredDomains.add(data.domain);
+  scenarioCountByDomain.set(data.domain, (scenarioCountByDomain.get(data.domain) ?? 0) + 1);
 
   for (const field of requiredScenarioFields) {
     if (!(field in data)) fail(where, `missing ${field}`);
@@ -104,6 +118,10 @@ for (const name of fs.readdirSync(scenarioDir).filter((n) => n.endsWith('.json')
     else if (objectiveKeys.has(objective.key)) fail(where, `duplicate objective key ${objective.key}`);
     else objectiveKeys.add(objective.key);
     if (typeof objective.required !== 'boolean') fail(where, `objective ${objective.key} missing required flag`);
+    if (!objective.description) fail(where, `objective ${objective.key} missing description`);
+    if (typeof objective.localizedText !== 'object' || objective.localizedText === null) {
+      fail(where, `objective ${objective.key} missing localizedText`);
+    }
     if (!Array.isArray(objective.checks) || objective.checks.length === 0) {
       fail(where, `objective ${objective.key} needs at least one completion check`);
     }
@@ -153,6 +171,21 @@ for (const name of fs.readdirSync(scenarioDir).filter((n) => n.endsWith('.json')
   if (!data.opening?.de) fail(where, 'opening.de is required');
   for (const mode of ['easy', 'standard', 'hard']) {
     if (!data.difficultyControls?.[mode]) fail(where, `difficultyControls.${mode} is required`);
+  }
+}
+
+for (const domain of LAUNCH_DOMAINS) {
+  if (!coveredDomains.has(domain)) {
+    fail('scenarios', `launch catalog has no Scenario for domain ${domain}`);
+  }
+  if (scenarioCountByDomain.get(domain) !== 5) {
+    fail('scenarios', `launch domain ${domain} must contain exactly 5 Scenarios`);
+  }
+}
+
+for (const domain of coveredDomains) {
+  if (!LAUNCH_DOMAINS.includes(domain)) {
+    fail('scenarios', `unexpected domain ${domain}; catalog must use the 8 launch domains`);
   }
 }
 

@@ -160,8 +160,9 @@ export interface Database {
     error_occurrence_id: string | null;
     rank: number;
     category: string;
-    title_zh: string;
-    explanation_zh: string | null;
+    language_tag: string;
+    title: string;
+    explanation: string | null;
     original_text: string | null;
     corrected_text: string | null;
     natural_alternative: string | null;
@@ -246,7 +247,7 @@ export const DATABASE_COLUMNS: Readonly<Record<string, readonly string[]>> =
       "is_active",
       "content_hash",
       "title_de",
-      "title_zh",
+      "localized_titles",
       "domain",
       "cefr_min",
       "cefr_max",
@@ -394,8 +395,9 @@ export const DATABASE_COLUMNS: Readonly<Record<string, readonly string[]>> =
       "error_occurrence_id",
       "rank",
       "category",
-      "title_zh",
-      "explanation_zh",
+      "language_tag",
+      "title",
+      "explanation",
       "original_text",
       "corrected_text",
       "natural_alternative",

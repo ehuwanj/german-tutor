@@ -42,7 +42,7 @@ describe("runtime contracts", () => {
       retryTask: {
         targetSkillKey: null,
         targetExpressionKey: null,
-        promptZh: "说",
+        prompt: "说",
         expectedElementsDe: [],
       },
       comprehensibility: "clear",

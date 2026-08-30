@@ -1,0 +1,125 @@
+{
+  "scenarioKey": "administration.tax_question",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Eine Steuer- oder Verwaltungsfrage klären",
+  "localizedTitles": {
+    "de-DE": "Eine Steuer- oder Verwaltungsfrage klären",
+    "zh-CN": "处理税务或官方行政问题"
+  },
+  "domain": "administration",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 9,
+  "learnerRole": "Resident asking about a fictional official letter or tax form",
+  "tutorRole": "Administrative service employee explaining general procedure, not giving legal advice",
+  "setting": "A fictional service call about an official form; no real tax identifiers or financial data.",
+  "objectives": [
+    {
+      "key": "identify_question",
+      "required": true,
+      "description": "Learner identifies the official question",
+      "localizedText": {
+        "zh-CN": "指出信件或表格中不理解的部分"
+      },
+      "checks": [
+        {
+          "checkKey": "identify_question_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner identifies the fictional section or instruction that needs clarification."
+          }
+        }
+      ]
+    },
+    {
+      "key": "clarify_action",
+      "required": true,
+      "description": "Learner clarifies the required action",
+      "localizedText": {
+        "zh-CN": "确认自己需要填写、提供或支付什么"
+      },
+      "checks": [
+        {
+          "checkKey": "clarify_action_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "muss ich",
+              "eintragen",
+              "nachweis",
+              "zahlen",
+              "einreichen",
+              "bedeutet"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "summarize_next_step",
+      "required": true,
+      "description": "Learner summarizes the procedure",
+      "localizedText": {
+        "zh-CN": "用自己的话复述期限和下一步"
+      },
+      "checks": [
+        {
+          "checkKey": "summarize_next_step_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner summarizes the procedural next step and deadline without seeking personalized legal or tax advice."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner identifies the official question",
+    "Learner clarifies the required action",
+    "Learner summarizes the procedure"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.describe_problem",
+    "communication.confirm_details",
+    "domain.administration"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Guten Tag. Welche Frage haben Sie zu dem Schreiben?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the form contains two similar sections and one conditional exception"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "identify_question",
+      "clarify_action",
+      "summarize_next_step"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.describe_problem",
+    "communication.confirm_details"
+  ]
+}

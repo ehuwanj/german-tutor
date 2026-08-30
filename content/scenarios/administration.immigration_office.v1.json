@@ -1,0 +1,124 @@
+{
+  "scenarioKey": "administration.immigration_office",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Mit der Ausländerbehörde sprechen",
+  "localizedTitles": {
+    "de-DE": "Mit der Ausländerbehörde sprechen",
+    "zh-CN": "与移民局沟通"
+  },
+  "domain": "administration",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 9,
+  "learnerRole": "Resident asking about a fictional residence-permit procedure",
+  "tutorRole": "Immigration-office clerk explaining procedural steps",
+  "setting": "A fictional immigration-office appointment with no real case numbers or status data.",
+  "objectives": [
+    {
+      "key": "explain_case_purpose",
+      "required": true,
+      "description": "Learner explains the purpose clearly",
+      "localizedText": {
+        "zh-CN": "简洁说明来访目的和当前办理阶段"
+      },
+      "checks": [
+        {
+          "checkKey": "explain_case_purpose_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner explains the fictional procedural purpose and current stage without unnecessary personal details."
+          }
+        }
+      ]
+    },
+    {
+      "key": "clarify_official_term",
+      "required": true,
+      "description": "Learner clarifies official language",
+      "localizedText": {
+        "zh-CN": "对一个不理解的官方说法请求解释"
+      },
+      "checks": [
+        {
+          "checkKey": "clarify_official_term_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "was bedeutet",
+              "könnten sie erklären",
+              "noch einmal",
+              "nicht verstanden",
+              "heißt das"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_next_steps",
+      "required": true,
+      "description": "Learner confirms next steps",
+      "localizedText": {
+        "zh-CN": "确认材料、期限和下一步"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_next_steps_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner summarizes required documents, timing, and the next procedural action."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner explains the purpose clearly",
+    "Learner clarifies official language",
+    "Learner confirms next steps"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "communication.polite_request",
+    "domain.administration"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Guten Tag. Um welches Anliegen geht es bei Ihrem Termin?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the clerk distinguishes temporary proof from the final document and mentions a conditional deadline"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "explain_case_purpose",
+      "clarify_official_term",
+      "confirm_next_steps"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "communication.polite_request"
+  ]
+}

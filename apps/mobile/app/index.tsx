@@ -8,6 +8,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { learningClient } from "../src/learning-client";
@@ -37,6 +38,13 @@ const hints = [
   "Ich interessiere mich … Was ist …?",
   "Ich interessiere mich für die Wohnung. Was ist der nächste Schritt?",
 ];
+const learnerLanguages = [
+  ["zh-CN", "中文"],
+  ["en-US", "English"],
+  ["fr-FR", "Français"],
+  ["it-IT", "Italiano"],
+] as const;
+const languageTagPattern = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u;
 
 function Button({
   title,
@@ -120,6 +128,7 @@ export default function HomeScreen() {
   const [route, setRoute] = useState<AppRoute>("welcome");
   const [goal, setGoal] = useState("daily_life");
   const [cefr, setCefr] = useState("B1");
+  const [learnerLanguage, setLearnerLanguage] = useState("zh-CN");
   const [sessionId, setSessionId] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const realtime = useRef<RealtimeTransport | null>(null);
@@ -148,7 +157,7 @@ export default function HomeScreen() {
   const startSession = () =>
     busy.mutate(async () => {
       const id = await learningClient.createSession(
-        mission.data?.scenarioKey ?? "housing.apartment_viewing",
+        mission.data?.scenarioKey ?? "housing.viewing_apartment",
       );
       setSessionId(id);
       // Adopt this Scenario's speaking minimum before the first turn, so the
@@ -330,11 +339,51 @@ export default function HomeScreen() {
                 </Pressable>
               ))}
             </View>
+            <Text style={styles.label}>Sprache für Erklärungen</Text>
+            <View style={styles.chips}>
+              {learnerLanguages.map(([tag, label]) => (
+                <Pressable
+                  key={tag}
+                  testID={`learner-language-${tag}`}
+                  onPress={() => setLearnerLanguage(tag)}
+                  style={[
+                    styles.chip,
+                    learnerLanguage === tag && styles.chipActive,
+                  ]}
+                >
+                  <Text
+                    style={
+                      learnerLanguage === tag
+                        ? styles.chipTextActive
+                        : styles.chipText
+                    }
+                  >
+                    {label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={styles.label}>Andere Sprache (BCP-47-Code)</Text>
+            <TextInput
+              accessibilityLabel="Andere Sprache"
+              testID="learner-language-custom"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={learnerLanguage}
+              onChangeText={setLearnerLanguage}
+              placeholder="z. B. es-ES"
+              style={styles.input}
+            />
             <Button
               title="Weiter zur Sprechprobe"
+              disabled={!languageTagPattern.test(learnerLanguage)}
               onPress={() =>
                 busy.mutate(async () => {
-                  await learningClient.onboard({ goal, cefr });
+                  await learningClient.onboard({
+                    goal,
+                    cefr,
+                    learnerLanguage,
+                  });
                   go("baseline");
                 })
               }
@@ -593,10 +642,10 @@ export default function HomeScreen() {
             {feedback.items.map((item) => (
               <Card key={item.id}>
                 <Text style={styles.eyebrow}>FOKUS</Text>
-                <Text style={styles.cardTitle}>{item.titleZh}</Text>
+                <Text style={styles.cardTitle}>{item.title}</Text>
                 <Text style={styles.wrong}>{item.originalDe}</Text>
                 <Text style={styles.correct}>{item.correctedDe}</Text>
-                <Text style={styles.muted}>{item.explanationZh}</Text>
+                <Text style={styles.muted}>{item.explanation}</Text>
                 <View style={styles.ratingRow}>
                   {[
                     ["helpful", "Hilfreich"],
@@ -881,6 +930,15 @@ const styles = StyleSheet.create({
   cardText: { color: colors.ink, fontSize: 16, lineHeight: 23 },
   muted: { color: colors.muted, lineHeight: 21 },
   label: { color: colors.muted, fontWeight: "700", marginTop: 8 },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: "#aeb9b2",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    color: colors.ink,
+    backgroundColor: colors.card,
+  },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   chip: {
     borderWidth: 1,

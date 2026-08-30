@@ -1,0 +1,128 @@
+{
+  "scenarioKey": "family_children.call_in_sick",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Ein Kind krankmelden",
+  "localizedTitles": {
+    "de-DE": "Ein Kind krankmelden",
+    "zh-CN": "为孩子请病假"
+  },
+  "domain": "family_children",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 6,
+  "learnerRole": "Parent reporting a fictional child absence",
+  "tutorRole": "School or daycare administrator recording the absence",
+  "setting": "A fictional phone call with no real name, diagnosis, or identifying information.",
+  "objectives": [
+    {
+      "key": "report_absence",
+      "required": true,
+      "description": "Learner reports the absence",
+      "localizedText": {
+        "zh-CN": "说明孩子今天不能到校以及预计缺席时间"
+      },
+      "checks": [
+        {
+          "checkKey": "report_absence_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "krankmelden",
+              "bleibt zu hause",
+              "kann heute nicht",
+              "fehlt",
+              "voraussichtlich"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "give_minimal_context",
+      "required": true,
+      "description": "Learner provides proportionate context",
+      "localizedText": {
+        "zh-CN": "只提供必要的虚构信息，不透露敏感细节"
+      },
+      "checks": [
+        {
+          "checkKey": "give_minimal_context_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives only a general invented reason and expected duration when asked."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_requirements",
+      "required": true,
+      "description": "Learner confirms follow-up requirements",
+      "localizedText": {
+        "zh-CN": "确认是否需要证明、作业或再次通知"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_requirements_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "attest",
+              "bescheinigung",
+              "hausaufgaben",
+              "noch einmal melden",
+              "bescheid geben"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner reports the absence",
+    "Learner provides proportionate context",
+    "Learner confirms follow-up requirements"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.explain_timeline",
+    "communication.confirm_details",
+    "domain.family_children"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Guten Morgen, Schulbüro. Was kann ich für Sie tun?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the administrator explains different requirements depending on how long the absence lasts"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "report_absence",
+      "give_minimal_context",
+      "confirm_requirements"
+    ],
+    "maxDurationSeconds": 600,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.explain_timeline",
+    "communication.confirm_details"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "scenarioKey": "administration.required_documents",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Fehlende oder erforderliche Unterlagen klären",
+  "localizedTitles": {
+    "de-DE": "Fehlende oder erforderliche Unterlagen klären",
+    "zh-CN": "询问缺少或需要的材料"
+  },
+  "domain": "administration",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Applicant asking about fictional required documents",
+  "tutorRole": "Administrative clerk checking a fictional checklist",
+  "setting": "A public-office counter conversation without real documents.",
+  "objectives": [
+    {
+      "key": "identify_missing_items",
+      "required": true,
+      "description": "Learner identifies missing items",
+      "localizedText": {
+        "zh-CN": "确认具体缺少哪些材料"
+      },
+      "checks": [
+        {
+          "checkKey": "identify_missing_items_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "welche unterlagen",
+              "was fehlt",
+              "welches dokument",
+              "noch einreichen"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "clarify_format",
+      "required": true,
+      "description": "Learner clarifies document format",
+      "localizedText": {
+        "zh-CN": "询问原件、复印件、翻译或认证要求"
+      },
+      "checks": [
+        {
+          "checkKey": "clarify_format_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner clarifies the required form or format of at least one document."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_submission",
+      "required": true,
+      "description": "Learner confirms submission details",
+      "localizedText": {
+        "zh-CN": "确认提交方式和截止时间"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_submission_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "bis wann",
+              "frist",
+              "online",
+              "per post",
+              "persönlich",
+              "einreichen"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner identifies missing items",
+    "Learner clarifies document format",
+    "Learner confirms submission details"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "domain.administration"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Guten Tag. Ich sehe, dass Ihre Unterlagen noch nicht vollständig sind."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; different documents have different format and submission requirements"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "identify_missing_items",
+      "clarify_format",
+      "confirm_submission"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.confirm_details"
+  ]
+}

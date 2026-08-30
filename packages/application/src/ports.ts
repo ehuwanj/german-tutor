@@ -123,7 +123,7 @@ export interface PedagogyAnalysisProvider {
     scenarioSessionId: string;
     utterance: NormalizedUtteranceContract;
     retryTask?: {
-      promptZh: string;
+      prompt: string;
       expectedElementsDe: readonly string[];
     };
   }): Promise<RetryAssessment>;

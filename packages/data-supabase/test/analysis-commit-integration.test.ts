@@ -70,7 +70,7 @@ dbDescribe("Step 9 analysis commit reaches Postgres", () => {
         schema_version: 1,
         content_hash: "step9",
         title_de: "Test",
-        title_zh: "Test",
+        localized_titles: { "de-DE": "Test" },
         domain: "housing",
         cefr_min: "B1",
         cefr_max: "B2",
@@ -93,7 +93,7 @@ dbDescribe("Step 9 analysis commit reaches Postgres", () => {
       })
       .onConflict((oc) => oc.columns(["scenario_key", "version"]).doNothing())
       .execute();
-    await sql`insert into skill_definitions (id, key, category, name_de, name_zh) values (${skillId}::uuid, 'test.step9.skill', 'grammar', 'Test', 'Test') on conflict do nothing`.execute(
+    await sql`insert into skill_definitions (id, key, category, name_de, localized_names) values (${skillId}::uuid, 'test.step9.skill', 'grammar', 'Test', '{"de-DE":"Test"}'::jsonb) on conflict do nothing`.execute(
       db,
     );
     await sql`insert into vocabulary_items (id, key, lemma, normalized_key) values (${vocabularyId}::uuid, 'test.step9.vocabulary', 'Warmmiete', 'warmmiete') on conflict do nothing`.execute(

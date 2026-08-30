@@ -29,7 +29,7 @@ import type { Database } from "@ai-tutor/data-supabase";
 export interface ScenarioRow {
   scenarioKey: string;
   scenarioVersion: number;
-  titleZh: string;
+  title: string;
   domain: string;
   estimatedMinutes: number;
   cefrMin: CefrLevel;
@@ -53,7 +53,7 @@ export interface LearnerRankingState {
 export interface RecommendationItem {
   scenarioKey: string;
   scenarioVersion: number;
-  titleZh: string;
+  title: string;
   domain: string;
   estimatedMinutes: number;
   cefrMin: CefrLevel;
@@ -102,7 +102,7 @@ export function buildRecommendations(
         {
           scenarioKey: row.scenarioKey,
           scenarioVersion: row.scenarioVersion,
-          titleZh: row.titleZh,
+          title: row.title,
           domain: row.domain,
           estimatedMinutes: row.estimatedMinutes,
           cefrMin: row.cefrMin,
@@ -402,11 +402,11 @@ export class AdaptiveLearningService {
     };
   }
 
-  private async activeScenarios(): Promise<ScenarioRow[]> {
+  private async activeScenarios(userId: string): Promise<ScenarioRow[]> {
     const rows = await sql<{
       scenario_key: string;
       version: number;
-      title_zh: string;
+      title: string;
       domain: string;
       estimated_minutes: number;
       cefr_min: string;
@@ -414,16 +414,21 @@ export class AdaptiveLearningService {
       min_meaningful_spoken_turns: number;
       focus_keys: string[] | null;
     }>`
-      select d.scenario_key, d.version, d.title_zh, d.domain, d.estimated_minutes,
+      select d.scenario_key, d.version,
+             coalesce(d.localized_titles ->> p.learner_language,
+                      d.localized_titles ->> 'de-DE', d.title_de) as title,
+             d.domain, d.estimated_minutes,
              d.cefr_min, d.cefr_max, d.min_meaningful_spoken_turns,
              array(select k.key from skill_definitions k
                    where k.id = any(d.feedback_focus_skill_ids)) as focus_keys
-      from scenario_definitions d where d.is_active = true
+      from scenario_definitions d
+      join learner_profiles p on p.user_id = ${userId}::uuid
+      where d.is_active = true
     `.execute(this.db);
     return rows.rows.map((row) => ({
       scenarioKey: row.scenario_key,
       scenarioVersion: Number(row.version),
-      titleZh: row.title_zh,
+      title: row.title,
       domain: row.domain,
       estimatedMinutes: Number(row.estimated_minutes),
       cefrMin: row.cefr_min as CefrLevel,
@@ -435,7 +440,7 @@ export class AdaptiveLearningService {
 
   async recommendations(userId: string) {
     const [scenarios, state] = await Promise.all([
-      this.activeScenarios(),
+      this.activeScenarios(userId),
       this.rankingState(userId),
     ]);
     return {
@@ -447,7 +452,7 @@ export class AdaptiveLearningService {
 
   async dailyMission(userId: string, now: string) {
     const [scenarios, state] = await Promise.all([
-      this.activeScenarios(),
+      this.activeScenarios(userId),
       this.rankingState(userId),
     ]);
 
@@ -535,17 +540,24 @@ export class AdaptiveLearningService {
       ),
       sql<{
         key: string;
-        name_zh: string;
+        name: string;
         mastery: number;
         estimate_confidence: number;
         evidence_count: number;
         trend: string;
-      }>`select d.key,d.name_zh,s.mastery,s.estimate_confidence,s.evidence_count,s.trend from skill_states s join skill_definitions d on d.id=s.skill_id where s.user_id=${userId}::uuid`.execute(
-        this.db,
-      ),
-      sql<{ key: string; name_zh: string; priority: string }>`
-        select d.key,d.name_zh,p.priority from error_patterns p
+      }>`select d.key,coalesce(d.localized_names ->> p.learner_language,
+                               d.localized_names ->> 'de-DE',d.name_de) as name,
+                s.mastery,s.estimate_confidence,s.evidence_count,s.trend
+          from skill_states s
+          join skill_definitions d on d.id=s.skill_id
+          join learner_profiles p on p.user_id=s.user_id
+          where s.user_id=${userId}::uuid`.execute(this.db),
+      sql<{ key: string; name: string; priority: string }>`
+        select d.key,coalesce(d.localized_names ->> lp.learner_language,
+                              d.localized_names ->> 'de-DE',d.name_de) as name,
+               p.priority from error_patterns p
         join skill_definitions d on d.id=p.skill_id
+        join learner_profiles lp on lp.user_id=p.user_id
         where p.user_id=${userId}::uuid and p.status='active' and p.suppressed=false
         order by case p.priority when 'high' then 3 when 'medium' then 2 else 1 end desc,
                  p.last_occurred_at desc
@@ -589,12 +601,12 @@ export class AdaptiveLearningService {
         .filter((row) => row.trend === "improving")
         .map((row) => ({
           skillKey: row.key,
-          nameZh: row.name_zh,
+          name: row.name,
           band: masteryBand(row.mastery),
         })),
       focusAreas: focus.rows.map((row) => ({
         skillKey: row.key,
-        nameZh: row.name_zh,
+        name: row.name,
         priority: row.priority as PriorityLevel,
       })),
       newlyProducedExpressions: Number(expressions.rows[0]?.total ?? 0),

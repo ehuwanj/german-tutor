@@ -171,7 +171,10 @@ Operational requirements: a documented identity-verification step that does not 
 - **Analytics.** A genuine choice with equally weighted accept/decline actions. No SDK initialization and no event queueing before the choice is made.
 - **Longer audio retention.** Explicit opt-in with a confirmation step; never bundled with another setting; always revocable, and revocation triggers deletion of the already-retained audio.
 - **Copy rules.** Never claim an official CEFR level, exam equivalence, or certification (decision backlog §10). Say "estimated" or "CEFR-aligned practice". Never imply deletion the system does not perform.
-- **Language.** Notices in the learner's explanation language, Chinese for the target segment, with German and English versions available.
+- **Language.** Notices use the learner's single selected support language when
+  that legal-notice translation is available. Chinese is the default; German is
+  the authoritative fallback. Selecting English, French, or another language
+  does not imply that every legal notice has already been translated.
 - Required published documents before public launch: Privacy Policy, Terms of Service, Imprint (§ 5 TMG / DDG for a German-facing operator), subscription terms including the statutory withdrawal right, and a processor list. **[legal review]**
 
 ---

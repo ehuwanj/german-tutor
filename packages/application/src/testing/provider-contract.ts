@@ -70,7 +70,7 @@ export function analysisProviderContract(
     it("returns schema-versioned structured analysis", async () => {
       const result = await create().analyzeSession(input);
       expect(result.schemaVersion).toBe(1);
-      expect(result.retryTask.promptZh.length).toBeGreaterThan(0);
+      expect(result.retryTask.prompt.length).toBeGreaterThan(0);
     });
 
     it("exposes raw output so the validation pipeline can quarantine it", async () => {

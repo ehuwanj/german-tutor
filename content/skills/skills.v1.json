@@ -3,80 +3,440 @@
     "key": "grammar.word_order.subordinate.weil",
     "category": "grammar",
     "nameDe": "Wortstellung mit weil",
-    "nameZh": "weil 从句语序",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Wortstellung mit weil",
+      "zh-CN": "weil 从句语序"
+    }
   },
   {
     "key": "grammar.case.dative.prepositions",
     "category": "grammar",
     "nameDe": "Dativ nach Präpositionen",
-    "nameZh": "介词后的第三格",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Dativ nach Präpositionen",
+      "zh-CN": "介词后的第三格"
+    }
   },
   {
     "key": "grammar.verb_preposition.interessieren_fuer",
     "category": "grammar",
     "nameDe": "sich interessieren für",
-    "nameZh": "sich interessieren für 搭配",
     "cefrMin": "A2",
-    "cefrMax": "B1"
+    "cefrMax": "B1",
+    "localizedNames": {
+      "de-DE": "sich interessieren für",
+      "zh-CN": "sich interessieren für 搭配"
+    }
   },
   {
     "key": "communication.ask_clarification",
     "category": "communication",
     "nameDe": "Nachfragen und klären",
-    "nameZh": "询问与确认",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Nachfragen und klären",
+      "zh-CN": "询问与确认"
+    }
   },
   {
     "key": "communication.polite_request",
     "category": "communication",
     "nameDe": "Höflich bitten",
-    "nameZh": "礼貌提出请求",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Höflich bitten",
+      "zh-CN": "礼貌提出请求"
+    }
   },
   {
     "key": "communication.express_interest",
     "category": "communication",
     "nameDe": "Interesse ausdrücken",
-    "nameZh": "表达兴趣",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Interesse ausdrücken",
+      "zh-CN": "表达兴趣"
+    }
   },
   {
     "key": "communication.smalltalk.weekend",
     "category": "communication",
     "nameDe": "Small Talk über das Wochenende",
-    "nameZh": "周末寒暄",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Small Talk über das Wochenende",
+      "zh-CN": "周末寒暄"
+    }
   },
   {
     "key": "domain.housing.viewing",
     "category": "domain",
     "nameDe": "Wohnungsbesichtigung",
-    "nameZh": "看房沟通",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Wohnungsbesichtigung",
+      "zh-CN": "看房沟通"
+    }
   },
   {
     "key": "domain.work.smalltalk",
     "category": "domain",
     "nameDe": "Small Talk bei der Arbeit",
-    "nameZh": "工作场景寒暄",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Small Talk bei der Arbeit",
+      "zh-CN": "工作场景寒暄"
+    }
   },
   {
     "key": "fluency.longer_answer",
     "category": "fluency",
     "nameDe": "Längere Antworten geben",
-    "nameZh": "组织更长回答",
     "cefrMin": "A2",
-    "cefrMax": "B2"
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Längere Antworten geben",
+      "zh-CN": "组织更长回答"
+    }
+  },
+  {
+    "key": "communication.describe_problem",
+    "category": "communication",
+    "nameDe": "Ein Problem genau beschreiben",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Ein Problem genau beschreiben",
+      "zh-CN": "准确描述问题"
+    }
+  },
+  {
+    "key": "communication.explain_timeline",
+    "category": "communication",
+    "nameDe": "Einen zeitlichen Verlauf erklären",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Einen zeitlichen Verlauf erklären",
+      "zh-CN": "说明事情经过和时间线"
+    }
+  },
+  {
+    "key": "communication.confirm_details",
+    "category": "communication",
+    "nameDe": "Details bestätigen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Details bestätigen",
+      "zh-CN": "确认具体信息"
+    }
+  },
+  {
+    "key": "communication.negotiate_solution",
+    "category": "communication",
+    "nameDe": "Eine Lösung aushandeln",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Eine Lösung aushandeln",
+      "zh-CN": "协商解决方案"
+    }
+  },
+  {
+    "key": "communication.polite_complaint",
+    "category": "communication",
+    "nameDe": "Höflich reklamieren",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Höflich reklamieren",
+      "zh-CN": "礼貌投诉"
+    }
+  },
+  {
+    "key": "communication.give_status_update",
+    "category": "communication",
+    "nameDe": "Einen strukturierten Status geben",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Einen strukturierten Status geben",
+      "zh-CN": "有条理地汇报进展"
+    }
+  },
+  {
+    "key": "communication.disagree_politely",
+    "category": "communication",
+    "nameDe": "Höflich widersprechen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Höflich widersprechen",
+      "zh-CN": "礼貌表达不同意见"
+    }
+  },
+  {
+    "key": "communication.compare_options",
+    "category": "communication",
+    "nameDe": "Optionen vergleichen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Optionen vergleichen",
+      "zh-CN": "比较不同选择"
+    }
+  },
+  {
+    "key": "domain.healthcare.doctor_visit",
+    "category": "domain",
+    "nameDe": "Arztbesuch",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Arztbesuch",
+      "zh-CN": "看医生"
+    }
+  },
+  {
+    "key": "domain.administration.missing_document",
+    "category": "domain",
+    "nameDe": "Fehlende Unterlagen bei einer Behörde",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Fehlende Unterlagen bei einer Behörde",
+      "zh-CN": "在政府部门补充材料"
+    }
+  },
+  {
+    "key": "domain.telephone.reschedule",
+    "category": "domain",
+    "nameDe": "Termin am Telefon verschieben",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Termin am Telefon verschieben",
+      "zh-CN": "电话改约"
+    }
+  },
+  {
+    "key": "domain.work.meeting_update",
+    "category": "domain",
+    "nameDe": "Status im Meeting",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Status im Meeting",
+      "zh-CN": "会议进展汇报"
+    }
+  },
+  {
+    "key": "domain.restaurant.wrong_order",
+    "category": "domain",
+    "nameDe": "Falsche Bestellung im Restaurant",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Falsche Bestellung im Restaurant",
+      "zh-CN": "餐厅订单出错"
+    }
+  },
+  {
+    "key": "domain.delivery.missing_parcel",
+    "category": "domain",
+    "nameDe": "Fehlendes Paket klären",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Fehlendes Paket klären",
+      "zh-CN": "处理包裹未送达"
+    }
+  },
+  {
+    "key": "domain.transport.car_repair",
+    "category": "domain",
+    "nameDe": "Autoreparatur besprechen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Autoreparatur besprechen",
+      "zh-CN": "沟通汽车维修"
+    }
+  },
+  {
+    "key": "domain.shopping.return",
+    "category": "domain",
+    "nameDe": "Ware zurückgeben",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Ware zurückgeben",
+      "zh-CN": "商店退换货"
+    }
+  },
+  {
+    "key": "domain.education.school_absence",
+    "category": "domain",
+    "nameDe": "Abwesenheit mit Schule oder Kita klären",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Abwesenheit mit Schule oder Kita klären",
+      "zh-CN": "与学校或幼儿园沟通缺席"
+    }
+  },
+  {
+    "key": "communication.keep_conversation",
+    "category": "communication",
+    "nameDe": "Ein Gespräch am Laufen halten",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Ein Gespräch am Laufen halten",
+      "zh-CN": "让对话继续进行"
+    }
+  },
+  {
+    "key": "communication.express_opinion",
+    "category": "communication",
+    "nameDe": "Eine Meinung begründen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Eine Meinung begründen",
+      "zh-CN": "表达并说明观点"
+    }
+  },
+  {
+    "key": "communication.introduce_self",
+    "category": "communication",
+    "nameDe": "Sich strukturiert vorstellen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Sich strukturiert vorstellen",
+      "zh-CN": "有条理地自我介绍"
+    }
+  },
+  {
+    "key": "communication.describe_experience",
+    "category": "communication",
+    "nameDe": "Erfahrung anhand von Beispielen beschreiben",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Erfahrung anhand von Beispielen beschreiben",
+      "zh-CN": "用例子说明经验"
+    }
+  },
+  {
+    "key": "communication.discuss_conditions",
+    "category": "communication",
+    "nameDe": "Bedingungen und Erwartungen besprechen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Bedingungen und Erwartungen besprechen",
+      "zh-CN": "讨论条件和期望"
+    }
+  },
+  {
+    "key": "domain.daily_life",
+    "category": "domain",
+    "nameDe": "Alltag",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Alltag",
+      "zh-CN": "日常生活"
+    }
+  },
+  {
+    "key": "domain.housing",
+    "category": "domain",
+    "nameDe": "Wohnen",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Wohnen",
+      "zh-CN": "住房"
+    }
+  },
+  {
+    "key": "domain.healthcare",
+    "category": "domain",
+    "nameDe": "Gesundheitskommunikation",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Gesundheitskommunikation",
+      "zh-CN": "医疗沟通"
+    }
+  },
+  {
+    "key": "domain.administration",
+    "category": "domain",
+    "nameDe": "Behördenkommunikation",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Behördenkommunikation",
+      "zh-CN": "政府事务沟通"
+    }
+  },
+  {
+    "key": "domain.workplace",
+    "category": "domain",
+    "nameDe": "Arbeitsplatzkommunikation",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Arbeitsplatzkommunikation",
+      "zh-CN": "职场沟通"
+    }
+  },
+  {
+    "key": "domain.career",
+    "category": "domain",
+    "nameDe": "Bewerbung und Karriere",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Bewerbung und Karriere",
+      "zh-CN": "求职与职业发展"
+    }
+  },
+  {
+    "key": "domain.social_life",
+    "category": "domain",
+    "nameDe": "Soziales Leben",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Soziales Leben",
+      "zh-CN": "社交生活"
+    }
+  },
+  {
+    "key": "domain.family_children",
+    "category": "domain",
+    "nameDe": "Familie, Kita und Schule",
+    "cefrMin": "B1",
+    "cefrMax": "B2",
+    "localizedNames": {
+      "de-DE": "Familie, Kita und Schule",
+      "zh-CN": "家庭、幼儿园与学校"
+    }
   }
 ]

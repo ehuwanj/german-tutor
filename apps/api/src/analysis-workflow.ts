@@ -107,18 +107,18 @@ export class AnalysisWorkflow {
       quoteDe: string;
     };
     const retryTask = analysis.retry_task as {
-      promptZh: string;
+      prompt: string;
       expectedElementsDe: string[];
     };
     return {
       sessionId: scenarioSessionId,
       taskSuccess: analysis.task_success as FeedbackResponse["taskSuccess"],
-      strength: { titleZh: strength.explanation, quoteDe: strength.quoteDe },
+      strength: { title: strength.explanation, quoteDe: strength.quoteDe },
       items: items.map((item) => ({
         id: item.id as string,
         rank: item.rank as 1 | 2 | 3,
-        titleZh: item.title_zh as string,
-        explanationZh: item.explanation_zh as string | null,
+        title: item.title as string,
+        explanation: item.explanation as string | null,
         originalDe: item.original_text as string | null,
         correctedDe: item.corrected_text as string | null,
         naturalAlternativeDe: item.natural_alternative as string | null,
@@ -152,7 +152,7 @@ export class AnalysisWorkflow {
     const task = analysis.retry_task as {
       targetSkillKey: string | null;
       targetExpressionKey: string | null;
-      promptZh: string;
+      prompt: string;
       expectedElementsDe: string[];
     };
     const skill = task.targetSkillKey
@@ -180,7 +180,7 @@ export class AnalysisWorkflow {
         ? { targetVocabularyItemId: vocabulary.rows[0].id }
         : {}),
       retryTask: {
-        promptZh: task.promptZh,
+        prompt: task.prompt,
         expectedElementsDe: task.expectedElementsDe,
       },
     });

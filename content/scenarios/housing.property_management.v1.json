@@ -1,0 +1,124 @@
+{
+  "scenarioKey": "housing.property_management",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Mit der Hausverwaltung kommunizieren",
+  "localizedTitles": {
+    "de-DE": "Mit der Hausverwaltung kommunizieren",
+    "zh-CN": "与物业管理公司沟通"
+  },
+  "domain": "housing",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Resident contacting property management about a shared-building issue",
+  "tutorRole": "Property manager checking responsibility and procedure",
+  "setting": "A call with a German Hausverwaltung about a fictional communal issue.",
+  "objectives": [
+    {
+      "key": "identify_communal_issue",
+      "required": true,
+      "description": "Learner explains the communal issue",
+      "localizedText": {
+        "zh-CN": "说明公共区域的问题以及影响到谁"
+      },
+      "checks": [
+        {
+          "checkKey": "identify_communal_issue_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner explains a shared-building issue and its impact without giving real resident data."
+          }
+        }
+      ]
+    },
+    {
+      "key": "clarify_responsibility",
+      "required": true,
+      "description": "Learner clarifies responsibility and procedure",
+      "localizedText": {
+        "zh-CN": "询问由谁负责以及需要走什么流程"
+      },
+      "checks": [
+        {
+          "checkKey": "clarify_responsibility_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "wer ist zuständig",
+              "zuständig",
+              "muss ich",
+              "formular",
+              "melden"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_case",
+      "required": true,
+      "description": "Learner confirms case handling",
+      "localizedText": {
+        "zh-CN": "确认工单、联系人或预计处理时间"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_case_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner confirms how the case is recorded, who will respond, or when an update is expected."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner explains the communal issue",
+    "Learner clarifies responsibility and procedure",
+    "Learner confirms case handling"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "domain.housing"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Hausverwaltung Nord, guten Tag. Worum geht es?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the manager redirects responsibility once and uses one administrative term requiring clarification"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "identify_communal_issue",
+      "clarify_responsibility",
+      "confirm_case"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.confirm_details"
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "scenarioKey": "housing.viewing_apartment",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Eine Wohnung besichtigen",
+  "localizedTitles": {
+    "de-DE": "Eine Wohnung besichtigen",
+    "zh-CN": "看房"
+  },
+  "domain": "housing",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Prospective tenant viewing a fictional apartment",
+  "tutorRole": "Landlord or agent showing the apartment",
+  "setting": "An apartment viewing in Germany with fictional details.",
+  "objectives": [
+    {
+      "key": "ask_costs",
+      "required": true,
+      "description": "Learner asks about rent and costs",
+      "localizedText": {
+        "zh-CN": "询问租金及附加费用"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_costs_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "warmmiete",
+              "kaltmiete",
+              "nebenkosten",
+              "wie hoch ist die miete"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_practical_details",
+      "required": true,
+      "description": "Learner investigates practical details",
+      "localizedText": {
+        "zh-CN": "询问至少两个实际居住问题"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_practical_details_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks about at least two practical details such as availability, storage, transport, appliances, or house rules."
+          }
+        }
+      ]
+    },
+    {
+      "key": "express_interest",
+      "required": true,
+      "description": "Learner states interest and asks what happens next",
+      "localizedText": {
+        "zh-CN": "表达是否感兴趣并询问申请步骤"
+      },
+      "checks": [
+        {
+          "checkKey": "express_interest_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "interessiere mich",
+              "gefällt mir",
+              "bewerben",
+              "nächste schritt",
+              "unterlagen"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner asks about rent and costs",
+    "Learner investigates practical details",
+    "Learner states interest and asks what happens next"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.express_interest",
+    "communication.compare_options",
+    "domain.housing"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Willkommen. Möchten Sie zuerst die Wohnung ansehen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; one cost is unclear and another viewer creates time pressure"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "ask_costs",
+      "ask_practical_details",
+      "express_interest"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.express_interest",
+    "communication.compare_options"
+  ]
+}

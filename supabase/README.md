@@ -8,6 +8,7 @@ This directory is the database and local Supabase infrastructure authority. It c
 | --- | --- |
 | `config.toml` | Local Supabase service configuration. |
 | `migrations/` | Ordered, append-only schema, constraints, RLS, roles, grants, jobs, and retention changes. |
+| `manual/` | Explicitly invoked administrative SQL. Supabase CLI migration commands do not execute these files. |
 | `seed.sql` | Repeatable local reference/development seed data. |
 | `tests/` | pgTAP schema, RLS, and privileged-role verification. |
 
@@ -26,6 +27,14 @@ create a new migration
 ```
 
 Never rewrite a migration already applied to a shared environment; add a new migration. Migrations are the schema authority—Kysely types and application code do not create tables.
+
+`manual/purge_prelaunch_application_data.sql` is an intentionally destructive,
+one-time pre-launch reset for the 40-Scenario catalog replacement. It is not a
+migration and is never executed by `supabase db reset`, `supabase db push`, or
+the test-database migration runner. Invoke it explicitly against the intended
+database, apply it to staging first, verify that the application tables are
+empty, and then run the content seeder so only the replacement catalog is
+activated. It removes every application-owned row but preserves `auth.users`.
 
 ## Local commands
 

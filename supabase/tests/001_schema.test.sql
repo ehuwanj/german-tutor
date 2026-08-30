@@ -1,19 +1,49 @@
 begin;
 
-select plan(18);
+select plan(27);
 
 insert into auth.users (id) values
   ('00000000-0000-4000-8000-000000000001'),
   ('00000000-0000-4000-8000-000000000002');
 
+select has_column('public', 'learner_profiles', 'learner_language',
+  'learner profile stores one selected learner language');
+select has_column('public', 'scenario_definitions', 'localized_titles',
+  'scenario titles use a language-neutral localization map');
+select hasnt_column('public', 'skill_definitions', 'name_zh',
+  'skills have no Chinese-specific name column');
+select hasnt_column('public', 'vocabulary_items', 'gloss_zh',
+  'vocabulary has no Chinese-specific gloss column');
+select hasnt_column('public', 'scenario_definitions', 'title_zh',
+  'scenarios have no Chinese-specific title column');
+select hasnt_column('public', 'feedback_items', 'title_zh',
+  'feedback has no Chinese-specific title column');
+select has_column('public', 'feedback_items', 'title',
+  'feedback uses a language-neutral title column');
+
+insert into learner_profiles (user_id, learner_language)
+values ('00000000-0000-4000-8000-000000000001', 'fr-FR');
+
+select is(
+  (select learner_language from learner_profiles
+   where user_id = '00000000-0000-4000-8000-000000000001'),
+  'fr-FR',
+  'the selected learner language round-trips'
+);
+select throws_ok(
+  $$update learner_profiles set learner_language = 'not a locale'
+    where user_id = '00000000-0000-4000-8000-000000000001'$$,
+  '23514', null, 'learner language must be a BCP 47-shaped tag'
+);
+
 insert into scenario_definitions (
-  id, scenario_key, version, content_hash, title_de, title_zh, domain,
+  id, scenario_key, version, content_hash, title_de, localized_titles, domain,
   cefr_min, cefr_max, estimated_minutes, learner_role, tutor_role, setting,
   objectives, success_criteria, min_meaningful_spoken_turns,
   max_duration_seconds, opening_de, is_active
 ) values (
   '10000000-0000-4000-8000-000000000001', 'test.owner-boundary', 1,
-  'test-hash', 'Test', 'Test', 'housing', 'B1', 'B2', 5, 'learner',
+  'test-hash', 'Test', '{"de-DE":"Test"}', 'housing', 'B1', 'B2', 5, 'learner',
   'landlord', 'office', '[]', '{}', 3, 300, 'Guten Tag', true
 );
 

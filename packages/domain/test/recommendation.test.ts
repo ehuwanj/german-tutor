@@ -9,7 +9,7 @@ import {
 const neutral = (
   overrides: Partial<ScenarioCandidate> = {},
 ): ScenarioCandidate => ({
-  scenarioKey: "housing.apartment_viewing",
+  scenarioKey: "housing.viewing_apartment",
   domain: "housing",
   // Single-band so the baseline candidate carries no difficulty signal. A B1–B2
   // scenario has a B1.5 midpoint and therefore a real mismatch for a B1 learner.
@@ -158,7 +158,7 @@ describe("empty-state behaviour", () => {
   it("ranks by goal and duration fit when there is no learning evidence", () => {
     const ranked = rankScenarios([
       neutral({
-        scenarioKey: "work.monday_smalltalk",
+        scenarioKey: "workplace.colleague_small_talk",
         domain: "work",
         activeGoalDomain: "work",
         attemptCount: 0,
@@ -166,13 +166,13 @@ describe("empty-state behaviour", () => {
         estimatedMinutes: 8,
       }),
       neutral({
-        scenarioKey: "housing.apartment_viewing",
+        scenarioKey: "housing.viewing_apartment",
         domain: "housing",
         activeGoalDomain: "work",
         attemptCount: 0,
       }),
     ]);
-    expect(ranked[0]?.scenarioKey).toBe("work.monday_smalltalk");
+    expect(ranked[0]?.scenarioKey).toBe("workplace.colleague_small_talk");
   });
 });
 

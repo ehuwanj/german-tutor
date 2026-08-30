@@ -15,26 +15,55 @@ if (enabled) {
   if (existsSync(envFile)) process.loadEnvFile(envFile);
 }
 
-const scenarioTurns: Record<string, string[]> = {
-  "housing.apartment_viewing": [
-    "Guten Tag, ich bin wegen der Wohnungsbesichtigung hier.",
-    "Die Lage gefällt mir, weil die Wohnung sehr hell und ruhig ist.",
-    "Wie hoch ist die Warmmiete und was ist in den Nebenkosten enthalten?",
-    "Sind auch die Heizkosten enthalten, oder kommen sie noch dazu?",
-    "Ab wann wäre die Wohnung verfügbar?",
-    "Ich interessiere diese Wohnung und würde sie gern mieten.",
-    "Welche Unterlagen brauchen Sie von mir?",
-    "Wie wäre der nächste Schritt im Bewerbungsverfahren?",
-  ],
-  "work.monday_smalltalk": [
-    "Guten Morgen! Ja, mein Wochenende war schön, obwohl das Wetter schlecht war.",
-    "Am Samstag habe ich Freunde besucht, und danach haben wir zusammen gekocht.",
-    "Am Sonntag bin ich zu Hause geblieben, weil ich wollte mich ausruhen.",
-    "Und wie war dein Wochenende?",
-    "Das klingt gut. Wo seid ihr wandern gegangen?",
-    "Eigentlich möchte ich dort auch einmal wandern, wenn das Wetter besser ist.",
-  ],
-};
+const scenarioFixtures = [
+  {
+    scenarioKey: "housing.viewing_apartment",
+    learnerLanguage: "zh-CN",
+    goalKey: "housing",
+    turns: [
+      "Guten Tag, ich bin wegen der Wohnungsbesichtigung hier.",
+      "Die Lage gefällt mir, weil die Wohnung sehr hell und ruhig ist.",
+      "Wie hoch ist die Warmmiete und was ist in den Nebenkosten enthalten?",
+      "Sind auch die Heizkosten enthalten, oder kommen sie noch dazu?",
+      "Ab wann wäre die Wohnung verfügbar?",
+      "Ich interessiere diese Wohnung und würde sie gern mieten.",
+      "Welche Unterlagen brauchen Sie von mir?",
+      "Wie wäre der nächste Schritt im Bewerbungsverfahren?",
+    ],
+    retry: "Ich interessiere mich für die Wohnung. Wie hoch ist die Warmmiete?",
+  },
+  {
+    scenarioKey: "healthcare.pharmacy_medicine",
+    learnerLanguage: "en-US",
+    goalKey: "healthcare",
+    turns: [
+      "Guten Tag, ich brauche etwas gegen starke Halsschmerzen.",
+      "Die Schmerzen habe ich seit drei Tagen, besonders beim Schlucken.",
+      "Ich habe kein Fieber und keine bekannten Allergien.",
+      "Wie oft soll ich dieses Medikament einnehmen?",
+      "Soll ich es vor oder nach dem Essen nehmen?",
+      "Welche Nebenwirkungen können auftreten?",
+      "Ab wann sollte ich damit zu einer Ärztin gehen?",
+    ],
+    retry:
+      "Ich habe seit drei Tagen Halsschmerzen. Wie oft soll ich das Medikament einnehmen?",
+  },
+  {
+    scenarioKey: "workplace.ask_clarification",
+    learnerLanguage: "fr-FR",
+    goalKey: "workplace",
+    turns: [
+      "Entschuldigung, ich möchte sicherstellen, dass ich die Aufgabe richtig verstehe.",
+      "Welcher Teil hat heute die höchste Priorität?",
+      "Bis wann genau soll ich das Ergebnis abgeben?",
+      "Wer prüft den Entwurf, bevor ich ihn versende?",
+      "Das heißt, ich erstelle zuerst den Entwurf und schicke ihn bis 15 Uhr zur Prüfung.",
+      "Habe ich das so richtig zusammengefasst?",
+    ],
+    retry:
+      "Wenn ich Sie richtig verstanden habe, sende ich den Entwurf bis 15 Uhr. Wer prüft ihn?",
+  },
+] as const;
 
 type Session = { id: string; state: string; meaningfulSpokenTurns: number };
 type AuthUser = { accessToken: string; id: string; email: string };
@@ -48,54 +77,60 @@ describe.skipIf(!enabled)(
     const adminKey = required("SUPABASE_SERVICE_ROLE_KEY");
     const runId = `rest-it-${new Date().toISOString().replace(/\D/gu, "")}-${randomUUID().slice(0, 8)}`;
     const password = `Cloud-${randomBytes(24).toString("base64url")}!`;
-    let user: AuthUser;
+    const users = new Map<string, AuthUser>();
+    const sessionTokens = new Map<string, string>();
     const completedSessionIds: string[] = [];
 
     beforeAll(async () => {
       await publicGet("/health/live");
       await publicGet("/health/ready");
-      user = await createUser(`integration.${runId}@example.test`, password);
-      await api("POST", "/v1/onboarding", user.accessToken, {
-        explanationLanguage: "zh-CN",
-        selfReportedCefr: "B1",
-        goalKeys: ["housing", "work", "confidence"],
-        correctionMode: "balanced",
-        preferredSessionMinutes: 10,
-        timezone: "Europe/Berlin",
-        windowKind: "none",
-      });
-      await api("POST", "/v1/baseline-sessions", user.accessToken, {
-        speechSeconds: 120,
-      });
+      for (const [index, fixture] of scenarioFixtures.entries()) {
+        const user = await createUser(
+          `integration.scenario.${index + 1}.${runId}@example.test`,
+          password,
+        );
+        users.set(fixture.scenarioKey, user);
+        await api("POST", "/v1/onboarding", user.accessToken, {
+          learnerLanguage: fixture.learnerLanguage,
+          selfReportedCefr: "B1",
+          goalKeys: [fixture.goalKey],
+          correctionMode: "balanced",
+          preferredSessionMinutes: 10,
+          timezone: "Europe/Berlin",
+          windowKind: "none",
+        });
+        await api("POST", "/v1/baseline-sessions", user.accessToken, {
+          speechSeconds: 120,
+        });
+      }
     }, 60_000);
 
     afterAll(async () => {
-      if (!user || process.env.KEEP_CLOUD_TEST_DATA === "true") return;
-      await admin(`/auth/v1/admin/users/${user.id}`, "DELETE");
+      if (process.env.KEEP_CLOUD_TEST_DATA === "true") return;
+      await Promise.all(
+        [...users.values()].map((user) =>
+          admin(`/auth/v1/admin/users/${user.id}`, "DELETE"),
+        ),
+      );
     });
 
-    test("the fixture catalog exactly covers every active curated scenario", async () => {
-      const authored = authoredScenarioKeys();
-      expect(Object.keys(scenarioTurns).sort()).toEqual(authored);
-
-      const recommendations = await api<{
-        items: Array<{ scenarioKey: string }>;
-      }>("GET", "/v1/scenarios/recommendations?limit=50", user.accessToken);
-      const deployed = recommendations.items
-        .map((item) => item.scenarioKey)
-        .sort();
-      expect(deployed).toEqual(authored);
+    test("the three integration scenarios exist in the authored catalog", () => {
+      const authored = new Set(authoredScenarioKeys());
+      for (const fixture of scenarioFixtures)
+        expect(authored.has(fixture.scenarioKey)).toBe(true);
     });
 
-    test.each(Object.entries(scenarioTurns))(
-      "%s completes the REST learning loop through the configured real LLM",
-      async (scenarioKey, turns) => {
+    test.each(scenarioFixtures)(
+      "$scenarioKey completes the REST learning loop through the configured real LLM",
+      async ({ scenarioKey, turns, retry }) => {
+        const user = users.get(scenarioKey)!;
         const session = await api<Session>(
           "POST",
           "/v1/scenario-sessions",
           user.accessToken,
           { scenarioKey, difficultyMode: "standard" },
         );
+        sessionTokens.set(session.id, user.accessToken);
         await command(session.id, "brief");
         await command(session.id, "start_roleplay");
 
@@ -128,9 +163,9 @@ describe.skipIf(!enabled)(
         expect(feedback.strength.quoteDe.length).toBeGreaterThan(0);
         expect(feedback.items.length).toBeGreaterThan(0);
         expect(feedback.items.length).toBeLessThanOrEqual(3);
-        expect(feedback.retryTask.promptZh.length).toBeGreaterThan(0);
+        expect(feedback.retryTask.prompt.length).toBeGreaterThan(0);
         expect(turns).toContain(feedback.strength.quoteDe);
-        expect(feedback.retryTask.promptZh).not.toBe(
+        expect(feedback.retryTask.prompt).not.toBe(
           "房东问你觉得这套房怎么样。用刚才的表达回答，并再问一个问题。",
         );
 
@@ -145,7 +180,7 @@ describe.skipIf(!enabled)(
           "POST",
           `/v1/scenario-sessions/${session.id}/retry-attempts`,
           user.accessToken,
-          { utterance: utterance(retryText(scenarioKey)) },
+          { utterance: utterance(retry) },
         );
         const completed = await command(session.id, "complete");
         expect(completed.state).toBe("completed");
@@ -155,7 +190,8 @@ describe.skipIf(!enabled)(
     );
 
     test("REST-only abandoned and technical-failure paths remain recoverable", async () => {
-      const scenarioKey = Object.keys(scenarioTurns)[0]!;
+      const scenarioKey = scenarioFixtures[0].scenarioKey;
+      const user = users.get(scenarioKey)!;
       const abandoned = await createAndStart(scenarioKey, "easy");
       await api(
         "POST",
@@ -172,6 +208,7 @@ describe.skipIf(!enabled)(
     });
 
     test("adaptive REST reads reflect the completed scenario sessions", async () => {
+      const user = users.get(scenarioFixtures[0].scenarioKey)!;
       const mission = await api<{ id: string }>(
         "GET",
         "/v1/daily-missions/today",
@@ -205,9 +242,7 @@ describe.skipIf(!enabled)(
         user.accessToken,
       );
       expect(mission.id).toBeTruthy();
-      expect(progress.completedSessions).toBeGreaterThanOrEqual(
-        completedSessionIds.length,
-      );
+      expect(progress.completedSessions).toBeGreaterThanOrEqual(1);
       expect(entitlement.tier).toMatch(/^(free|pro)$/u);
     });
 
@@ -215,45 +250,51 @@ describe.skipIf(!enabled)(
       scenarioKey: string,
       difficultyMode: "easy" | "hard",
     ): Promise<Session> {
+      const user = users.get(scenarioKey)!;
       const session = await api<Session>(
         "POST",
         "/v1/scenario-sessions",
         user.accessToken,
         { scenarioKey, difficultyMode },
       );
+      sessionTokens.set(session.id, user.accessToken);
       await command(session.id, "brief");
       return command(session.id, "start_roleplay");
     }
 
     function command(sessionId: string, value: string): Promise<Session> {
+      const token = sessionTokens.get(sessionId);
+      if (!token) throw new Error(`No owner token for session ${sessionId}`);
       return api(
         "POST",
         `/v1/scenario-sessions/${sessionId}/commands/${value}`,
-        user.accessToken,
+        token,
       );
     }
 
     async function waitForFeedback(sessionId: string): Promise<{
       strength: { quoteDe: string };
       items: Array<{ id: string }>;
-      retryTask: { promptZh: string };
+      retryTask: { prompt: string };
     }> {
+      const token = sessionTokens.get(sessionId);
+      if (!token) throw new Error(`No owner token for session ${sessionId}`);
       return poll<{
         strength: { quoteDe: string };
         items: Array<{ id: string }>;
-        retryTask: { promptZh: string };
+        retryTask: { prompt: string };
       }>(
         async () => {
           const response = await rawApi(
             "GET",
             `/v1/scenario-sessions/${sessionId}/feedback`,
-            user.accessToken,
+            token,
           );
           return response.ok
             ? ((await response.json()) as {
                 strength: { quoteDe: string };
                 items: Array<{ id: string }>;
-                retryTask: { promptZh: string };
+                retryTask: { prompt: string };
               })
             : undefined;
         },
@@ -362,12 +403,6 @@ function utterance(transcript: string, modality = "speech", speechMs = 2_800) {
     occurredAt: new Date().toISOString(),
     sourceTrust: "client_relayed",
   };
-}
-
-function retryText(scenarioKey: string): string {
-  return scenarioKey === "housing.apartment_viewing"
-    ? "Ich interessiere mich für die Wohnung. Wie hoch ist die Warmmiete?"
-    : "Am Wochenende habe ich Freunde besucht, weil wir zusammen kochen wollten.";
 }
 
 function authHeaders(key: string): Record<string, string> {

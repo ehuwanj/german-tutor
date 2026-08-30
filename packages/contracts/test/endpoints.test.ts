@@ -69,10 +69,20 @@ describe("Phase D endpoint coverage", () => {
 });
 
 describe("new request and response schemas", () => {
-  it("requires a supported explanation language at onboarding", () => {
+  it("accepts well-formed learner languages without a hard-coded allowlist", () => {
     expect(
       OnboardingRequestSchema.safeParse({
-        explanationLanguage: "fr-FR",
+        learnerLanguage: "fr-FR",
+        selfReportedCefr: "B1",
+        goalKeys: ["work"],
+        correctionMode: "balanced",
+        preferredSessionMinutes: 8,
+        timezone: "Europe/Berlin",
+      }).success,
+    ).toBe(true);
+    expect(
+      OnboardingRequestSchema.safeParse({
+        learnerLanguage: "not a locale",
         selfReportedCefr: "B1",
         goalKeys: ["work"],
         correctionMode: "balanced",
@@ -84,7 +94,7 @@ describe("new request and response schemas", () => {
 
   it("rejects a preferred session length outside the supported range", () => {
     const base = {
-      explanationLanguage: "zh-CN" as const,
+      learnerLanguage: "zh-CN" as const,
       selfReportedCefr: "B1" as const,
       goalKeys: ["work"],
       correctionMode: "balanced" as const,
@@ -225,9 +235,9 @@ describe("new request and response schemas", () => {
       ScenarioRecommendationsResponseSchema.safeParse({
         items: [
           {
-            scenarioKey: "housing.apartment_viewing",
+            scenarioKey: "housing.viewing_apartment",
             scenarioVersion: 1,
-            titleZh: "看房",
+            title: "看房",
             domain: "housing",
             estimatedMinutes: 8,
             cefrMin: "B1",
@@ -244,9 +254,9 @@ describe("new request and response schemas", () => {
       SessionFeedbackResponseSchema.safeParse({
         sessionId: "1b1f2f52-8f4e-4c0e-9f52-0d1a2b3c4d5e",
         taskSuccess: "partial",
-        strength: { titleZh: "好", quoteDe: "Gut" },
+        strength: { title: "好", quoteDe: "Gut" },
         items: [],
-        retryTask: { promptZh: "再说一次", expectedElementsDe: [] },
+        retryTask: { prompt: "再说一次", expectedElementsDe: [] },
       }).success,
     ).toBe(true);
 

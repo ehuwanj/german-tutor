@@ -67,7 +67,7 @@ dbDescribe("Step 5 PostgreSQL integration", () => {
       {
         rank: 1,
         category: "word_order.subordinate_verb_final",
-        titleZh: "语序",
+        title: "语序",
         communicationImpact: "hindered",
         occurrenceIndex: 0,
       },
@@ -98,7 +98,7 @@ dbDescribe("Step 5 PostgreSQL integration", () => {
         schema_version: 1,
         content_hash: "step5",
         title_de: "Test",
-        title_zh: "Test",
+        localized_titles: { "de-DE": "Test" },
         domain: "work",
         cefr_min: "B1",
         cefr_max: "B2",
@@ -121,7 +121,7 @@ dbDescribe("Step 5 PostgreSQL integration", () => {
       })
       .onConflict((oc) => oc.columns(["scenario_key", "version"]).doNothing())
       .execute();
-    await sql`insert into skill_definitions (id, key, category, name_de, name_zh) values (${skillId}::uuid, 'test.step5.skill', 'grammar', 'Test', 'Test') on conflict do nothing`.execute(
+    await sql`insert into skill_definitions (id, key, category, name_de, localized_names) values (${skillId}::uuid, 'test.step5.skill', 'grammar', 'Test', '{"de-DE":"Test"}'::jsonb) on conflict do nothing`.execute(
       db,
     );
     await sql`insert into vocabulary_items (id, key, lemma, normalized_key) values (${vocabularyId}::uuid, 'test.step5.vocabulary', 'weil', 'weil') on conflict do nothing`.execute(

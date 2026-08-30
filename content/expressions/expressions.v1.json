@@ -4,64 +4,436 @@
     "lemma": "Wie hoch ist die Warmmiete?",
     "itemType": "expression",
     "cefrLevel": "B1",
-    "glossZh": "包含取暖和杂费的总租金是多少？",
-    "domains": ["housing"]
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "包含取暖和杂费的总租金是多少？"
+    }
   },
   {
     "key": "expr.was_ist_in_den_nebenkosten_enthalten",
     "lemma": "Was ist in den Nebenkosten enthalten?",
     "itemType": "expression",
     "cefrLevel": "B1",
-    "glossZh": "杂费里包含什么？",
-    "domains": ["housing"]
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "杂费里包含什么？"
+    }
   },
   {
     "key": "expr.ab_wann_waere_verfuegbar",
     "lemma": "Ab wann wäre die Wohnung verfügbar?",
     "itemType": "expression",
     "cefrLevel": "B1",
-    "glossZh": "这套房什么时候可以入住？",
-    "domains": ["housing"]
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "这套房什么时候可以入住？"
+    }
   },
   {
     "key": "expr.ich_interessiere_mich_fuer",
     "lemma": "sich interessieren für + Akkusativ",
     "itemType": "collocation",
     "cefrLevel": "B1",
-    "glossZh": "对……感兴趣（固定搭配，用第四格）",
-    "domains": ["housing", "work", "social"],
-    "relatedSkillKeys": ["grammar.verb_preposition.interessieren_fuer"]
+    "domains": [
+      "housing",
+      "work",
+      "social"
+    ],
+    "relatedSkillKeys": [
+      "grammar.verb_preposition.interessieren_fuer"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "对……感兴趣（固定搭配，用第四格）"
+    }
   },
   {
     "key": "expr.am_wochenende_habe_ich",
     "lemma": "Am Wochenende habe ich ...",
     "itemType": "sentence_frame",
     "cefrLevel": "B1",
-    "glossZh": "周末我……（讲述周末经历的句框）",
-    "domains": ["work", "social"]
+    "domains": [
+      "work",
+      "social"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "周末我……（讲述周末经历的句框）"
+    }
   },
   {
     "key": "expr.eigentlich",
     "lemma": "eigentlich",
     "itemType": "discourse_marker",
     "cefrLevel": "B1",
-    "glossZh": "其实、本来（软化语气的口语小词）",
-    "domains": ["work", "social"]
+    "domains": [
+      "work",
+      "social"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "其实、本来（软化语气的口语小词）"
+    }
   },
   {
     "key": "expr.und_wie_war_dein_wochenende",
     "lemma": "Und wie war dein Wochenende?",
     "itemType": "expression",
     "cefrLevel": "B1",
-    "glossZh": "那你周末怎么样？（反问）",
-    "domains": ["work", "social"]
+    "domains": [
+      "work",
+      "social"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "那你周末怎么样？（反问）"
+    }
   },
   {
     "key": "expr.klingt_gut",
     "lemma": "Klingt gut!",
     "itemType": "expression",
     "cefrLevel": "B1",
-    "glossZh": "听起来不错！（自然回应）",
-    "domains": ["work", "social"]
+    "domains": [
+      "work",
+      "social"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "听起来不错！（自然回应）"
+    }
+  },
+  {
+    "key": "expr.seit_wann_beschwerden",
+    "lemma": "Seit wann haben Sie die Beschwerden?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "这些症状从什么时候开始？"
+    }
+  },
+  {
+    "key": "expr.es_tut_hier_weh",
+    "lemma": "Es tut hier weh, besonders wenn ...",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "这里疼，尤其是在……的时候。"
+    }
+  },
+  {
+    "key": "expr.was_empfehlen_sie",
+    "lemma": "Was empfehlen Sie mir?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "您建议我怎么做？"
+    }
+  },
+  {
+    "key": "expr.welche_unterlagen_fehlen",
+    "lemma": "Welche Unterlagen fehlen noch?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "还缺哪些材料？"
+    }
+  },
+  {
+    "key": "expr.koennten_sie_wiederholen",
+    "lemma": "Könnten Sie das bitte noch einmal wiederholen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration",
+      "telephone",
+      "delivery"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "您可以再说一遍吗？"
+    }
+  },
+  {
+    "key": "expr.was_ist_naechste_schritt",
+    "lemma": "Was ist der nächste Schritt?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration",
+      "housing",
+      "work"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "下一步是什么？"
+    }
+  },
+  {
+    "key": "expr.termin_verschieben",
+    "lemma": "Ich würde den Termin gern verschieben.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "telephone"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我想更改预约时间。"
+    }
+  },
+  {
+    "key": "expr.passt_es_ihnen",
+    "lemma": "Passt es Ihnen am ...?",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "domains": [
+      "telephone"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "……这个时间您方便吗？"
+    }
+  },
+  {
+    "key": "expr.habe_ich_richtig_verstanden",
+    "lemma": "Habe ich richtig verstanden, dass ...?",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "domains": [
+      "telephone",
+      "administration",
+      "work"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我是否理解正确，……？"
+    }
+  },
+  {
+    "key": "expr.aktueller_stand",
+    "lemma": "Der aktuelle Stand ist, dass ...",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "domains": [
+      "work"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "目前的进展是……"
+    }
+  },
+  {
+    "key": "expr.verzoegerung_weil",
+    "lemma": "Es gibt eine Verzögerung, weil ...",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "domains": [
+      "work"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "进度有所延迟，因为……"
+    }
+  },
+  {
+    "key": "expr.sehe_ich_etwas_anders",
+    "lemma": "Das sehe ich etwas anders, weil ...",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B2",
+    "domains": [
+      "work"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "这一点我的看法有些不同，因为……"
+    }
+  },
+  {
+    "key": "expr.habe_ich_nicht_bestellt",
+    "lemma": "Entschuldigung, das habe ich nicht bestellt.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "restaurant"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "不好意思，这不是我点的。"
+    }
+  },
+  {
+    "key": "expr.koennten_richtige_bringen",
+    "lemma": "Könnten Sie mir bitte das richtige Gericht bringen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "restaurant"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "可以给我上正确的菜吗？"
+    }
+  },
+  {
+    "key": "expr.wie_koennen_wir_loesen",
+    "lemma": "Wie können wir das lösen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "restaurant",
+      "delivery",
+      "shopping"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我们可以怎么解决？"
+    }
+  },
+  {
+    "key": "expr.laut_sendungsverfolgung",
+    "lemma": "Laut Sendungsverfolgung wurde das Paket zugestellt.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "delivery"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "物流信息显示包裹已经送达。"
+    }
+  },
+  {
+    "key": "expr.paket_nicht_erhalten",
+    "lemma": "Ich habe das Paket aber nicht erhalten.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "delivery"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "但是我没有收到包裹。"
+    }
+  },
+  {
+    "key": "expr.wo_kann_abholen",
+    "lemma": "Wo und wann kann ich es abholen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "delivery"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我可以在什么时间、到哪里领取？"
+    }
+  },
+  {
+    "key": "expr.auto_macht_geraeusch",
+    "lemma": "Das Auto macht beim ... ein ungewöhnliches Geräusch.",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "domains": [
+      "transport"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "汽车在……时会发出异常声音。"
+    }
+  },
+  {
+    "key": "expr.seit_gestern_problem",
+    "lemma": "Das Problem tritt seit gestern auf.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "transport"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "这个问题从昨天开始出现。"
+    }
+  },
+  {
+    "key": "expr.kostenvoranschlag",
+    "lemma": "Könnten Sie mir vorher einen Kostenvoranschlag geben?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "transport"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "您可以先给我一份费用估算吗？"
+    }
+  },
+  {
+    "key": "expr.moechte_zurueckgeben",
+    "lemma": "Ich möchte diesen Artikel zurückgeben.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "shopping"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我想退掉这件商品。"
+    }
+  },
+  {
+    "key": "expr.kassenbon_dabei",
+    "lemma": "Den Kassenbon habe ich dabei.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "shopping"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我带了购物小票。"
+    }
+  },
+  {
+    "key": "expr.umtausch_oder_erstattung",
+    "lemma": "Ist ein Umtausch oder eine Erstattung möglich?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "shopping"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "可以换货或者退款吗？"
+    }
+  },
+  {
+    "key": "expr.bleibt_heute_zu_hause",
+    "lemma": "Mein Kind bleibt heute zu Hause, weil ...",
+    "itemType": "sentence_frame",
+    "cefrLevel": "B1",
+    "domains": [
+      "education"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我的孩子今天不去学校，因为……"
+    }
+  },
+  {
+    "key": "expr.termin_vereinbaren",
+    "lemma": "Könnten wir einen Gesprächstermin vereinbaren?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "education"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "我们可以约一个时间谈谈吗？"
+    }
+  },
+  {
+    "key": "expr.was_soll_nachholen",
+    "lemma": "Was soll mein Kind zu Hause nachholen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "education"
+    ],
+    "localizedGlosses": {
+      "zh-CN": "孩子在家需要补做什么？"
+    }
   }
 ]

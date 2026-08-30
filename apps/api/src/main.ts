@@ -28,16 +28,17 @@ import {
 } from "./internal-tasks.js";
 import type { TaskPayload } from "./analysis-workflow.js";
 
+const repositoryRoot = resolve(import.meta.dirname, "..", "..", "..");
+const contentRoot = resolve(repositoryRoot, "content");
+
 try {
-  process.loadEnvFile(resolve(process.cwd(), ".env"));
+  process.loadEnvFile(resolve(repositoryRoot, ".env"));
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 }
 
 const config = loadConfig();
-const realtimeInstructions = createRealtimePromptRenderer(
-  resolve(process.cwd(), "content"),
-);
+const realtimeInstructions = createRealtimePromptRenderer(contentRoot);
 const database = config.DATABASE_URL
   ? createDatabase({
       connectionString: config.DATABASE_URL,
@@ -140,10 +141,7 @@ if (
 }
 
 function promptBody(name: string): string {
-  const source = readFileSync(
-    resolve(process.cwd(), "content", "prompts", name),
-    "utf8",
-  );
+  const source = readFileSync(resolve(contentRoot, "prompts", name), "utf8");
   const closing = source.indexOf("\n---", 4);
   return closing < 0 ? source : source.slice(closing + 4).trim();
 }

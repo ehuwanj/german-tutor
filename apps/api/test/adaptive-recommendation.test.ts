@@ -18,9 +18,9 @@ import {
 
 const scenarios: ScenarioRow[] = [
   {
-    scenarioKey: "housing.apartment_viewing",
+    scenarioKey: "housing.viewing_apartment",
     scenarioVersion: 1,
-    titleZh: "看房",
+    title: "看房",
     domain: "housing",
     estimatedMinutes: 8,
     cefrMin: "B1",
@@ -28,9 +28,9 @@ const scenarios: ScenarioRow[] = [
     feedbackFocusSkillKeys: ["grammar.verb_preposition.interessieren_fuer"],
   },
   {
-    scenarioKey: "work.monday_smalltalk",
+    scenarioKey: "workplace.colleague_small_talk",
     scenarioVersion: 1,
-    titleZh: "周一寒暄",
+    title: "周一寒暄",
     domain: "work",
     estimatedMinutes: 6,
     cefrMin: "B1",
@@ -57,7 +57,7 @@ const state = (
 describe("buildRecommendations", () => {
   it("ranks the active goal domain first for a new learner", () => {
     const items = buildRecommendations(scenarios, state());
-    expect(items[0]?.scenarioKey).toBe("housing.apartment_viewing");
+    expect(items[0]?.scenarioKey).toBe("housing.viewing_apartment");
   });
 
   it("emits only documented why-this template keys", () => {
@@ -86,8 +86,8 @@ describe("buildRecommendations", () => {
         activePatternPriorityBySkillKey: { "fluency.longer_answer": "high" },
       }),
     );
-    expect(before[0]?.scenarioKey).toBe("housing.apartment_viewing");
-    expect(after[0]?.scenarioKey).toBe("work.monday_smalltalk");
+    expect(before[0]?.scenarioKey).toBe("housing.viewing_apartment");
+    expect(after[0]?.scenarioKey).toBe("workplace.colleague_small_talk");
   });
 
   it("penalizes a scenario the learner just did", () => {
@@ -100,27 +100,27 @@ describe("buildRecommendations", () => {
       scenarios,
       state({
         activeGoalDomain: "social",
-        attemptCountByScenarioKey: { "housing.apartment_viewing": 2 },
+        attemptCountByScenarioKey: { "housing.viewing_apartment": 2 },
         sessionsSinceLastAttemptByScenarioKey: {
-          "housing.apartment_viewing": 1,
+          "housing.viewing_apartment": 1,
         },
       }),
     );
-    expect(fresh[0]?.scenarioKey).toBe("housing.apartment_viewing");
-    expect(repeated[0]?.scenarioKey).toBe("work.monday_smalltalk");
+    expect(fresh[0]?.scenarioKey).toBe("housing.viewing_apartment");
+    expect(repeated[0]?.scenarioKey).toBe("workplace.colleague_small_talk");
   });
 
   it("keeps a same-domain repeat when goal relevance outweighs the penalty", () => {
     const repeated = buildRecommendations(
       scenarios,
       state({
-        attemptCountByScenarioKey: { "housing.apartment_viewing": 2 },
+        attemptCountByScenarioKey: { "housing.viewing_apartment": 2 },
         sessionsSinceLastAttemptByScenarioKey: {
-          "housing.apartment_viewing": 1,
+          "housing.viewing_apartment": 1,
         },
       }),
     );
-    expect(repeated[0]?.scenarioKey).toBe("housing.apartment_viewing");
+    expect(repeated[0]?.scenarioKey).toBe("housing.viewing_apartment");
   });
 
   it("raises a scenario that can weave in due review targets", () => {
@@ -131,7 +131,7 @@ describe("buildRecommendations", () => {
         dueTargetSkillKeys: ["fluency.longer_answer"],
       }),
     );
-    expect(items[0]?.scenarioKey).toBe("work.monday_smalltalk");
+    expect(items[0]?.scenarioKey).toBe("workplace.colleague_small_talk");
   });
 
   it("is deterministic for identical state", () => {
@@ -191,7 +191,7 @@ describe("selectMissionForLearner", () => {
       hasCompletedFullSuccessScenario: true,
     });
     expect(mission.selectionRule).toBe("top_ranked_scenario");
-    expect(mission.targetKey).toBe("housing.apartment_viewing");
+    expect(mission.targetKey).toBe("housing.viewing_apartment");
   });
 
   it("carries the scenario's speaking minimum so the client gate cannot drift", () => {
@@ -223,8 +223,10 @@ describe("multi-session adaptive loop", () => {
         dueTargetSkillKeys: ["fluency.longer_answer"],
       }),
     );
-    expect(first[0]?.scenarioKey).toBe("housing.apartment_viewing");
-    expect(afterEvidence[0]?.scenarioKey).toBe("work.monday_smalltalk");
+    expect(first[0]?.scenarioKey).toBe("housing.viewing_apartment");
+    expect(afterEvidence[0]?.scenarioKey).toBe(
+      "workplace.colleague_small_talk",
+    );
 
     const initial = {
       reviewItemId: "adaptive-review",
@@ -261,6 +263,6 @@ describe("multi-session adaptive loop", () => {
       scenarios,
       state({ activeGoalDomain: "social", dueTargetSkillKeys: [] }),
     );
-    expect(afterDispute[0]?.scenarioKey).toBe("housing.apartment_viewing");
+    expect(afterDispute[0]?.scenarioKey).toBe("housing.viewing_apartment");
   });
 });

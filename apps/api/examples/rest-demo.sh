@@ -110,7 +110,7 @@ json_credentials() {
 json_onboarding() {
   node -e '
     process.stdout.write(JSON.stringify({
-      explanationLanguage: "zh-CN",
+      learnerLanguage: "zh-CN",
       selfReportedCefr: process.argv[1],
       goalKeys: process.argv[2].split(","),
       correctionMode: process.argv[3],
@@ -284,7 +284,7 @@ complete_onboarding alina "$ALINA_TOKEN" B1 housing balanced 8 Europe/Berlin eve
 MISSION=$(api_get "$ALINA_TOKEN" /v1/daily-missions/today)
 RECOMMENDATIONS=$(api_get "$ALINA_TOKEN" '/v1/scenarios/recommendations?limit=10')
 SCENARIO_KEY=$(printf '%s' "$RECOMMENDATIONS" | json_get items.0.scenarioKey)
-SCENARIO_KEY="${SCENARIO_KEY:-housing.apartment_viewing}"
+SCENARIO_KEY="${SCENARIO_KEY:-housing.viewing_apartment}"
 SESSION=$(api_post "$ALINA_TOKEN" /v1/scenario-sessions "$(new_key alina create-session)" "{\"scenarioKey\":\"$SCENARIO_KEY\",\"difficultyMode\":\"standard\"}")
 SESSION_ID=$(printf '%s' "$SESSION" | json_get id)
 api_get "$ALINA_TOKEN" "/v1/scenario-sessions/$SESSION_ID" >/dev/null
@@ -347,7 +347,7 @@ printf '%s\n' "Running Bo's incomplete-session journey..."
 complete_onboarding bo "$BO_TOKEN" A2 work light 5 Asia/Shanghai morning 25 false
 BO_RECOMMENDATIONS=$(api_get "$BO_TOKEN" /v1/scenarios/recommendations)
 BO_SCENARIO_KEY=$(printf '%s' "$BO_RECOMMENDATIONS" | json_get items.0.scenarioKey)
-BO_SCENARIO_KEY="${BO_SCENARIO_KEY:-work.monday_smalltalk}"
+BO_SCENARIO_KEY="${BO_SCENARIO_KEY:-workplace.colleague_small_talk}"
 BO_SESSION=$(api_post "$BO_TOKEN" /v1/scenario-sessions "$(new_key bo create-session)" "{\"scenarioKey\":\"$BO_SCENARIO_KEY\",\"difficultyMode\":\"easy\"}")
 BO_SESSION_ID=$(printf '%s' "$BO_SESSION" | json_get id)
 session_command bo "$BO_TOKEN" "$BO_SESSION_ID" brief >/dev/null
@@ -360,7 +360,7 @@ printf '%s\n' "Running Chen's technical-failure journey..."
 complete_onboarding chen "$CHEN_TOKEN" B2 work,confidence intensive 10 Europe/Berlin none 70 false
 CHEN_RECOMMENDATIONS=$(api_get "$CHEN_TOKEN" /v1/scenarios/recommendations)
 CHEN_SCENARIO_KEY=$(printf '%s' "$CHEN_RECOMMENDATIONS" | json_get items.0.scenarioKey)
-CHEN_SCENARIO_KEY="${CHEN_SCENARIO_KEY:-housing.apartment_viewing}"
+CHEN_SCENARIO_KEY="${CHEN_SCENARIO_KEY:-housing.viewing_apartment}"
 CHEN_SESSION=$(api_post "$CHEN_TOKEN" /v1/scenario-sessions "$(new_key chen create-session)" "{\"scenarioKey\":\"$CHEN_SCENARIO_KEY\",\"difficultyMode\":\"hard\"}")
 CHEN_SESSION_ID=$(printf '%s' "$CHEN_SESSION" | json_get id)
 session_command chen "$CHEN_TOKEN" "$CHEN_SESSION_ID" brief >/dev/null

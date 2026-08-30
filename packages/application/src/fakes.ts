@@ -54,7 +54,7 @@ export class FakePedagogyAnalysisProvider implements PedagogyAnalysisProvider {
   async assessRetry(_input: {
     scenarioSessionId: string;
     utterance: NormalizedUtteranceContract;
-    retryTask?: { promptZh: string; expectedElementsDe: readonly string[] };
+    retryTask?: { prompt: string; expectedElementsDe: readonly string[] };
   }): Promise<RetryAssessment> {
     void _input;
     return RetryAssessmentSchema.parse({
@@ -172,10 +172,10 @@ const successAnalysis = {
     {
       rank: 1,
       category: "preposition.verb_collocation",
-      titleZh: "sich interessieren für",
+      title: "sich interessieren für",
       originalDe: "Ich interessiere diese Wohnung.",
       correctedDe: "Ich interessiere mich für diese Wohnung.",
-      explanationZh: "这个动词需要反身代词加 für。",
+      explanation: "这个动词需要反身代词加 für。",
       naturalAlternativeDe: "Die Wohnung gefällt mir sehr.",
       relatedOccurrenceIndex: 0,
       communicationImpact: "hindered",
@@ -184,10 +184,10 @@ const successAnalysis = {
     {
       rank: 2,
       category: "case.after_preposition",
-      titleZh: "in + 第三格表示位置",
+      title: "in + 第三格表示位置",
       originalDe: "in die Wohnung wohnen",
       correctedDe: "in der Wohnung wohnen",
-      explanationZh: "表示所在位置时用第三格。",
+      explanation: "表示所在位置时用第三格。",
       naturalAlternativeDe: "Ab wann könnte ich einziehen?",
       relatedOccurrenceIndex: 1,
       communicationImpact: "cosmetic",
@@ -236,7 +236,7 @@ const successAnalysis = {
   retryTask: {
     targetSkillKey: "grammar.verb_preposition.interessieren_fuer",
     targetExpressionKey: "expr.ich_interessiere_mich_fuer",
-    promptZh: "房东问你觉得这套房怎么样。用刚才的表达回答，并再问一个问题。",
+    prompt: "房东问你觉得这套房怎么样。用刚才的表达回答，并再问一个问题。",
     expectedElementsDe: ["interessiere mich für"],
   },
   comprehensibility: "clear",

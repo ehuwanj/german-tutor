@@ -56,7 +56,7 @@ Exit criteria:
 ## Milestone 3 — Private beta
 
 Build:
-- 20–30 Scenarios expanding the ten launch families;
+- the reviewed subset of the 40 authored Scenarios across all eight launch domains;
 - adaptive difficulty;
 - stronger learner progress UI;
 - feedback dispute controls;

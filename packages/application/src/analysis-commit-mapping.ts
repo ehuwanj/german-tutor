@@ -69,8 +69,8 @@ export interface MappedCommitOccurrence {
 export interface MappedCommitFeedback {
   rank: 1 | 2 | 3;
   category: string;
-  titleZh: string;
-  explanationZh?: string;
+  title: string;
+  explanation?: string;
   originalText?: string;
   correctedText?: string;
   naturalAlternative?: string;
@@ -197,8 +197,8 @@ export function mapAnalysisToLearningCommit(
     omitUndefined<MappedCommitFeedback>({
       rank: item.rank,
       category: item.category,
-      titleZh: item.titleZh,
-      explanationZh: item.explanationZh,
+      title: item.title,
+      explanation: item.explanation,
       originalText: item.originalDe ?? undefined,
       correctedText: item.correctedDe ?? undefined,
       naturalAlternative: item.naturalAlternativeDe ?? undefined,

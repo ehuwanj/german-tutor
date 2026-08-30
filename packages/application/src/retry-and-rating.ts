@@ -79,7 +79,7 @@ export interface RetryClosureInput {
   difficultyMode: DifficultyMode;
   targetSkillId?: string;
   targetVocabularyItemId?: string;
-  retryTask?: { promptZh: string; expectedElementsDe: readonly string[] };
+  retryTask?: { prompt: string; expectedElementsDe: readonly string[] };
   /** Stable id so a replayed submission does not double-credit. */
   attemptId?: string;
 }

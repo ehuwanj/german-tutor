@@ -6,7 +6,7 @@ These are domain-level contracts, not final HTTP routes. They define what the ap
 
 ### `completeLearnerSetup(input)`
 Input:
-- explanation language
+- one selected learner language (BCP 47; Chinese default)
 - self-reported CEFR
 - goals
 - correction mode

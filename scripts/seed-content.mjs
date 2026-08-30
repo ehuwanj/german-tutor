@@ -49,22 +49,26 @@ await client.connect();
 try {
   await client.query('begin');
 
+  // Definitions absent from the current authored catalog remain available to
+  // historical sessions but must disappear from recommendations immediately.
+  await client.query('update scenario_definitions set is_active = false where is_active = true');
+
   for (const skill of skills) {
     await client.query(
       `insert into skill_definitions
-         (key, category, name_de, name_zh, cefr_min, cefr_max)
-       values ($1, $2, $3, $4, $5::cefr_level, $6::cefr_level)
+         (key, category, name_de, localized_names, cefr_min, cefr_max)
+       values ($1, $2, $3, $4::jsonb, $5::cefr_level, $6::cefr_level)
        on conflict (key) do update set
          category = excluded.category,
          name_de = excluded.name_de,
-         name_zh = excluded.name_zh,
+         localized_names = excluded.localized_names,
          cefr_min = excluded.cefr_min,
          cefr_max = excluded.cefr_max`,
       [
         skill.key,
         skill.category,
         skill.nameDe,
-        skill.nameZh,
+        JSON.stringify(skill.localizedNames),
         skill.cefrMin ?? null,
         skill.cefrMax ?? null,
       ],
@@ -74,14 +78,14 @@ try {
   for (const expression of expressions) {
     await client.query(
       `insert into vocabulary_items
-         (key, lemma, normalized_key, item_type, cefr_level, gloss_zh, domains)
-       values ($1, $2, $3, $4, $5::cefr_level, $6, $7::jsonb)
+         (key, lemma, normalized_key, item_type, cefr_level, localized_glosses, domains)
+       values ($1, $2, $3, $4, $5::cefr_level, $6::jsonb, $7::jsonb)
        on conflict (key) do update set
          lemma = excluded.lemma,
          normalized_key = excluded.normalized_key,
          item_type = excluded.item_type,
          cefr_level = excluded.cefr_level,
-         gloss_zh = excluded.gloss_zh,
+         localized_glosses = excluded.localized_glosses,
          domains = excluded.domains`,
       [
         expression.key,
@@ -89,7 +93,7 @@ try {
         normalizedExpression(expression.lemma),
         expression.itemType,
         expression.cefrLevel ?? null,
-        expression.glossZh ?? null,
+        JSON.stringify(expression.localizedGlosses),
         JSON.stringify(expression.domains ?? []),
       ],
     );
@@ -126,7 +130,7 @@ try {
       scenario.schemaVersion,
       hash,
       scenario.titleDe,
-      scenario.titleZh,
+      JSON.stringify(scenario.localizedTitles),
       scenario.domain,
       scenario.cefrMin,
       scenario.cefrMax,
@@ -155,14 +159,14 @@ try {
     } else {
       await client.query(
         `insert into scenario_definitions
-           (scenario_key, version, schema_version, content_hash, title_de, title_zh,
+           (scenario_key, version, schema_version, content_hash, title_de, localized_titles,
             domain, cefr_min, cefr_max, estimated_minutes, learner_role, tutor_role,
             setting, objectives, success_criteria, min_meaningful_spoken_turns,
             max_duration_seconds, required_objective_keys, target_skill_ids,
             target_vocabulary_item_ids, feedback_focus_skill_ids, allowed_hints,
             difficulty_controls, opening_de, is_active)
          values
-           ($1,$2,$3,$4,$5,$6,$7,$8::cefr_level,$9::cefr_level,$10,$11,$12,$13,
+           ($1,$2,$3,$4,$5,$6::jsonb,$7,$8::cefr_level,$9::cefr_level,$10,$11,$12,$13,
             $14::jsonb,$15::jsonb,$16,$17,$18::jsonb,$19::uuid[],$20::uuid[],
             $21::uuid[],$22::jsonb,$23::jsonb,$24,$25)`,
         values,

@@ -2,7 +2,11 @@ import type { Feedback, Mission, ProgressSummary, ReviewItem } from "./types";
 
 export interface LearningClient {
   signIn(): Promise<void>;
-  onboard(input: { goal: string; cefr: string }): Promise<void>;
+  onboard(input: {
+    goal: string;
+    cefr: string;
+    learnerLanguage: string;
+  }): Promise<void>;
   submitBaseline(speechSeconds: number): Promise<void>;
   getMission(): Promise<Mission>;
   createSession(scenarioKey: string): Promise<string>;
@@ -38,7 +42,11 @@ export class FakeLearningClient implements LearningClient {
   async signIn() {
     await delay();
   }
-  async onboard(_input: { goal: string; cefr: string }) {
+  async onboard(_input: {
+    goal: string;
+    cefr: string;
+    learnerLanguage: string;
+  }) {
     void _input;
     await delay();
   }
@@ -53,8 +61,8 @@ export class FakeLearningClient implements LearningClient {
       title: "Wohnungsbesichtigung",
       estimatedMinutes: 8,
       reason: "Du übst alltagstaugliche Rückfragen und längere Antworten.",
-      scenarioKey: "housing.apartment_viewing",
-      // Matches content/scenarios/housing.apartment_viewing.v1.json. The fake must
+      scenarioKey: "housing.viewing_apartment",
+      // Matches content/scenarios/housing.viewing_apartment.v1.json. The fake must
       // agree with the authored Scenario, or Maestro passes while the real API
       // rejects complete_roleplay.
       minMeaningfulSpokenTurns: 5,
@@ -87,8 +95,8 @@ export class FakeLearningClient implements LearningClient {
       items: [
         {
           id: "feedback-1",
-          titleZh: "使用 sich interessieren für",
-          explanationZh: "反身代词和介词一起使用。",
+          title: "使用 sich interessieren für",
+          explanation: "反身代词和介词一起使用。",
           originalDe: "Ich interessiere diese Wohnung.",
           correctedDe: "Ich interessiere mich für diese Wohnung.",
         },
@@ -174,12 +182,16 @@ export class HttpLearningClient implements LearningClient {
     this.token = process.env.EXPO_PUBLIC_API_TOKEN ?? "";
     if (!this.token) throw new Error("missing_api_token");
   }
-  async onboard(input: { goal: string; cefr: string }) {
+  async onboard(input: {
+    goal: string;
+    cefr: string;
+    learnerLanguage: string;
+  }) {
     await this.request("/v1/onboarding", {
       method: "POST",
       headers: { "idempotency-key": `onboard-${Date.now()}` },
       body: JSON.stringify({
-        explanationLanguage: "zh-CN",
+        learnerLanguage: input.learnerLanguage,
         selfReportedCefr: input.cefr,
         goalKeys: [input.goal],
         correctionMode: "balanced",
@@ -208,7 +220,7 @@ export class HttpLearningClient implements LearningClient {
       title: "Wohnungsbesichtigung",
       estimatedMinutes: value.estimatedMinutes,
       reason: "Deine nächste passende Sprechaufgabe.",
-      scenarioKey: value.targetKey ?? "housing.apartment_viewing",
+      scenarioKey: value.targetKey ?? "housing.viewing_apartment",
       minMeaningfulSpokenTurns: value.minMeaningfulSpokenTurns,
     };
   }
@@ -269,27 +281,27 @@ export class HttpLearningClient implements LearningClient {
       await this.command(_sessionId, command);
     const value = await this.request<{
       taskSuccess: Feedback["taskSuccess"];
-      strength: { titleZh: string };
+      strength: { title: string };
       items: Array<{
         id: string;
-        titleZh: string;
-        explanationZh: string | null;
+        title: string;
+        explanation: string | null;
         originalDe: string | null;
         correctedDe: string | null;
       }>;
-      retryTask: { promptZh: string };
+      retryTask: { prompt: string };
     }>(`/v1/scenario-sessions/${_sessionId}/feedback`);
     return {
       taskSuccess: value.taskSuccess,
-      strength: value.strength.titleZh,
+      strength: value.strength.title,
       items: value.items.map((item) => ({
         id: item.id,
-        titleZh: item.titleZh,
-        explanationZh: item.explanationZh ?? "",
+        title: item.title,
+        explanation: item.explanation ?? "",
         originalDe: item.originalDe ?? "",
         correctedDe: item.correctedDe ?? "",
       })),
-      retryPrompt: value.retryTask.promptZh,
+      retryPrompt: value.retryTask.prompt,
     };
   }
   async submitRetry(_sessionId: string, _transcript: string) {
@@ -361,8 +373,8 @@ export class HttpLearningClient implements LearningClient {
       meaningfulSpeakingSeconds: number;
       speakingDays: number;
       completedSessions: number;
-      improvingSkills: Array<{ nameZh: string }>;
-      focusAreas: Array<{ nameZh: string }>;
+      improvingSkills: Array<{ name: string }>;
+      focusAreas: Array<{ name: string }>;
       newlyProducedExpressions: number;
       domainCompetence: Array<{ domain: string; band: string }>;
       estimatedCefrTrend?: { band: string; direction: string };
@@ -371,8 +383,8 @@ export class HttpLearningClient implements LearningClient {
       meaningfulSpeakingSeconds: value.meaningfulSpeakingSeconds,
       speakingDays: value.speakingDays,
       completedSessions: value.completedSessions,
-      improvingSkills: value.improvingSkills.map((x) => x.nameZh),
-      focusAreas: value.focusAreas.map((x) => x.nameZh),
+      improvingSkills: value.improvingSkills.map((x) => x.name),
+      focusAreas: value.focusAreas.map((x) => x.name),
       newlyProducedExpressions: value.newlyProducedExpressions,
       domainCompetence: value.domainCompetence,
       ...(value.estimatedCefrTrend

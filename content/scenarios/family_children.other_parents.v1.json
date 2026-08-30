@@ -1,0 +1,122 @@
+{
+  "scenarioKey": "family_children.other_parents",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Mit anderen Eltern in Schule oder auf dem Spielplatz sprechen",
+  "localizedTitles": {
+    "de-DE": "Mit anderen Eltern in Schule oder auf dem Spielplatz sprechen",
+    "zh-CN": "在学校或游乐场与其他家长交谈"
+  },
+  "domain": "family_children",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Parent making casual conversation using fictional family details",
+  "tutorRole": "Another parent open to friendly conversation",
+  "setting": "A school pickup area or playground; all family details are invented.",
+  "objectives": [
+    {
+      "key": "respond_introduction",
+      "required": true,
+      "description": "Learner opens the parent conversation",
+      "localizedText": {
+        "zh-CN": "自然介绍自己并回应对方"
+      },
+      "checks": [
+        {
+          "checkKey": "respond_introduction_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives a brief, privacy-safe introduction and responds warmly."
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_shared_context",
+      "required": true,
+      "description": "Learner asks about shared context",
+      "localizedText": {
+        "zh-CN": "围绕学校、活动或周边环境提出合适问题"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_shared_context_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "welche gruppe",
+              "wie lange",
+              "kommt ihr oft",
+              "findest du",
+              "weißt du"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "maintain_boundaries",
+      "required": true,
+      "description": "Learner maintains appropriate social boundaries",
+      "localizedText": {
+        "zh-CN": "友好交流，同时避开过于私密的问题"
+      },
+      "checks": [
+        {
+          "checkKey": "maintain_boundaries_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner keeps the conversation going with appropriate non-sensitive topics and redirects if needed."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner opens the parent conversation",
+    "Learner asks about shared context",
+    "Learner maintains appropriate social boundaries"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.keep_conversation",
+    "communication.introduce_self",
+    "domain.family_children"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Hallo, ich glaube, unsere Kinder sind in derselben Gruppe, oder?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the other parent asks one question the learner should answer generally rather than with private detail"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "respond_introduction",
+      "ask_shared_context",
+      "maintain_boundaries"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.keep_conversation",
+    "communication.introduce_self"
+  ]
+}

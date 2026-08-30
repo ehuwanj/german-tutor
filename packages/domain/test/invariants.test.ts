@@ -85,7 +85,7 @@ const vocabulary = (
 const scenario = (
   overrides: Partial<ScenarioCandidate> = {},
 ): ScenarioCandidate => ({
-  scenarioKey: "housing.apartment_viewing",
+  scenarioKey: "housing.viewing_apartment",
   domain: "housing",
   cefrMin: "B1",
   cefrMax: "B1",

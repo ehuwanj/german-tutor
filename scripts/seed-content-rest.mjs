@@ -55,6 +55,14 @@ const scenarios = fs
     value: readJson(path.join('content', 'scenarios', name)),
   }));
 
+// Retire definitions removed from the authored catalog without deleting rows
+// that may be referenced by historical ScenarioSessions.
+await request('scenario_definitions?is_active=eq.true', {
+  method: 'PATCH',
+  headers: { Prefer: 'return=minimal' },
+  body: JSON.stringify({ is_active: false }),
+});
+
 await request('skill_definitions?on_conflict=key', {
   method: 'POST',
   headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -63,7 +71,7 @@ await request('skill_definitions?on_conflict=key', {
       key: skill.key,
       category: skill.category,
       name_de: skill.nameDe,
-      name_zh: skill.nameZh,
+      localized_names: skill.localizedNames,
       cefr_min: skill.cefrMin ?? null,
       cefr_max: skill.cefrMax ?? null,
     })),
@@ -79,7 +87,7 @@ await request('vocabulary_items?on_conflict=key', {
       normalized_key: normalize(expression.lemma),
       item_type: expression.itemType,
       cefr_level: expression.cefrLevel ?? null,
-      gloss_zh: expression.glossZh ?? null,
+      localized_glosses: expression.localizedGlosses,
       domains: expression.domains ?? [],
     })),
   ),
@@ -123,7 +131,7 @@ for (const { name, value: scenario } of scenarios) {
       schema_version: scenario.schemaVersion,
       content_hash: contentHash,
       title_de: scenario.titleDe,
-      title_zh: scenario.titleZh,
+      localized_titles: scenario.localizedTitles,
       domain: scenario.domain,
       cefr_min: scenario.cefrMin,
       cefr_max: scenario.cefrMax,

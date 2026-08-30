@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const optionalPromptOverride = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().min(20).optional(),
+);
+
 const environmentSchema = z
   .object({
     NODE_ENV: z
@@ -10,6 +15,7 @@ const environmentSchema = z
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
+    SUPABASE_URL: z.string().url().optional(),
     SUPABASE_JWKS_URL: z.string().url().optional(),
     SUPABASE_JWT_ISSUER: z.string().url().optional(),
     EXPOSE_OPENAPI: z.coerce.boolean().default(false),
@@ -19,7 +25,7 @@ const environmentSchema = z
     OPENAI_REALTIME_MODEL: z.string().optional(),
     OPENAI_REALTIME_VOICE: z.string().optional(),
     OPENAI_REALTIME_BASE_URL: z.string().url().optional(),
-    OPENAI_REALTIME_INSTRUCTIONS: z.string().min(20).optional(),
+    OPENAI_REALTIME_INSTRUCTIONS: optionalPromptOverride,
     OPENAI_REALTIME_MAX_OUTPUT_TOKENS: z.coerce
       .number()
       .int()
@@ -72,5 +78,17 @@ export function loadConfig(
       `Invalid API environment: ${z.prettifyError(result.error)}`,
     );
   }
-  return result.data;
+  const value = result.data;
+  const supabaseBaseUrl = value.SUPABASE_URL?.replace(/\/$/u, "");
+  return {
+    ...value,
+    ...(supabaseBaseUrl && !value.SUPABASE_JWKS_URL
+      ? {
+          SUPABASE_JWKS_URL: `${supabaseBaseUrl}/auth/v1/.well-known/jwks.json`,
+        }
+      : {}),
+    ...(supabaseBaseUrl && !value.SUPABASE_JWT_ISSUER
+      ? { SUPABASE_JWT_ISSUER: `${supabaseBaseUrl}/auth/v1` }
+      : {}),
+  };
 }

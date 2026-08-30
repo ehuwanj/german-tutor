@@ -153,10 +153,10 @@ const occurrence = z.object({
 const feedback = z.object({
   rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   category: ErrorCategorySchema,
-  titleZh: z.string(),
+  title: z.string(),
   originalDe: z.string().nullable(),
   correctedDe: z.string().nullable(),
-  explanationZh: z.string().max(240),
+  explanation: z.string().max(240),
   naturalAlternativeDe: z.string().nullable(),
   relatedOccurrenceIndex: z.number().int().nonnegative().nullable(),
   communicationImpact: z.enum(["blocked", "hindered", "cosmetic"]),
@@ -196,7 +196,7 @@ export const SessionAnalysisSchema = z
     retryTask: z.object({
       targetSkillKey: z.string().nullable(),
       targetExpressionKey: z.string().nullable(),
-      promptZh: z.string(),
+      prompt: z.string(),
       expectedElementsDe: z.array(z.string()).max(3),
     }),
     comprehensibility: z.enum([
@@ -286,10 +286,17 @@ export const ReviewResultRequestSchema = z
 const cefrLevel = z.enum(["A1", "A2", "B1", "B2", "C1", "C2", "unknown"]);
 const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 const masteryBandOnly = masteryBand;
+// Deliberately validate the shape rather than enumerate languages. The app can
+// add a locale without requiring an API or database migration.
+const languageTag = z
+  .string()
+  .min(2)
+  .max(35)
+  .regex(/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u);
 
 export const OnboardingRequestSchema = z
   .object({
-    explanationLanguage: z.enum(["zh-CN", "de-DE", "en-US"]),
+    learnerLanguage: languageTag,
     selfReportedCefr: cefrLevel,
     goalKeys: z.array(z.string().min(1)).min(1).max(5),
     correctionMode: z.enum(["light", "balanced", "intensive"]),
@@ -348,7 +355,7 @@ export const ScenarioRecommendationsResponseSchema = z
       z.object({
         scenarioKey: z.string().min(1),
         scenarioVersion: z.number().int().positive(),
-        titleZh: z.string(),
+        title: z.string(),
         domain: z.string(),
         estimatedMinutes: z.number().int().positive(),
         cefrMin: cefrLevel,
@@ -423,14 +430,14 @@ export const SessionFeedbackResponseSchema = z
   .object({
     sessionId: id,
     taskSuccess: z.enum(["full", "partial", "not_achieved", "unknown"]),
-    strength: z.object({ titleZh: z.string(), quoteDe: z.string().max(160) }),
+    strength: z.object({ title: z.string(), quoteDe: z.string().max(160) }),
     items: z
       .array(
         z.object({
           id,
           rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-          titleZh: z.string(),
-          explanationZh: z.string().max(240).nullable(),
+          title: z.string(),
+          explanation: z.string().max(240).nullable(),
           originalDe: z.string().nullable(),
           correctedDe: z.string().nullable(),
           naturalAlternativeDe: z.string().nullable(),
@@ -442,7 +449,7 @@ export const SessionFeedbackResponseSchema = z
       )
       .max(3),
     retryTask: z.object({
-      promptZh: z.string(),
+      prompt: z.string(),
       expectedElementsDe: z.array(z.string()).max(3),
     }),
   })
@@ -497,14 +504,14 @@ export const ProgressSummaryResponseSchema = z
     improvingSkills: z.array(
       z.object({
         skillKey: z.string(),
-        nameZh: z.string(),
+        name: z.string(),
         band: masteryBandOnly,
       }),
     ),
     focusAreas: z.array(
       z.object({
         skillKey: z.string(),
-        nameZh: z.string(),
+        name: z.string(),
         priority: z.enum(["low", "medium", "high"]),
       }),
     ),

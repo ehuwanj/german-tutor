@@ -41,7 +41,7 @@ liveDescribe("live OpenAI structured analysis", () => {
       transcript,
       context: {
         scenarioBlock: JSON.stringify({
-          scenarioKey: "housing.apartment_viewing",
+          scenarioKey: "housing.viewing_apartment",
           objective: "ask rent and availability",
         }),
         pendingSemanticCheckKeys: [

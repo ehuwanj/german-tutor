@@ -27,7 +27,7 @@ export class DatabaseLifecycleStore extends FakeLifecycleStore {
     input: unknown,
   ): Promise<void> {
     const value = input as {
-      explanationLanguage: string;
+      learnerLanguage: string;
       selfReportedCefr: string;
       correctionMode: string;
       preferredSessionMinutes: number;
@@ -36,7 +36,7 @@ export class DatabaseLifecycleStore extends FakeLifecycleStore {
       customLocalTime?: string;
       goalKeys: string[];
     };
-    await sql`insert into learner_profiles (user_id, explanation_language, self_reported_cefr, correction_mode, preferred_session_minutes, timezone, window_kind, custom_local_time, age_confirmed_adult) values (${userId}::uuid, ${value.explanationLanguage}, ${value.selfReportedCefr}::cefr_level, ${value.correctionMode}::correction_mode, ${value.preferredSessionMinutes}, ${value.timezone}, ${value.windowKind}, ${value.customLocalTime ?? null}::time, true) on conflict (user_id) do update set explanation_language = excluded.explanation_language, self_reported_cefr = excluded.self_reported_cefr, correction_mode = excluded.correction_mode, preferred_session_minutes = excluded.preferred_session_minutes, timezone = excluded.timezone, window_kind = excluded.window_kind, custom_local_time = excluded.custom_local_time`.execute(
+    await sql`insert into learner_profiles (user_id, learner_language, self_reported_cefr, correction_mode, preferred_session_minutes, timezone, window_kind, custom_local_time, age_confirmed_adult) values (${userId}::uuid, ${value.learnerLanguage}, ${value.selfReportedCefr}::cefr_level, ${value.correctionMode}::correction_mode, ${value.preferredSessionMinutes}, ${value.timezone}, ${value.windowKind}, ${value.customLocalTime ?? null}::time, true) on conflict (user_id) do update set learner_language = excluded.learner_language, self_reported_cefr = excluded.self_reported_cefr, correction_mode = excluded.correction_mode, preferred_session_minutes = excluded.preferred_session_minutes, timezone = excluded.timezone, window_kind = excluded.window_kind, custom_local_time = excluded.custom_local_time`.execute(
       this.db,
     );
     for (const goal of value.goalKeys)

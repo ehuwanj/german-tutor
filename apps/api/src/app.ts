@@ -48,13 +48,13 @@ interface FakeFeedbackAnalysis {
   strength: { explanation: string; quoteDe: string };
   feedbackItems: Array<{
     rank: 1 | 2 | 3;
-    titleZh: string;
-    explanationZh: string;
+    title: string;
+    explanation: string;
     originalDe: string | null;
     correctedDe: string | null;
     naturalAlternativeDe: string | null;
   }>;
-  retryTask: { promptZh: string; expectedElementsDe: string[] };
+  retryTask: { prompt: string; expectedElementsDe: string[] };
 }
 
 export interface BuildAppOptions {
@@ -306,7 +306,7 @@ export function buildApp({
       status: "planned",
       reasonTemplateKeys: ["mission.first_scenario"],
       reasonParams: {},
-      targetKey: "housing.apartment_viewing",
+      targetKey: "housing.viewing_apartment",
     });
   });
   app.get("/v1/scenarios/recommendations", async (request) => {
@@ -320,9 +320,9 @@ export function buildApp({
     return response(ScenarioRecommendationsResponseSchema, {
       items: [
         {
-          scenarioKey: "housing.apartment_viewing",
+          scenarioKey: "housing.viewing_apartment",
           scenarioVersion: 1,
-          titleZh: "看房",
+          title: "看房",
           domain: "housing",
           estimatedMinutes: 8,
           cefrMin: "B1",
@@ -452,14 +452,14 @@ export function buildApp({
       sessionId,
       taskSuccess: analysis.taskSuccess,
       strength: {
-        titleZh: analysis.strength.explanation,
+        title: analysis.strength.explanation,
         quoteDe: analysis.strength.quoteDe,
       },
       items: analysis.feedbackItems.map((item, index) => ({
         id: session.feedbackIds[index]!,
         rank: item.rank,
-        titleZh: item.titleZh,
-        explanationZh: item.explanationZh,
+        title: item.title,
+        explanation: item.explanation,
         originalDe: item.originalDe,
         correctedDe: item.correctedDe,
         naturalAlternativeDe: item.naturalAlternativeDe,

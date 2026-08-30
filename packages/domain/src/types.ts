@@ -21,7 +21,9 @@ export type InputModality = 'speech' | 'text';
 export type DifficultyMode = 'easy' | 'standard' | 'hard';
 export type VoiceMode = 'realtime' | 'push_to_talk';
 export type HintLevel = 0 | 1 | 2 | 3;
-export type ExplanationLanguage = 'zh-CN' | 'de-DE' | 'en-US';
+/** BCP 47 language tag used for coaching explanations and localized UI copy. */
+export type LearnerLanguage = string;
+export type LocalizedText = Record<string, string>;
 
 /** RFC 3339 UTC instant. */
 export type Timestamp = string;
@@ -56,7 +58,7 @@ export type AudioRetentionHours = 0 | 24 | 168 | 720;
 
 export interface LearnerProfile {
   userId: string;
-  explanationLanguage: ExplanationLanguage;
+  learnerLanguage: LearnerLanguage;
   selfReportedCefr: CefrLevel;
   estimatedCefr: CefrLevel;
   estimatedCefrConfidence: number;
@@ -104,7 +106,7 @@ export interface SkillDefinition {
   parentId?: string;
   category: SkillCategory;
   nameDe: string;
-  nameZh: string;
+  localizedNames: LocalizedText;
   cefrMin?: CefrLevel;
   cefrMax?: CefrLevel;
   description?: string;
@@ -125,7 +127,7 @@ export interface VocabularyItem {
   normalizedKey: string;
   itemType: VocabularyItemType;
   cefrLevel?: CefrLevel;
-  glossZh?: string;
+  localizedGlosses: LocalizedText;
   domains: string[];
 }
 
@@ -149,7 +151,8 @@ export interface ObjectiveCheck {
 export interface ScenarioObjective {
   key: string;
   required: boolean;
-  textZh: string;
+  description: string;
+  localizedText: LocalizedText;
   checks: ObjectiveCheck[];
 }
 
@@ -167,7 +170,7 @@ export interface ScenarioDefinition {
   schemaVersion: number;
   contentHash: string;
   titleDe: string;
-  titleZh: string;
+  localizedTitles: LocalizedText;
   domain: string;
   cefrMin: CefrLevel;
   cefrMax: CefrLevel;
@@ -505,8 +508,8 @@ export interface FeedbackItem {
   errorOccurrenceId?: string;
   rank: 1 | 2 | 3;
   category: ErrorCategory;
-  titleZh: string;
-  explanationZh?: string;
+  title: string;
+  explanation?: string;
   originalText?: string;
   correctedText?: string;
   naturalAlternative?: string;
@@ -519,7 +522,7 @@ export interface FeedbackItem {
 export interface RetryTask {
   targetSkillKey?: SkillKey;
   targetExpressionKey?: ExpressionKey;
-  promptZh: string;
+  prompt: string;
   expectedElementsDe: string[];
 }
 
@@ -634,8 +637,8 @@ export interface ProgressSummary {
   meaningfulSpeakingSeconds: number;
   speakingDays: number;
   completedSessions: number;
-  improvingSkills: Array<{ skillKey: SkillKey; nameZh: string; band: MasteryBand }>;
-  focusAreas: Array<{ skillKey: SkillKey; nameZh: string; priority: PriorityLevel }>;
+  improvingSkills: Array<{ skillKey: SkillKey; name: string; band: MasteryBand }>;
+  focusAreas: Array<{ skillKey: SkillKey; name: string; priority: PriorityLevel }>;
   newlyProducedExpressions: number;
   domainCompetence: Array<{ domain: string; band: MasteryBand }>;
   /** Present only when the display gate in docs/13 §3.6 is satisfied. */
@@ -806,7 +809,7 @@ export interface LearningContext {
     | 'feedbackFocusHints'
   > & { difficultyMode: DifficultyMode };
   learner: {
-    explanationLanguage: ExplanationLanguage;
+    learnerLanguage: LearnerLanguage;
     estimatedCefr: CefrLevel;
     preferredSessionMinutes: number;
     correctionMode: CorrectionMode;

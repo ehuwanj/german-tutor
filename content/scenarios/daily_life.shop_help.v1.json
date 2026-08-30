@@ -1,0 +1,123 @@
+{
+  "scenarioKey": "daily_life.shop_help",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Im Geschäft um Hilfe bitten",
+  "localizedTitles": {
+    "de-DE": "Im Geschäft um Hilfe bitten",
+    "zh-CN": "在商店或超市寻求帮助"
+  },
+  "domain": "daily_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 6,
+  "learnerRole": "Customer looking for a specific product with requirements",
+  "tutorRole": "Shop employee helping compare products",
+  "setting": "A supermarket or household shop in Germany.",
+  "objectives": [
+    {
+      "key": "describe_need",
+      "required": true,
+      "description": "Learner describes the need specifically",
+      "localizedText": {
+        "zh-CN": "说明要找的商品及关键要求"
+      },
+      "checks": [
+        {
+          "checkKey": "describe_need_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner describes the product and at least one requirement such as size, use, price, or ingredient."
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_location",
+      "required": true,
+      "description": "Learner asks where or whether the product is available",
+      "localizedText": {
+        "zh-CN": "询问商品在哪里或是否有货"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_location_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "wo finde ich",
+              "haben sie",
+              "gibt es",
+              "welche abteilung"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "compare_choice",
+      "required": true,
+      "description": "Learner evaluates the offered options",
+      "localizedText": {
+        "zh-CN": "比较建议并选择一个商品或下一步"
+      },
+      "checks": [
+        {
+          "checkKey": "compare_choice_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks about or compares the offered options and makes a clear choice."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner describes the need specifically",
+    "Learner asks where or whether the product is available",
+    "Learner evaluates the offered options"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.polite_request",
+    "communication.describe_problem",
+    "communication.compare_options",
+    "domain.daily_life"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Guten Tag. Kann ich Ihnen helfen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the requested product is unavailable and the employee suggests two imperfect substitutes"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "describe_need",
+      "ask_location",
+      "compare_choice"
+    ],
+    "maxDurationSeconds": 600,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.polite_request",
+    "communication.describe_problem",
+    "communication.compare_options"
+  ]
+}

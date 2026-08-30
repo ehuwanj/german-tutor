@@ -8,9 +8,9 @@ describe("Realtime prompt renderer", () => {
   );
 
   it("renders the immutable prompt with scenario-owned values", () => {
-    const prompt = render("housing.apartment_viewing");
-    expect(prompt).toContain("Landlord or property manager");
-    expect(prompt).toContain("Schön, dass Sie da sind");
+    const prompt = render("housing.viewing_apartment");
+    expect(prompt).toContain("Landlord or agent showing the apartment");
+    expect(prompt).toContain("Willkommen");
     expect(prompt).not.toContain("{{");
   });
 

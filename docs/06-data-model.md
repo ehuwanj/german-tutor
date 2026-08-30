@@ -16,7 +16,8 @@ Authentication identity plus app-level learner settings.
 ### LearnerProfile
 - current self-reported CEFR
 - current estimated CEFR
-- explanation language
+- learner language (one BCP 47 tag, Chinese by default, used for coaching
+  explanations and available UI copy)
 - active goal
 - correction mode
 - daily learning window
@@ -64,6 +65,12 @@ Aggregated recurring issue.
 
 ### ScenarioDefinition
 Versioned curated Scenario template.
+
+Learner-facing authored labels use JSON localization maps keyed by BCP 47 tags
+(for example `{"zh-CN":"看房","en-US":"Apartment viewing"}`). German target
+content stays in dedicated German fields and is never translated. During the
+compatibility migration, legacy `*_zh` columns remain readable, but adding a
+language must never require adding another language-specific database column.
 
 ### ScenarioSession
 Personalized runtime instance.

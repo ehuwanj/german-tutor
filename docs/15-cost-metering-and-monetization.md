@@ -161,7 +161,7 @@ A Cloud Scheduler job compares provider usage at the finest granularity the prov
 | Review and Daily Mission | unlimited | unlimited |
 | Feedback history | last 7 days | full |
 | Progress detail | week view only | full trends and CEFR-aligned estimate |
-| Scenario catalog | launch subset (≥ 1 per launch family) | full catalog |
+| Scenario catalog | reviewed launch subset | full 40-Scenario catalog |
 | Voice mode | realtime while economics hold; push-to-talk otherwise | realtime |
 
 No coin or minute-pack accounting (`docs/00-product-spec.md` §18). Windows are rolling, not calendar, so a learner who joins mid-week is not shortchanged.

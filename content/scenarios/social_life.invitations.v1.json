@@ -1,0 +1,129 @@
+{
+  "scenarioKey": "social_life.invitations",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Jemanden einladen und auf Einladungen reagieren",
+  "localizedTitles": {
+    "de-DE": "Jemanden einladen und auf Einladungen reagieren",
+    "zh-CN": "邀请别人并回应邀请"
+  },
+  "domain": "social_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Person arranging a casual social plan",
+  "tutorRole": "Friend or acquaintance responding to the invitation",
+  "setting": "A conversation about a fictional weekend activity.",
+  "objectives": [
+    {
+      "key": "make_invitation",
+      "required": true,
+      "description": "Learner makes an invitation",
+      "localizedText": {
+        "zh-CN": "提出具体而自然的邀请"
+      },
+      "checks": [
+        {
+          "checkKey": "make_invitation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "hast du lust",
+              "möchtest du",
+              "wollen wir",
+              "kommst du mit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "handle_response",
+      "required": true,
+      "description": "Learner handles the response appropriately",
+      "localizedText": {
+        "zh-CN": "根据接受、犹豫或拒绝作出合适回应"
+      },
+      "checks": [
+        {
+          "checkKey": "handle_response_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner responds without pressure and adapts appropriately to the other person answer."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_plan",
+      "required": true,
+      "description": "Learner confirms the plan",
+      "localizedText": {
+        "zh-CN": "协商并确认时间、地点或后续联系"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_plan_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "wann",
+              "wo treffen",
+              "passt dir",
+              "schreibe dir",
+              "dann um"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner makes an invitation",
+    "Learner handles the response appropriately",
+    "Learner confirms the plan"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.polite_request",
+    "communication.negotiate_solution",
+    "communication.confirm_details",
+    "domain.social_life"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Hast du am Wochenende schon etwas vor?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the first plan conflicts with the other person schedule and an alternative must be negotiated"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "make_invitation",
+      "handle_response",
+      "confirm_plan"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.polite_request",
+    "communication.negotiate_solution",
+    "communication.confirm_details"
+  ]
+}

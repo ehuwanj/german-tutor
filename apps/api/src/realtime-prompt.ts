@@ -7,6 +7,7 @@ interface ScenarioPromptData {
   tutorRole: string;
   setting: string;
   objectives: Array<{ key: string }>;
+  successCriteria: string[];
   targetExpressionKeys: string[];
   feedbackFocusHints: string[];
   opening: { de: string };
@@ -38,8 +39,10 @@ export function createRealtimePromptRenderer(contentRoot: string) {
       "scenario.learnerRole": scenario.learnerRole,
       difficultyDirective:
         scenario.difficultyControls.standard ?? "natural B1 German",
-      objectivesTextDe: scenario.objectives.map((item) => item.key).join(", "),
-      targetExpressionsDe: scenario.targetExpressionKeys.join(", "),
+      objectivesTextDe: scenario.successCriteria.join("; "),
+      targetExpressionsDe:
+        scenario.targetExpressionKeys.join(", ") ||
+        "no fixed expression; prioritize the communicative objective",
       feedbackFocusNamesDe: scenario.feedbackFocusHints.join(", "),
       "scenario.openingDe": scenario.opening.de,
     };

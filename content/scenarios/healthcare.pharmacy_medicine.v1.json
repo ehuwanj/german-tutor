@@ -1,0 +1,124 @@
+{
+  "scenarioKey": "healthcare.pharmacy_medicine",
+  "version": 1,
+  "schemaVersion": 1,
+  "titleDe": "Medikamente in der Apotheke kaufen",
+  "localizedTitles": {
+    "de-DE": "Medikamente in der Apotheke kaufen",
+    "zh-CN": "在药店买药"
+  },
+  "domain": "healthcare",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Customer asking about a fictional minor complaint",
+  "tutorRole": "Pharmacist asking safety questions and explaining use",
+  "setting": "A pharmacy conversation using invented health details.",
+  "objectives": [
+    {
+      "key": "state_need",
+      "required": true,
+      "description": "Learner explains the need",
+      "localizedText": {
+        "zh-CN": "说明需要什么以及虚构的不适情况"
+      },
+      "checks": [
+        {
+          "checkKey": "state_need_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner states the type of help needed and briefly describes a fictional minor complaint."
+          }
+        }
+      ]
+    },
+    {
+      "key": "answer_safety_questions",
+      "required": true,
+      "description": "Learner answers safety questions",
+      "localizedText": {
+        "zh-CN": "回应药剂师关于使用者和其他药物的基本问题"
+      },
+      "checks": [
+        {
+          "checkKey": "answer_safety_questions_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner answers fictional safety questions without disclosing real health data."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_use",
+      "required": true,
+      "description": "Learner confirms how to use the medicine",
+      "localizedText": {
+        "zh-CN": "确认用法、频率和注意事项"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_use_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "wie oft",
+              "wie nehme",
+              "wie lange",
+              "beachten",
+              "zusammen mit"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner explains the need",
+    "Learner answers safety questions",
+    "Learner confirms how to use the medicine"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.compare_options",
+    "domain.healthcare"
+  ],
+  "targetExpressionKeys": [],
+  "opening": {
+    "de": "Guten Tag. Was kann ich für Sie tun?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the pharmacist offers two products with different use instructions"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "state_need",
+      "answer_safety_questions",
+      "confirm_use"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.compare_options"
+  ]
+}

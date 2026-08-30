@@ -47,8 +47,8 @@ export interface CommitOccurrence {
 export interface CommitFeedback {
   rank: 1 | 2 | 3;
   category: string;
-  titleZh: string;
-  explanationZh?: string;
+  title: string;
+  explanation?: string;
   originalText?: string;
   correctedText?: string;
   naturalAlternative?: string;
@@ -465,8 +465,8 @@ async function applyCommit(
               : (occurrenceIds[f.occurrenceIndex] ?? null),
           rank: f.rank,
           category: f.category,
-          title_zh: f.titleZh,
-          explanation_zh: f.explanationZh ?? null,
+          title: f.title,
+          explanation: f.explanation ?? null,
           original_text: f.originalText ?? null,
           corrected_text: f.correctedText ?? null,
           natural_alternative: f.naturalAlternative ?? null,
