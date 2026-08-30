@@ -333,6 +333,28 @@ Important variables include `PORT`, `LOG_LEVEL`, `SUPABASE_JWKS_URL`, `SUPABASE_
 
 Never commit tokens, database passwords, or provider keys. Production secrets are injected from Google Secret Manager.
 
+### Alternative analysis LLMs
+
+Post-session analysis and retry assessment can use an OpenAI-compatible Chat
+Completions provider such as DeepSeek or Qwen. This does not replace the realtime
+voice provider; the two are configured independently.
+
+```dotenv
+AI_ANALYSIS_PROVIDER=openai-compatible
+AI_ANALYSIS_API_KEY=...
+AI_ANALYSIS_MODEL=<benchmark-approved pinned model id>
+AI_RETRY_MODEL=<benchmark-approved pinned model id>
+AI_ANALYSIS_BASE_URL=<provider base URL, including /v1 when required>
+AI_ANALYSIS_RESPONSE_FORMAT=json_object
+```
+
+Use `json_object` for the broadest compatibility, or `json_schema` only when the
+selected endpoint supports strict JSON Schema output. Application-level schema,
+grounding, privacy, and quarantine validation still runs for every provider.
+Before production, verify the provider's EU processing location, retention,
+training opt-out, and DPA, then run the full golden evaluation suite for the exact
+pinned model ID.
+
 ## Development
 
 From the repository root:

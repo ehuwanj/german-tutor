@@ -20,4 +20,24 @@ describe("API configuration", () => {
       "https://project-ref.supabase.co/auth/v1",
     );
   });
+
+  it("requires complete OpenAI-compatible analysis configuration", () => {
+    expect(() =>
+      loadConfig({ AI_ANALYSIS_PROVIDER: "openai-compatible" }),
+    ).toThrow(/AI_ANALYSIS_API_KEY/u);
+    expect(
+      loadConfig({
+        AI_ANALYSIS_PROVIDER: "openai-compatible",
+        AI_ANALYSIS_API_KEY: "secret",
+        AI_ANALYSIS_MODEL: "deepseek-model-snapshot",
+        AI_ANALYSIS_BASE_URL: "https://api.example.test/v1",
+      }).AI_ANALYSIS_PROVIDER,
+    ).toBe("openai-compatible");
+  });
+
+  it("does not silently fall back when OpenAI analysis is selected", () => {
+    expect(() => loadConfig({ AI_ANALYSIS_PROVIDER: "openai" })).toThrow(
+      /OPENAI_API_KEY/u,
+    );
+  });
 });

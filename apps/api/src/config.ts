@@ -35,6 +35,16 @@ const environmentSchema = z
     OPENAI_ANALYSIS_MODEL: z.string().optional(),
     OPENAI_RETRY_MODEL: z.string().optional(),
     OPENAI_ANALYSIS_BASE_URL: z.string().url().optional(),
+    AI_ANALYSIS_PROVIDER: z
+      .enum(["fake", "openai", "openai-compatible"])
+      .optional(),
+    AI_ANALYSIS_API_KEY: z.string().min(1).optional(),
+    AI_ANALYSIS_MODEL: z.string().min(1).optional(),
+    AI_RETRY_MODEL: z.string().min(1).optional(),
+    AI_ANALYSIS_BASE_URL: z.string().url().optional(),
+    AI_ANALYSIS_RESPONSE_FORMAT: z
+      .enum(["json_object", "json_schema"])
+      .optional(),
     GOOGLE_CLOUD_PROJECT: z.string().min(1).optional(),
     GOOGLE_CLOUD_LOCATION: z.enum(["europe-west3", "europe-west4"]).optional(),
     GOOGLE_CLOUD_TASKS_QUEUE: z.string().min(1).optional(),
@@ -63,6 +73,27 @@ const environmentSchema = z
         code: "custom",
         path: ["GOOGLE_CLOUD_PROJECT"],
         message: "All Google Cloud Tasks settings must be configured together",
+      });
+    }
+    if (value.AI_ANALYSIS_PROVIDER === "openai-compatible") {
+      for (const field of [
+        "AI_ANALYSIS_API_KEY",
+        "AI_ANALYSIS_MODEL",
+        "AI_ANALYSIS_BASE_URL",
+      ] as const) {
+        if (!value[field])
+          context.addIssue({
+            code: "custom",
+            path: [field],
+            message: `${field} is required for openai-compatible analysis`,
+          });
+      }
+    }
+    if (value.AI_ANALYSIS_PROVIDER === "openai" && !value.OPENAI_API_KEY) {
+      context.addIssue({
+        code: "custom",
+        path: ["OPENAI_API_KEY"],
+        message: "OPENAI_API_KEY is required for OpenAI analysis",
       });
     }
   });

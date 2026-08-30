@@ -8,6 +8,7 @@ import { DatabaseLifecycleStore } from "./database-store.js";
 import {
   OpenAiPedagogyAnalysisProvider,
   OpenAiRealtimeVoiceProvider,
+  CompatiblePedagogyAnalysisProvider,
 } from "@ai-tutor/providers-openai";
 import {
   FakePedagogyAnalysisProvider,
@@ -45,17 +46,34 @@ const database = config.DATABASE_URL
       maxConnections: config.DATABASE_POOL_MAX ?? 4,
     })
   : undefined;
-const analysisModel = config.OPENAI_ANALYSIS_MODEL ?? "gpt-5.2-2025-12-11";
-const analysisProvider = config.OPENAI_API_KEY
-  ? new OpenAiPedagogyAnalysisProvider({
-      apiKey: config.OPENAI_API_KEY,
-      model: analysisModel,
-      retryModel: config.OPENAI_RETRY_MODEL ?? analysisModel,
-      baseUrl: config.OPENAI_ANALYSIS_BASE_URL ?? "https://eu.api.openai.com",
-      sessionAnalysisInstructions: promptBody("session-analysis.p1.0.md"),
-      retryAssessmentInstructions: promptBody("retry-assessment.p1.0.md"),
-    })
-  : new FakePedagogyAnalysisProvider();
+const analysisProviderKind =
+  config.AI_ANALYSIS_PROVIDER ?? (config.OPENAI_API_KEY ? "openai" : "fake");
+const analysisModel =
+  config.AI_ANALYSIS_MODEL ??
+  config.OPENAI_ANALYSIS_MODEL ??
+  "gpt-5.2-2025-12-11";
+const analysisProvider =
+  analysisProviderKind === "openai-compatible"
+    ? new CompatiblePedagogyAnalysisProvider({
+        apiKey: config.AI_ANALYSIS_API_KEY!,
+        model: analysisModel,
+        retryModel: config.AI_RETRY_MODEL ?? analysisModel,
+        baseUrl: config.AI_ANALYSIS_BASE_URL!,
+        responseFormat: config.AI_ANALYSIS_RESPONSE_FORMAT ?? "json_object",
+        sessionAnalysisInstructions: promptBody("session-analysis.p1.0.md"),
+        retryAssessmentInstructions: promptBody("retry-assessment.p1.0.md"),
+      })
+    : analysisProviderKind === "openai" && config.OPENAI_API_KEY
+      ? new OpenAiPedagogyAnalysisProvider({
+          apiKey: config.OPENAI_API_KEY,
+          model: analysisModel,
+          retryModel: config.OPENAI_RETRY_MODEL ?? analysisModel,
+          baseUrl:
+            config.OPENAI_ANALYSIS_BASE_URL ?? "https://eu.api.openai.com",
+          sessionAnalysisInstructions: promptBody("session-analysis.p1.0.md"),
+          retryAssessmentInstructions: promptBody("retry-assessment.p1.0.md"),
+        })
+      : new FakePedagogyAnalysisProvider();
 const cloudTasksEnabled =
   config.GOOGLE_CLOUD_PROJECT !== undefined &&
   config.GOOGLE_CLOUD_LOCATION !== undefined &&
@@ -80,7 +98,7 @@ const analysisWorkflow = database
   ? new AnalysisWorkflow(
       database,
       analysisProvider,
-      config.OPENAI_API_KEY ? analysisModel : "fake-analysis-v1",
+      analysisProviderKind === "fake" ? "fake-analysis-v1" : analysisModel,
       taskPort,
     )
   : undefined;
