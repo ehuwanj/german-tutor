@@ -30,6 +30,7 @@ spec:
             periodSeconds: 10
           env:
             - { name: NODE_ENV, value: production }
+            - { name: EXPOSE_OPENAPI, value: "true" }
             - { name: DATABASE_POOL_MAX, value: "4" }
             - name: DATABASE_URL
               valueFrom:

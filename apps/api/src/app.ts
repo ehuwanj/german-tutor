@@ -176,7 +176,10 @@ export function buildApp({
           : code === "internal_error"
             ? 500
             : 409;
-    request.log.warn({ code, requestId: request.id }, "request failed");
+    request.log.warn(
+      { err: error, code, requestId: request.id },
+      "request failed",
+    );
     return reply
       .code(status)
       .send({ error: { code, message: code, requestId: request.id } });

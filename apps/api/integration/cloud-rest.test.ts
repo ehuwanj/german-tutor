@@ -1,0 +1,417 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+
+// Deliberately outside the normal unit-test tree; see vitest.cloud.config.ts.
+
+const enabled = process.env.RUN_CLOUD_REST_INTEGRATION === "true";
+
+if (enabled) {
+  const envFile = resolve(
+    process.cwd(),
+    process.env.CLOUD_TEST_ENV_FILE ?? ".env.cloud",
+  );
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
+}
+
+const scenarioTurns: Record<string, string[]> = {
+  "housing.apartment_viewing": [
+    "Guten Tag, ich bin wegen der Wohnungsbesichtigung hier.",
+    "Die Lage gefällt mir, weil die Wohnung sehr hell und ruhig ist.",
+    "Wie hoch ist die Warmmiete und was ist in den Nebenkosten enthalten?",
+    "Sind auch die Heizkosten enthalten, oder kommen sie noch dazu?",
+    "Ab wann wäre die Wohnung verfügbar?",
+    "Ich interessiere diese Wohnung und würde sie gern mieten.",
+    "Welche Unterlagen brauchen Sie von mir?",
+    "Wie wäre der nächste Schritt im Bewerbungsverfahren?",
+  ],
+  "work.monday_smalltalk": [
+    "Guten Morgen! Ja, mein Wochenende war schön, obwohl das Wetter schlecht war.",
+    "Am Samstag habe ich Freunde besucht, und danach haben wir zusammen gekocht.",
+    "Am Sonntag bin ich zu Hause geblieben, weil ich wollte mich ausruhen.",
+    "Und wie war dein Wochenende?",
+    "Das klingt gut. Wo seid ihr wandern gegangen?",
+    "Eigentlich möchte ich dort auch einmal wandern, wenn das Wetter besser ist.",
+  ],
+};
+
+type Session = { id: string; state: string; meaningfulSpokenTurns: number };
+type AuthUser = { accessToken: string; id: string; email: string };
+
+describe.skipIf(!enabled)(
+  "staging REST learning integration (real DB + LLM)",
+  () => {
+    const apiBase = requiredUrl("API_BASE_URL");
+    const supabaseUrl = requiredUrl("SUPABASE_URL");
+    const anonKey = required("SUPABASE_ANON_KEY");
+    const adminKey = required("SUPABASE_SERVICE_ROLE_KEY");
+    const runId = `rest-it-${new Date().toISOString().replace(/\D/gu, "")}-${randomUUID().slice(0, 8)}`;
+    const password = `Cloud-${randomBytes(24).toString("base64url")}!`;
+    let user: AuthUser;
+    const completedSessionIds: string[] = [];
+
+    beforeAll(async () => {
+      await publicGet("/health/live");
+      await publicGet("/health/ready");
+      user = await createUser(`integration.${runId}@example.test`, password);
+      await api("POST", "/v1/onboarding", user.accessToken, {
+        explanationLanguage: "zh-CN",
+        selfReportedCefr: "B1",
+        goalKeys: ["housing", "work", "confidence"],
+        correctionMode: "balanced",
+        preferredSessionMinutes: 10,
+        timezone: "Europe/Berlin",
+        windowKind: "none",
+      });
+      await api("POST", "/v1/baseline-sessions", user.accessToken, {
+        speechSeconds: 120,
+      });
+    }, 60_000);
+
+    afterAll(async () => {
+      if (!user || process.env.KEEP_CLOUD_TEST_DATA === "true") return;
+      await admin(`/auth/v1/admin/users/${user.id}`, "DELETE");
+    });
+
+    test("the fixture catalog exactly covers every active curated scenario", async () => {
+      const authored = authoredScenarioKeys();
+      expect(Object.keys(scenarioTurns).sort()).toEqual(authored);
+
+      const recommendations = await api<{
+        items: Array<{ scenarioKey: string }>;
+      }>("GET", "/v1/scenarios/recommendations?limit=50", user.accessToken);
+      const deployed = recommendations.items
+        .map((item) => item.scenarioKey)
+        .sort();
+      expect(deployed).toEqual(authored);
+    });
+
+    test.each(Object.entries(scenarioTurns))(
+      "%s completes the REST learning loop through the configured real LLM",
+      async (scenarioKey, turns) => {
+        const session = await api<Session>(
+          "POST",
+          "/v1/scenario-sessions",
+          user.accessToken,
+          { scenarioKey, difficultyMode: "standard" },
+        );
+        await command(session.id, "brief");
+        await command(session.id, "start_roleplay");
+
+        for (const transcript of turns) {
+          await api(
+            "POST",
+            `/v1/scenario-sessions/${session.id}/utterances`,
+            user.accessToken,
+            utterance(transcript),
+          );
+        }
+        await api(
+          "POST",
+          `/v1/scenario-sessions/${session.id}/usage`,
+          user.accessToken,
+          {
+            learnerAudioSeconds: turns.length * 2.8,
+            tutorAudioSeconds: turns.length * 2.2,
+            turnCount: turns.length,
+          },
+        );
+        const roleplayComplete = await command(session.id, "complete_roleplay");
+        expect(roleplayComplete.meaningfulSpokenTurns).toBeGreaterThanOrEqual(
+          5,
+        );
+        await command(session.id, "begin_analysis");
+        await command(session.id, "publish_feedback");
+
+        const feedback = await waitForFeedback(session.id);
+        expect(feedback.strength.quoteDe.length).toBeGreaterThan(0);
+        expect(feedback.items.length).toBeGreaterThan(0);
+        expect(feedback.items.length).toBeLessThanOrEqual(3);
+        expect(feedback.retryTask.promptZh.length).toBeGreaterThan(0);
+        expect(turns).toContain(feedback.strength.quoteDe);
+        expect(feedback.retryTask.promptZh).not.toBe(
+          "房东问你觉得这套房怎么样。用刚才的表达回答，并再问一个问题。",
+        );
+
+        await api(
+          "POST",
+          `/v1/feedback/${feedback.items[0]!.id}/rating`,
+          user.accessToken,
+          { rating: "helpful" },
+        );
+        await command(session.id, "begin_retry");
+        await api(
+          "POST",
+          `/v1/scenario-sessions/${session.id}/retry-attempts`,
+          user.accessToken,
+          { utterance: utterance(retryText(scenarioKey)) },
+        );
+        const completed = await command(session.id, "complete");
+        expect(completed.state).toBe("completed");
+        completedSessionIds.push(session.id);
+      },
+      180_000,
+    );
+
+    test("REST-only abandoned and technical-failure paths remain recoverable", async () => {
+      const scenarioKey = Object.keys(scenarioTurns)[0]!;
+      const abandoned = await createAndStart(scenarioKey, "easy");
+      await api(
+        "POST",
+        `/v1/scenario-sessions/${abandoned.id}/utterances`,
+        user.accessToken,
+        utterance("Ich brauche bitte ein Beispiel.", "text", 0),
+      );
+      expect((await command(abandoned.id, "abandon")).state).toBe("abandoned");
+
+      const failed = await createAndStart(scenarioKey, "hard");
+      expect((await command(failed.id, "fail_technical")).state).toBe(
+        "failed_technical",
+      );
+    });
+
+    test("adaptive REST reads reflect the completed scenario sessions", async () => {
+      const mission = await api<{ id: string }>(
+        "GET",
+        "/v1/daily-missions/today",
+        user.accessToken,
+      );
+      const due = await api<{ items: Array<{ id: string }> }>(
+        "GET",
+        "/v1/review-items/due",
+        user.accessToken,
+      );
+      if (due.items[0]) {
+        await api(
+          "POST",
+          `/v1/review-items/${due.items[0].id}/attempts`,
+          user.accessToken,
+          {
+            outcome: "unassisted_success",
+            hintLevelUsed: 0,
+            modality: "speech",
+          },
+        );
+      }
+      const progress = await api<{ completedSessions: number }>(
+        "GET",
+        "/v1/progress/summary",
+        user.accessToken,
+      );
+      const entitlement = await api<{ tier: string }>(
+        "GET",
+        "/v1/entitlements",
+        user.accessToken,
+      );
+      expect(mission.id).toBeTruthy();
+      expect(progress.completedSessions).toBeGreaterThanOrEqual(
+        completedSessionIds.length,
+      );
+      expect(entitlement.tier).toMatch(/^(free|pro)$/u);
+    });
+
+    async function createAndStart(
+      scenarioKey: string,
+      difficultyMode: "easy" | "hard",
+    ): Promise<Session> {
+      const session = await api<Session>(
+        "POST",
+        "/v1/scenario-sessions",
+        user.accessToken,
+        { scenarioKey, difficultyMode },
+      );
+      await command(session.id, "brief");
+      return command(session.id, "start_roleplay");
+    }
+
+    function command(sessionId: string, value: string): Promise<Session> {
+      return api(
+        "POST",
+        `/v1/scenario-sessions/${sessionId}/commands/${value}`,
+        user.accessToken,
+      );
+    }
+
+    async function waitForFeedback(sessionId: string): Promise<{
+      strength: { quoteDe: string };
+      items: Array<{ id: string }>;
+      retryTask: { promptZh: string };
+    }> {
+      return poll<{
+        strength: { quoteDe: string };
+        items: Array<{ id: string }>;
+        retryTask: { promptZh: string };
+      }>(
+        async () => {
+          const response = await rawApi(
+            "GET",
+            `/v1/scenario-sessions/${sessionId}/feedback`,
+            user.accessToken,
+          );
+          return response.ok
+            ? ((await response.json()) as {
+                strength: { quoteDe: string };
+                items: Array<{ id: string }>;
+                retryTask: { promptZh: string };
+              })
+            : undefined;
+        },
+        "feedback",
+        120_000,
+      );
+    }
+
+    async function createUser(
+      email: string,
+      secret: string,
+    ): Promise<AuthUser> {
+      await admin("/auth/v1/admin/users", "POST", {
+        email,
+        password: secret,
+        email_confirm: true,
+      });
+      const response = await fetch(
+        `${supabaseUrl}/auth/v1/token?grant_type=password`,
+        {
+          method: "POST",
+          headers: authHeaders(anonKey),
+          body: JSON.stringify({ email, password: secret }),
+        },
+      );
+      const body = (await checkedJson(response)) as {
+        access_token: string;
+        user: { id: string };
+      };
+      return { accessToken: body.access_token, id: body.user.id, email };
+    }
+
+    async function api<T = unknown>(
+      method: string,
+      path: string,
+      token: string,
+      body?: unknown,
+    ): Promise<T> {
+      return checkedJson(await rawApi(method, path, token, body)) as Promise<T>;
+    }
+
+    function rawApi(
+      method: string,
+      path: string,
+      token: string,
+      body?: unknown,
+    ) {
+      return fetch(`${apiBase}${path}`, {
+        method,
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+          ...(method === "POST"
+            ? { "Idempotency-Key": `${runId}-${randomUUID()}` }
+            : {}),
+          ...(body === undefined
+            ? method === "POST"
+              ? { "Content-Length": "0" }
+              : {}
+            : {
+                "Content-Type": "application/json",
+              }),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    }
+
+    async function publicGet(path: string): Promise<void> {
+      await checkedJson(await fetch(`${apiBase}${path}`));
+    }
+
+    async function admin(path: string, method: string, body?: unknown) {
+      const response = await fetch(`${supabaseUrl}${path}`, {
+        method,
+        headers: authHeaders(adminKey),
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      if (!response.ok) await checkedJson(response);
+    }
+  },
+);
+
+function authoredScenarioKeys(): string[] {
+  const rootCandidate = resolve(process.cwd(), "content", "scenarios");
+  const directory = existsSync(rootCandidate)
+    ? rootCandidate
+    : resolve(process.cwd(), "..", "..", "content", "scenarios");
+  const keys = readdirSync(directory)
+    .filter((name) => name.endsWith(".json"))
+    .map(
+      (name) =>
+        JSON.parse(readFileSync(resolve(directory, name), "utf8"))
+          .scenarioKey as string,
+    );
+  return keys.sort();
+}
+
+function utterance(transcript: string, modality = "speech", speechMs = 2_800) {
+  return {
+    role: "learner",
+    modality,
+    transcript,
+    speechMs,
+    asrConfidence: 0.97,
+    isFinal: true,
+    occurredAt: new Date().toISOString(),
+    sourceTrust: "client_relayed",
+  };
+}
+
+function retryText(scenarioKey: string): string {
+  return scenarioKey === "housing.apartment_viewing"
+    ? "Ich interessiere mich für die Wohnung. Wie hoch ist die Warmmiete?"
+    : "Am Wochenende habe ich Freunde besucht, weil wir zusammen kochen wollten.";
+}
+
+function authHeaders(key: string): Record<string, string> {
+  return {
+    apikey: key,
+    ...(key.startsWith("sb_secret_") ? {} : { Authorization: `Bearer ${key}` }),
+    "Content-Type": "application/json",
+  };
+}
+
+async function checkedJson(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (!response.ok)
+    throw new Error(
+      `${response.status} ${response.url}: ${text.slice(0, 2_000)}`,
+    );
+  return text ? JSON.parse(text) : undefined;
+}
+
+async function poll<T>(
+  operation: () => Promise<T | undefined>,
+  label: string,
+  timeoutMs: number,
+): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  let lastError: unknown;
+  while (Date.now() < deadline) {
+    try {
+      const value = await operation();
+      if (value !== undefined) return value;
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 2_000));
+  }
+  throw new Error(`Timed out waiting for ${label}`, { cause: lastError });
+}
+
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value && enabled) throw new Error(`${name} is required`);
+  return value ?? "disabled";
+}
+
+function requiredUrl(name: string): string {
+  return required(name).replace(/\/$/u, "");
+}

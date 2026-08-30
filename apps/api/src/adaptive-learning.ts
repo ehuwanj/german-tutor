@@ -566,8 +566,8 @@ export class AdaptiveLearningService {
                avg(ss.estimate_confidence)::float as estimate_confidence,
                min(ss.evidence_count)::int as evidence_count
         from scenario_definitions sd
-        cross join lateral unnest(sd.target_skill_ids || sd.feedback_focus_skill_ids) skill_id
-        join skill_states ss on ss.skill_id=skill_id and ss.user_id=${userId}::uuid
+        cross join lateral unnest(sd.target_skill_ids || sd.feedback_focus_skill_ids) as target(skill_id)
+        join skill_states ss on ss.skill_id=target.skill_id and ss.user_id=${userId}::uuid
         where sd.is_active=true
         group by sd.domain
       `.execute(this.db),
