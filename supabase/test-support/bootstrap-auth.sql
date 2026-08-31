@@ -7,7 +7,8 @@
 -- and edge runtime, none of which these suites touch.
 --
 -- This is for local and CI test databases only. Real environments get these
--- objects from Supabase itself.
+-- objects from Supabase itself. It intentionally lives outside `supabase/tests`;
+-- `supabase test db` treats every SQL file in that directory as a pgTAP suite.
 
 create schema if not exists auth;
 

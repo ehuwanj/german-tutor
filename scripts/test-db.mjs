@@ -87,7 +87,7 @@ if (!ready) {
 }
 
 const files = [
-  resolve(root, "supabase/tests/bootstrap-auth.sql"),
+  resolve(root, "supabase/test-support/bootstrap-auth.sql"),
   ...readdirSync(resolve(root, "supabase/migrations"))
     .filter((name) => name.endsWith(".sql"))
     .sort()

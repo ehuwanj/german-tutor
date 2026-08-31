@@ -42,9 +42,9 @@ jobs:
       # A dedicated Postgres plus a small auth/storage shim, rather than the full
       # Supabase stack. These suites touch only the database, and depending on the
       # API gateway made the gate fail on any machine with that port in use.
-      - name: Start test database
-        run: npm run testdb:up
       - name: Step 5 and Step 9 — repositories, transaction, idempotency, drift, analysis commit
+        # This command owns startup. Starting here and inside the script recreated
+        # the same container twice and made the job timing-dependent.
         run: npm run test:db-suites
       - name: Fail if the database suites were skipped
         run: npm run verify:db-gate
@@ -65,10 +65,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Start local Supabase stack
-        run: npx supabase start
-      - name: Step 4 — schema, RLS, privileged roles, storage
-        run: npm run test:step4
+      - name: Start required Supabase services
+        # pgTAP and Storage need Auth, REST, Storage, Kong, and Postgres only.
+        # Starting unrelated Studio/Realtime/Edge/analytics services made this
+        # gate depend on their image pulls and health checks.
+        run: >-
+          npx supabase start
+          -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Step 4 — schema, RLS, and privileged roles
+        # `supabase start` already created a fresh migrated database on this clean
+        # runner. Resetting it immediately caused a second stop/start race.
+        run: npm run test:db
+      - name: Step 4 — private Storage
+        run: npm run test:storage
       - name: Stop local Supabase stack
         if: always()
         run: npx supabase stop --no-backup

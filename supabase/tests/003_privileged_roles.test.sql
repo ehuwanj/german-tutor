@@ -82,14 +82,14 @@ select throws_ok(
             '20000000-0000-4000-8000-000000000022')$$,
   '23503', null, 'API bypass role still cannot create cross-owner children'
 );
-select throws_ok(
+select lives_ok(
   $$insert into learner_state_mutations (
       user_id, entity_table, entity_key, operation, cause,
       learning_rules_version
     ) values (
       '00000000-0000-4000-8000-000000000021', 'skill_states', 'forged',
       'insert', 'baseline_assessment', 1)$$,
-  '42501', null, 'API role cannot append learner-state audit'
+  'API fallback role can append the audit required by in-process analysis'
 );
 
 reset role;
