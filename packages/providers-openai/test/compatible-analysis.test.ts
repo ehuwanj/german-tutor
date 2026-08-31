@@ -68,6 +68,8 @@ describe("OpenAI-compatible analysis adapter", () => {
           modality: "speech",
           transcript: "Guten Tag.",
           speechMs: 1_000,
+          isFinal: true,
+          occurredAt: "2026-08-31T00:00:00.000Z",
           asrConfidence: 0.9,
           sourceTrust: "server_observed",
         },
