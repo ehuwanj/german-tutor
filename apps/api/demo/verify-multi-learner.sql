@@ -1,4 +1,4 @@
--- Run after examples/rest-demo.sh. The script deliberately leaves demo data
+-- Run after demo/run-multi-learner.sh. The script deliberately leaves demo data
 -- in PostgreSQL. Restricting by the synthetic email domain avoids real users.
 
 select u.id, u.email, p.self_reported_cefr, p.correction_mode,

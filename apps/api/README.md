@@ -73,7 +73,15 @@ Database access in the endpoint tables describes the production composition used
 | `POST` | `/v1/onboarding` | `201` | Persist explanation language, reported CEFR, goals, correction mode, session preference, timezone, and notification window. | U/I: `learner_profiles`; I: `learning_goals`; **Idempotency** |
 | `POST` | `/v1/baseline-sessions` | `201` | Assess a baseline speaking sample from its server workflow input. | R: `learner_profiles`, `skill_definitions`; I: `assessments`; U/I: `skill_states`; **Idempotency** |
 | `GET` | `/v1/daily-missions/today` | `200` | Select today's Daily Mission from current learner state. The current implementation does not persist the returned mission. | R: `learner_profiles`, `learning_goals`, `error_patterns`, `skill_definitions`, `review_items`, `learning_evidence`, `scenario_sessions`, `scenario_definitions` |
-| `GET` | `/v1/scenarios/recommendations` | `200` | Return ranked Scenario recommendations. Optional query parameters are `cursor` and `limit` (`1`–`50`). | R: `learner_profiles`, `learning_goals`, `error_patterns`, `skill_definitions`, `review_items`, `learning_evidence`, `scenario_sessions`, `scenario_definitions` |
+| `GET` | `/v1/scenarios/recommendations` | `200` | Return ranked Scenario recommendations after onboarding. A valid Auth user without a `learner_profiles` row currently receives an empty `items` array. Optional query parameters are `cursor` and `limit` (`1`–`50`). | R: `learner_profiles`, `learning_goals`, `error_patterns`, `skill_definitions`, `review_items`, `learning_evidence`, `scenario_sessions`, `scenario_definitions` |
+
+Recommendation troubleshooting:
+
+1. Authenticate through the same Supabase project trusted by the deployed API and send its user access token as `Authorization: Bearer <token>`.
+2. Call `POST /v1/onboarding` for that user before requesting recommendations. The production query deliberately joins `scenario_definitions` to the caller's `learner_profiles` row so it can localize and rank results.
+3. Confirm that the target database has active `scenario_definitions`. The current staging deployment returns 40 items for the onboarded `demo.scenario@emate.ai` learner.
+
+An absent or invalid bearer token produces an authentication error; a successful `200` response with `"items":[]` normally means the authenticated user has no onboarding profile. If an onboarded user still receives no items, check `scenario_definitions.is_active` in the same Supabase database used by Cloud Run.
 
 ### Scenario sessions
 
@@ -134,7 +142,7 @@ After changing an endpoint, update the shared contract, regenerate OpenAPI, and 
 
 ### Executable demo data
 
-[`examples/rest-demo.sh`](examples/rest-demo.sh) is an end-to-end Git Bash REST client that creates three synthetic Supabase Auth users and deliberately leaves their API-generated data in PostgreSQL. It uses `curl` for HTTP and the repository's required Node.js runtime for safe JSON construction and extraction, so `jq` is not required.
+[`demo/run-multi-learner.sh`](demo/run-multi-learner.sh) is an end-to-end Git Bash REST client that creates three synthetic Supabase Auth users and deliberately leaves their API-generated data in PostgreSQL. It uses `curl` for HTTP and the repository's required Node.js runtime for safe JSON construction and extraction, so `jq` is not required.
 
 | Learner | Profile | Journey |
 | --- | --- | --- |
@@ -154,7 +162,7 @@ In Git Bash, use the local anon key printed by `npx supabase status` or supplied
 
 ```bash
 export SUPABASE_ANON_KEY='<local anon key>'
-bash ./apps/api/examples/rest-demo.sh
+bash ./apps/api/demo/run-multi-learner.sh
 ```
 
 The default run ID contains the current UTC timestamp, so each invocation creates three fresh isolated accounts: `demo.alina.<run-id>@emate.ai`, `demo.bo.<run-id>@emate.ai`, and `demo.chen.<run-id>@emate.ai`. These are synthetic test users, not built-in application accounts. When `DEMO_PASSWORD` is empty, the script generates one cryptographically random password for the three accounts in that run and never prints it. Set `--demo-password` or `DEMO_PASSWORD` only when you intentionally need to sign in to the same synthetic accounts again.
@@ -165,7 +173,7 @@ The realtime endpoint is skipped by default. With the deterministic fake realtim
 
 Use the Supabase project URL and anon key from the Supabase project settings, and the deployed HTTPS Cloud Run service URL. Cloud execution creates persistent synthetic accounts and learning data, so the script refuses non-local URLs unless `--confirm-cloud-write` is present.
 
-A sourceable template with the repository's cloud defaults is available at [`examples/cloud-demo.env.example`](examples/cloud-demo.env.example). Its defaults are:
+A sourceable template with the repository's cloud defaults is available at [`.env.cloud.example`](../../.env.cloud.example). Its defaults are:
 
 | Variable | Cloud default/example |
 | --- | --- |
@@ -182,10 +190,10 @@ A sourceable template with the repository's cloud defaults is available at [`exa
 Copy the template to an ignored local file, replace all placeholders, and source it in Git Bash. The template uses `export`, so variables are inherited by the demo script:
 
 ```bash
-cp apps/api/examples/cloud-demo.env.example .env.demo-cloud
+cp .env.cloud.example .env.demo-cloud
 # Edit .env.demo-cloud without committing it.
 source .env.demo-cloud
-bash ./apps/api/examples/rest-demo.sh
+bash ./apps/api/demo/run-multi-learner.sh
 ```
 
 Retrieve the exact deployed Cloud Run URL rather than guessing it:
@@ -205,7 +213,7 @@ export API_BASE_URL='https://YOUR-CLOUD-RUN-SERVICE.run.app'
 export SUPABASE_URL='https://YOUR-PROJECT-REF.supabase.co'
 export SUPABASE_ANON_KEY='<Supabase publishable/anon key>'
 
-bash ./apps/api/examples/rest-demo.sh \
+bash ./apps/api/demo/run-multi-learner.sh \
   --confirm-cloud-write \
   --run-id "cloud-$(date -u +%Y%m%d%H%M%S)"
 ```
@@ -218,7 +226,7 @@ export SUPABASE_URL='https://YOUR-PROJECT-REF.supabase.co'
 export SUPABASE_ANON_KEY='<Supabase publishable/anon key>'
 export SUPABASE_SERVICE_ROLE_KEY='<Supabase secret/service-role key>'
 
-bash ./apps/api/examples/rest-demo.sh \
+bash ./apps/api/demo/run-multi-learner.sh \
   --confirm-cloud-write \
   --run-id "cloud-$(date -u +%Y%m%d%H%M%S)"
 
@@ -229,18 +237,18 @@ Never put either key in the script, shell history, source control, Cloud Run que
 
 The deployed API must expose `/openapi.json` for the default full check (`EXPOSE_OPENAPI=true` in the Cloud Run service configuration). If intentionally disabled, add `--skip-openapi`; the rest of the demo still runs. Realtime remains opt-in and needs a valid WebRTC offer when the cloud API uses the real provider.
 
-Afterward, run [`examples/rest-demo-verification.sql`](examples/rest-demo-verification.sql) in the cloud project's Supabase SQL Editor. Filter further by the printed run ID when multiple demo runs exist. The script intentionally does not delete the synthetic data, allowing inspection of all persisted relationships.
+Afterward, run [`demo/verify-multi-learner.sql`](demo/verify-multi-learner.sql) in the cloud project's Supabase SQL Editor. Filter further by the printed run ID when multiple demo runs exist. The script intentionally does not delete the synthetic data, allowing inspection of all persisted relationships.
 
-Run [`examples/rest-demo-verification.sql`](examples/rest-demo-verification.sql) in Supabase Studio or `psql` afterward to inspect profiles, goals, sessions, messages, analyses, feedback/disputes, learning evidence, review scheduling, audited learner-state mutations, and idempotency records. The queries only select synthetic demo addresses ending in `@emate.ai`. The Daily Mission response, advisory usage heartbeat, and current static entitlement are not expected to create rows, as documented above.
+Run [`demo/verify-multi-learner.sql`](demo/verify-multi-learner.sql) in Supabase Studio or `psql` afterward to inspect profiles, goals, sessions, messages, analyses, feedback/disputes, learning evidence, review scheduling, audited learner-state mutations, and idempotency records. The queries only select synthetic demo addresses ending in `@emate.ai`. The Daily Mission response, advisory usage heartbeat, and current static entitlement are not expected to create rows, as documented above.
 
 ### Persistent common-scenario demo learner
 
-[`examples/common-scenario-demo.sh`](examples/common-scenario-demo.sh) creates or reuses one stable learner, `demo.scenario@emate.ai` by default, and runs the representative `housing.viewing_apartment` scenario through onboarding, baseline, spoken turns, real analysis, focused feedback, rating, spoken retry, completion, review, progress, and Daily Mission REST APIs. The account and all generated rows are intentionally retained for manual inspection; rerunning the script adds another completed session to the same learner history.
+[`demo/run-persistent-scenario.sh`](demo/run-persistent-scenario.sh) creates or reuses one stable learner, `demo.scenario@emate.ai` by default, and runs the representative `housing.viewing_apartment` scenario through onboarding, baseline, spoken turns, real analysis, focused feedback, rating, spoken retry, completion, review, progress, and Daily Mission REST APIs. The account and all generated rows are intentionally retained for manual inspection; rerunning the script adds another completed session to the same learner history.
 
 Set a strong demo-only `DEMO_PASSWORD` and optionally override `DEMO_EMAIL` in the ignored `.env.cloud`, then run from Git Bash:
 
 ```bash
-./apps/api/examples/common-scenario-demo.sh
+./apps/api/demo/run-persistent-scenario.sh
 ```
 
 The script requires `CONFIRM_CLOUD_WRITE=true` and refuses a missing, placeholder, or short password. Keep the chosen password stable if the same demo account should be reused. It prints the user ID, scenario-session ID, feedback count, review count, progress count, and mission ID, but never prints the password or access token. Unlike automated integration data, this persistent demo data is not cleaned up automatically.
@@ -249,14 +257,14 @@ The script requires `CONFIRM_CLOUD_WRITE=true` and refuses a missing, placeholde
 
 [`integration/cloud-rest.test.ts`](integration/cloud-rest.test.ts) is an opt-in integration suite for the deployed Cloud Run application and cloud Supabase database. It lives outside the normal `test` tree and uses `vitest.cloud.config.ts`, so ordinary `npm test` does not discover or import it. All learning behavior is exercised exclusively through the public application `/v1` REST API. Supabase Auth REST is used only to create and authenticate an isolated learner; the suite never queries Supabase Data REST, opens a database connection, or exercises WebRTC.
 
-The suite uses a different isolated Supabase Auth user for each configured learning scenario. Each lifecycle supplies realistic German speech transcripts, completes roleplay, requests analysis, waits for feedback, rates feedback, performs a spoken retry, and completes the session. It also covers abandonment, technical failure, Daily Mission, due review, progress, and entitlement REST paths.
+The suite uses a different isolated Supabase Auth user for each of three representative learning scenarios: housing, healthcare, and workplace. Each lifecycle supplies realistic German speech transcripts, completes roleplay, requests analysis, waits for feedback, rates feedback, performs a spoken retry, and completes the session. It also covers abandonment, technical failure, Daily Mission, due review, progress, and entitlement REST paths.
 
-The test treats analysis as a black-box REST result: the strength must quote an exact learner turn from that scenario, feedback must satisfy the focused-feedback limits, and the retry must be scenario-specific rather than the repository's deterministic housing fake. Running every scenario also makes a housing-only fake output fail grounding for other catalog entries. `OPENAI_API_KEY`, model selection, prompts, and trusted provider configuration remain server-side and must be configured on Cloud Run; they are never sent by this test client.
+The test treats analysis as a black-box REST result: the strength must quote an exact learner turn from that scenario, feedback must satisfy the focused-feedback limits, and the retry must be scenario-specific rather than the repository's deterministic housing fake. The cross-domain fixtures make a housing-only fake output fail grounding outside housing. `OPENAI_API_KEY`, model selection, prompts, and trusted provider configuration remain server-side and must be configured on Cloud Run; they are never sent by this test client.
 
 Run it from Git Bash with the ignored `.env.cloud` file already used by the demo:
 
 ```bash
-./apps/api/examples/cloud-rest-integration.sh
+./apps/api/integration/run-cloud-rest.sh
 ```
 
 The launcher sources `.env.cloud`, sets the explicit cloud-write test flag, and runs the API workspace's dedicated Vitest configuration. The equivalent command, when the variables are already exported, is:
@@ -268,9 +276,9 @@ npm run test:integration:cloud
 
 Required environment values are `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. The admin key is used only by Supabase Auth REST to create and delete confirmed synthetic learners. Every created user ID is registered for cleanup immediately after Auth creation, and the suite's `afterAll` cleanup deletes every integration user even when a scenario assertion fails. Any cleanup failure fails the suite. Supabase's cascading deletion removes the associated integration data. Database persistence is verified before cleanup through subsequent application REST responses such as feedback, review, progress, and mission selection.
 
-Normal API tests use `vitest.config.ts`, whose include pattern is limited to `test/**/*.test.ts`. Cloud tests use the separate `vitest.cloud.config.ts`, whose include pattern is limited to `integration/**/*.test.ts`. Consequently, ordinary `npm test` and CI do not even discover or import the cloud suite, regardless of environment variables. The dedicated suite additionally requires `RUN_CLOUD_REST_INTEGRATION=true`; without it, its five tests are skipped as a second safety guard.
+Normal API tests use `vitest.config.ts`, whose include pattern is limited to `test/**/*.test.ts`. Cloud tests use the separate `vitest.cloud.config.ts`, whose include pattern is limited to `integration/**/*.test.ts`. Consequently, ordinary `npm test` and CI do not even discover or import the cloud suite, regardless of environment variables. The dedicated suite additionally requires `RUN_CLOUD_REST_INTEGRATION=true`; without it, all cloud tests are skipped as a second safety guard.
 
-When a scenario file is added, the cloud catalog assertion fails until a pedagogically realistic transcript fixture is added to the suite. A full run makes one real session-analysis call and one real retry-assessment call per active scenario and therefore creates temporary cloud data and consumes provider quota.
+The catalog assertion ensures the three fixture keys remain authored, but adding another catalog scenario does not automatically add an LLM test. Extend `scenarioCases` explicitly when another scenario needs live coverage. A full run makes one real session-analysis call and one real retry-assessment call per configured fixture and therefore creates temporary cloud data and consumes provider quota.
 
 #### Managing the staging OpenAI secret
 

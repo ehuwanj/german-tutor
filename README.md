@@ -23,7 +23,7 @@ This repository is an active vertical slice, not a finished mobile product. The 
 | Live OpenAI Realtime voice | Adapter and WebRTC transport exist, but end-to-end flow is unverified | No passing native-device cloud E2E test yet |
 | Push notifications and production operations | Not release-ready | Further staging and compliance work required |
 
-The REST examples submit synthetic German transcripts marked as speech. They validate learning orchestration and persistence, but they do not prove microphone capture, audio quality, transcription, WebRTC stability, or spoken-turn trust. See [apps/api/README.md](apps/api/README.md) for the exact cloud test scope and [apps/mobile/README.md](apps/mobile/README.md) for mobile development details.
+The REST demos and integration tests submit synthetic German transcripts marked as speech. They validate learning orchestration and persistence, but they do not prove microphone capture, audio quality, transcription, WebRTC stability, or spoken-turn trust. See [apps/api/README.md](apps/api/README.md) for the exact cloud test scope and [apps/mobile/README.md](apps/mobile/README.md) for mobile development details.
 
 ## Verify what works today
 
@@ -35,15 +35,15 @@ npm test
 npm run typecheck
 ```
 
-Ordinary `npm test` runs deterministic workspace tests and does not contact cloud services. To exercise the deployed REST learning loop, configure the ignored `.env.cloud` as described in [apps/api/README.md](apps/api/README.md), then use Git Bash:
+Ordinary `npm test` runs deterministic workspace tests and does not contact cloud services. To exercise the deployed REST learning loop, copy [`.env.cloud.example`](.env.cloud.example) to the ignored `.env.cloud`, configure it as described in [apps/api/README.md](apps/api/README.md), then use Git Bash:
 
 ```bash
 # Creates isolated users, calls the real analysis LLM, and cleans up test data.
-./apps/api/examples/cloud-rest-integration.sh
+./apps/api/integration/run-cloud-rest.sh
 
 # Reuses demo.scenario@emate.ai and retains its learning data for inspection.
 source .env.cloud
-./apps/api/examples/common-scenario-demo.sh
+./apps/api/demo/run-persistent-scenario.sh
 ```
 
 Neither command tests realtime audio. A voice claim requires a native development build on a physical device, microphone permission, a real Supabase session, a successful WebRTC call, several real spoken turns, feedback, a spoken retry, and verification of the resulting server-side evidence. That acceptance run is still outstanding.

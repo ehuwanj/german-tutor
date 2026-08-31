@@ -15,7 +15,7 @@ SDP_OFFER="${SDP_OFFER:-$'v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=German Tutor REST
 
 usage() {
   cat <<'USAGE'
-Usage: ./apps/api/examples/rest-demo.sh [options]
+Usage: ./apps/api/demo/run-multi-learner.sh [options]
 
 Options:
   --api-base-url URL       API URL (default: http://127.0.0.1:8080)
