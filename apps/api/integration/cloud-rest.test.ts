@@ -38,7 +38,7 @@ const scenarioFixtures = [
     goalKey: "healthcare",
     turns: [
       "Guten Tag, ich brauche etwas gegen starke Halsschmerzen.",
-      "Die Schmerzen habe ich seit drei Tagen, besonders beim Schlucken.",
+      "Die Schmerzen habe ich seit drei Tage, besonders beim Schlucken.",
       "Ich habe kein Fieber und keine bekannten Allergien.",
       "Wie oft soll ich dieses Medikament einnehmen?",
       "Soll ich es vor oder nach dem Essen nehmen?",
@@ -55,7 +55,7 @@ const scenarioFixtures = [
     turns: [
       "Entschuldigung, ich möchte sicherstellen, dass ich die Aufgabe richtig verstehe.",
       "Welcher Teil hat heute die höchste Priorität?",
-      "Bis wann genau soll ich das Ergebnis abgeben?",
+      "Bis wann genau ich soll das Ergebnis abgeben?",
       "Wer prüft den Entwurf, bevor ich ihn versende?",
       "Das heißt, ich erstelle zuerst den Entwurf und schicke ihn bis 15 Uhr zur Prüfung.",
       "Habe ich das so richtig zusammengefasst?",
@@ -78,6 +78,7 @@ describe.skipIf(!enabled)(
     const runId = `rest-it-${new Date().toISOString().replace(/\D/gu, "")}-${randomUUID().slice(0, 8)}`;
     const password = `Cloud-${randomBytes(24).toString("base64url")}!`;
     const users = new Map<string, AuthUser>();
+    const createdUserIds = new Set<string>();
     const sessionTokens = new Map<string, string>();
     const completedSessionIds: string[] = [];
 
@@ -86,7 +87,7 @@ describe.skipIf(!enabled)(
       await publicGet("/health/ready");
       for (const [index, fixture] of scenarioFixtures.entries()) {
         const user = await createUser(
-          `integration.scenario.${index + 1}.${runId}@example.test`,
+          `integration.scenario.${index + 1}.${runId}@emate.ai`,
           password,
         );
         users.set(fixture.scenarioKey, user);
@@ -106,12 +107,20 @@ describe.skipIf(!enabled)(
     }, 60_000);
 
     afterAll(async () => {
-      if (process.env.KEEP_CLOUD_TEST_DATA === "true") return;
-      await Promise.all(
-        [...users.values()].map((user) =>
-          admin(`/auth/v1/admin/users/${user.id}`, "DELETE"),
+      const cleanup = await Promise.allSettled(
+        [...createdUserIds].map((userId) =>
+          admin(`/auth/v1/admin/users/${userId}`, "DELETE"),
         ),
       );
+      const failures = cleanup.filter(
+        (result): result is PromiseRejectedResult =>
+          result.status === "rejected",
+      );
+      if (failures.length > 0)
+        throw new AggregateError(
+          failures.map((failure) => failure.reason),
+          `Failed to clean up ${failures.length} cloud integration user(s)`,
+        );
     });
 
     test("the three integration scenarios exist in the authored catalog", () => {
@@ -307,11 +316,12 @@ describe.skipIf(!enabled)(
       email: string,
       secret: string,
     ): Promise<AuthUser> {
-      await admin("/auth/v1/admin/users", "POST", {
+      const created = (await admin("/auth/v1/admin/users", "POST", {
         email,
         password: secret,
         email_confirm: true,
-      });
+      })) as { id: string };
+      createdUserIds.add(created.id);
       const response = await fetch(
         `${supabaseUrl}/auth/v1/token?grant_type=password`,
         {
@@ -366,13 +376,17 @@ describe.skipIf(!enabled)(
       await checkedJson(await fetch(`${apiBase}${path}`));
     }
 
-    async function admin(path: string, method: string, body?: unknown) {
+    async function admin(
+      path: string,
+      method: string,
+      body?: unknown,
+    ): Promise<unknown> {
       const response = await fetch(`${supabaseUrl}${path}`, {
         method,
         headers: authHeaders(adminKey),
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
-      if (!response.ok) await checkedJson(response);
+      return checkedJson(response);
     }
   },
 );

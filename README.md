@@ -8,6 +8,46 @@ Build an AI-native German learning app for Chinese-speaking adults, optimized fo
 
 The app is not a generic chatbot, not a Duolingo clone, and not yet a Personal AI Assistant. In Phase 1, it should **remember the user as a learner, not as a person**.
 
+## Implementation status
+
+This repository is an active vertical slice, not a finished mobile product. The cloud REST learning loop works against Cloud Run, Supabase, and the configured OpenAI analysis model. The native end-to-end voice journey does **not** currently have a passing live-device verification and should not be presented as working.
+
+| Area | Current state | How it is verified |
+| --- | --- | --- |
+| REST scenario lifecycle | Working in staging | Dedicated cloud REST integration suite |
+| Real post-session LLM analysis | Working in staging | Grounded feedback assertions against the configured OpenAI model |
+| Database learning writes | Working through the REST flow | Feedback, review, progress, mission, and retained demo records |
+| Mobile UI flow | Prototype | Deterministic fake client and component/state-machine tests |
+| Supabase sign-in in mobile | Development-only | A pre-supplied access token; production sign-in is not wired |
+| Baseline voice sample | Simulated in the mobile prototype | No real recording/upload path yet |
+| Live OpenAI Realtime voice | Adapter and WebRTC transport exist, but end-to-end flow is unverified | No passing native-device cloud E2E test yet |
+| Push notifications and production operations | Not release-ready | Further staging and compliance work required |
+
+The REST examples submit synthetic German transcripts marked as speech. They validate learning orchestration and persistence, but they do not prove microphone capture, audio quality, transcription, WebRTC stability, or spoken-turn trust. See [apps/api/README.md](apps/api/README.md) for the exact cloud test scope and [apps/mobile/README.md](apps/mobile/README.md) for mobile development details.
+
+## Verify what works today
+
+Install the pinned workspace dependencies with Node.js 24 and npm 11:
+
+```bash
+npm ci
+npm test
+npm run typecheck
+```
+
+Ordinary `npm test` runs deterministic workspace tests and does not contact cloud services. To exercise the deployed REST learning loop, configure the ignored `.env.cloud` as described in [apps/api/README.md](apps/api/README.md), then use Git Bash:
+
+```bash
+# Creates isolated users, calls the real analysis LLM, and cleans up test data.
+./apps/api/examples/cloud-rest-integration.sh
+
+# Reuses demo.scenario@emate.ai and retains its learning data for inspection.
+source .env.cloud
+./apps/api/examples/common-scenario-demo.sh
+```
+
+Neither command tests realtime audio. A voice claim requires a native development build on a physical device, microphone permission, a real Supabase session, a successful WebRTC call, several real spoken turns, feedback, a spoken retry, and verification of the resulting server-side evidence. That acceptance run is still outstanding.
+
 ## Product principles
 
 1. **Speaking first** — every Scenario requires the learner to speak; text-only completion is not the primary path.
@@ -88,9 +128,9 @@ flowchart TB
 - **`packages/providers-openai`** — OpenAI Realtime and structured-analysis transport details.
 - **`content`** — immutable versioned Scenarios, skills, expressions, and prompt templates.
 
-### Voice and learning flow
+### Target voice and learning flow — not yet verified end to end
 
-Cloud Run initializes realtime calls but does not proxy ongoing audio. The provider key, tutor instructions, model, voice, and output limits stay on the server.
+The diagram below is the intended production architecture, not a statement that the current mobile flow works. Cloud Run initializes realtime calls but does not proxy ongoing audio. The provider key, tutor instructions, model, voice, and output limits stay on the server.
 
 ```mermaid
 sequenceDiagram
@@ -106,7 +146,8 @@ sequenceDiagram
     A->>O: SDP plus trusted configuration
     O-->>A: SDP answer and opaque call handle
     A-->>M: SDP answer
-    M<==>O: Direct WebRTC audio and events
+    M->>O: Direct WebRTC learner audio and events
+    O-->>M: Direct WebRTC tutor audio and events
     M->>A: Final normalized learner events
     A->>P: Messages, objective checks, speaking evidence
     A->>Q: Enqueue analysis with stable key
@@ -119,6 +160,16 @@ sequenceDiagram
 ```
 
 Realtime output never writes persistent learner state directly. Objective completion and meaningful spoken turns are classified server-side. Post-session AI output must pass the validation/quarantine pipeline before an auditable transaction updates mastery, error patterns, vocabulary state, feedback, and review items.
+
+What is missing before this flow can be called operational:
+
+- production mobile authentication instead of `EXPO_PUBLIC_API_TOKEN`;
+- real baseline recording rather than the current simulated baseline action;
+- a live-device test of microphone capture, SDP exchange, provider audio, captions, interruption, and reconnect behavior;
+- proof that provider events are normalized and accepted as trusted server-side speaking evidence;
+- a complete real-audio run through feedback and spoken retry, including failure recovery.
+
+The mobile app uses `FakeLearningClient` unless `EXPO_PUBLIC_USE_HTTP_API=true`. In fake mode, learner turns and tutor replies are deterministic examples. HTTP mode exercises REST calls, but it does not by itself establish a realtime voice connection or make the flow production-ready.
 
 ## Deployment architecture
 
@@ -215,7 +266,7 @@ ai-tutor/                              (working repo name; product name undecide
 ├── packages/domain/src/types.ts
 ├── supabase/migrations/001_initial_schema.sql
 ├── scripts/                           doc-link and content validators
-└── apps/mobile/src/README.md
+└── apps/mobile/README.md
 ```
 
 ## Confirmed Phase 1 implementation stack
@@ -247,6 +298,8 @@ Potentially expand memory from learner-specific context to life context and add 
 
 ## Current status
 
-The deterministic vertical-slice implementation now spans mobile, API, domain rules, contracts, persistence, provider adapters, asynchronous jobs, retention, and evaluation tooling. Local validation and automated tests pass. Live native voice, fully provisioned staging infrastructure, provider-cost measurement, human pedagogical review, and legal/compliance approval remain release gates; see [`docs/release-readiness-step12.md`](docs/release-readiness-step12.md).
+The backend vertical slice is deployed to staging and its public REST learning flow has passed the opt-in cloud integration suite with real Supabase persistence and real OpenAI analysis. A persistent `demo.scenario@emate.ai` journey is also available for manual database inspection. These tests use synthetic transcript requests and intentionally do not test WebRTC.
+
+The Expo app remains a prototype. Its default path is deterministic, its baseline recording is simulated, and production authentication plus a verified live native voice journey remain incomplete. Provider-cost measurement, human pedagogical review, native-device reliability, and legal/compliance approval also remain release gates. The dated evidence in [`docs/release-readiness-step12.md`](docs/release-readiness-step12.md) should be refreshed before it is used as a release decision.
 
 Read before implementing: `docs/13-learning-rules.md` (all thresholds and formulas), `docs/14-ai-prompt-and-output-contracts.md` (prompt and structured-output contracts), `docs/15-cost-metering-and-monetization.md` (speaking-minute enforcement), and `docs/16-compliance-and-data-protection.md` (region, retention, and deletion obligations).

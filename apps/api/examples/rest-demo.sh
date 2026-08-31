@@ -187,7 +187,7 @@ new_key() {
 }
 
 new_demo_user() {
-  local name="$1" email="demo.$1.$RUN_ID@example.test"
+  local name="$1" email="demo.$1.$RUN_ID@emate.ai"
   local credentials session token user_id
   credentials=$(json_credentials "$email" "$DEMO_PASSWORD")
 

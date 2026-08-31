@@ -157,7 +157,7 @@ export SUPABASE_ANON_KEY='<local anon key>'
 bash ./apps/api/examples/rest-demo.sh
 ```
 
-The default run ID contains the current UTC timestamp, so each invocation creates three fresh isolated accounts: `demo.alina.<run-id>@example.test`, `demo.bo.<run-id>@example.test`, and `demo.chen.<run-id>@example.test`. These are synthetic test users, not built-in application accounts. When `DEMO_PASSWORD` is empty, the script generates one cryptographically random password for the three accounts in that run and never prints it. Set `--demo-password` or `DEMO_PASSWORD` only when you intentionally need to sign in to the same synthetic accounts again.
+The default run ID contains the current UTC timestamp, so each invocation creates three fresh isolated accounts: `demo.alina.<run-id>@emate.ai`, `demo.bo.<run-id>@emate.ai`, and `demo.chen.<run-id>@emate.ai`. These are synthetic test users, not built-in application accounts. When `DEMO_PASSWORD` is empty, the script generates one cryptographically random password for the three accounts in that run and never prints it. Set `--demo-password` or `DEMO_PASSWORD` only when you intentionally need to sign in to the same synthetic accounts again.
 
 The realtime endpoint is skipped by default. With the deterministic fake realtime adapter it can be included with `--include-realtime`; when a real provider is configured, also pass a genuine WebRTC offer through `--sdp-offer` or `SDP_OFFER`.
 
@@ -231,13 +231,25 @@ The deployed API must expose `/openapi.json` for the default full check (`EXPOSE
 
 Afterward, run [`examples/rest-demo-verification.sql`](examples/rest-demo-verification.sql) in the cloud project's Supabase SQL Editor. Filter further by the printed run ID when multiple demo runs exist. The script intentionally does not delete the synthetic data, allowing inspection of all persisted relationships.
 
-Run [`examples/rest-demo-verification.sql`](examples/rest-demo-verification.sql) in Supabase Studio or `psql` afterward to inspect profiles, goals, sessions, messages, analyses, feedback/disputes, learning evidence, review scheduling, audited learner-state mutations, and idempotency records. The queries only select synthetic addresses ending in `@example.test`. The Daily Mission response, advisory usage heartbeat, and current static entitlement are not expected to create rows, as documented above.
+Run [`examples/rest-demo-verification.sql`](examples/rest-demo-verification.sql) in Supabase Studio or `psql` afterward to inspect profiles, goals, sessions, messages, analyses, feedback/disputes, learning evidence, review scheduling, audited learner-state mutations, and idempotency records. The queries only select synthetic demo addresses ending in `@emate.ai`. The Daily Mission response, advisory usage heartbeat, and current static entitlement are not expected to create rows, as documented above.
+
+### Persistent common-scenario demo learner
+
+[`examples/common-scenario-demo.sh`](examples/common-scenario-demo.sh) creates or reuses one stable learner, `demo.scenario@emate.ai` by default, and runs the representative `housing.viewing_apartment` scenario through onboarding, baseline, spoken turns, real analysis, focused feedback, rating, spoken retry, completion, review, progress, and Daily Mission REST APIs. The account and all generated rows are intentionally retained for manual inspection; rerunning the script adds another completed session to the same learner history.
+
+Set a strong demo-only `DEMO_PASSWORD` and optionally override `DEMO_EMAIL` in the ignored `.env.cloud`, then run from Git Bash:
+
+```bash
+./apps/api/examples/common-scenario-demo.sh
+```
+
+The script requires `CONFIRM_CLOUD_WRITE=true` and refuses a missing, placeholder, or short password. Keep the chosen password stable if the same demo account should be reused. It prints the user ID, scenario-session ID, feedback count, review count, progress count, and mission ID, but never prints the password or access token. Unlike automated integration data, this persistent demo data is not cleaned up automatically.
 
 ### Cloud REST integration test with the real analysis LLM
 
 [`integration/cloud-rest.test.ts`](integration/cloud-rest.test.ts) is an opt-in integration suite for the deployed Cloud Run application and cloud Supabase database. It lives outside the normal `test` tree and uses `vitest.cloud.config.ts`, so ordinary `npm test` does not discover or import it. All learning behavior is exercised exclusively through the public application `/v1` REST API. Supabase Auth REST is used only to create and authenticate an isolated learner; the suite never queries Supabase Data REST, opens a database connection, or exercises WebRTC.
 
-The suite discovers every authored file in `content/scenarios`, compares that catalog with the active scenarios returned by the deployed recommendation API, and runs a complete speaking lifecycle for every scenario. Each lifecycle supplies realistic German speech transcripts, completes roleplay, requests analysis, waits for feedback, rates feedback, performs a spoken retry, and completes the session. It also covers abandonment, technical failure, Daily Mission, due review, progress, and entitlement REST paths.
+The suite uses a different isolated Supabase Auth user for each configured learning scenario. Each lifecycle supplies realistic German speech transcripts, completes roleplay, requests analysis, waits for feedback, rates feedback, performs a spoken retry, and completes the session. It also covers abandonment, technical failure, Daily Mission, due review, progress, and entitlement REST paths.
 
 The test treats analysis as a black-box REST result: the strength must quote an exact learner turn from that scenario, feedback must satisfy the focused-feedback limits, and the retry must be scenario-specific rather than the repository's deterministic housing fake. Running every scenario also makes a housing-only fake output fail grounding for other catalog entries. `OPENAI_API_KEY`, model selection, prompts, and trusted provider configuration remain server-side and must be configured on Cloud Run; they are never sent by this test client.
 
@@ -254,7 +266,7 @@ export RUN_CLOUD_REST_INTEGRATION=true
 npm run test:integration:cloud
 ```
 
-Required environment values are `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. The admin key is used only by Supabase Auth REST to create and later delete the confirmed synthetic learner. Database persistence is observed through subsequent application REST responses such as feedback, review, progress, and mission selection. Cascading deletion keeps repeat runs isolated. Set `KEEP_CLOUD_TEST_DATA=true` only when the synthetic database rows should remain for manual inspection.
+Required environment values are `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. The admin key is used only by Supabase Auth REST to create and delete confirmed synthetic learners. Every created user ID is registered for cleanup immediately after Auth creation, and the suite's `afterAll` cleanup deletes every integration user even when a scenario assertion fails. Any cleanup failure fails the suite. Supabase's cascading deletion removes the associated integration data. Database persistence is verified before cleanup through subsequent application REST responses such as feedback, review, progress, and mission selection.
 
 Normal API tests use `vitest.config.ts`, whose include pattern is limited to `test/**/*.test.ts`. Cloud tests use the separate `vitest.cloud.config.ts`, whose include pattern is limited to `integration/**/*.test.ts`. Consequently, ordinary `npm test` and CI do not even discover or import the cloud suite, regardless of environment variables. The dedicated suite additionally requires `RUN_CLOUD_REST_INTEGRATION=true`; without it, its five tests are skipped as a second safety guard.
 
