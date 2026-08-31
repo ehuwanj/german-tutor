@@ -28,6 +28,18 @@ function docker(args, options = {}) {
   return spawnSync("docker", args, { encoding: "utf8", ...options });
 }
 
+function printContainerDiagnostics() {
+  const state = docker([
+    "inspect",
+    "--format",
+    "status={{.State.Status}} exit={{.State.ExitCode}} error={{.State.Error}}",
+    CONTAINER,
+  ]);
+  const logs = docker(["logs", "--tail", "100", CONTAINER]);
+  console.error((state.stdout ?? state.stderr ?? "").trim());
+  console.error((logs.stdout ?? logs.stderr ?? "").trim());
+}
+
 if (command === "url") {
   console.log(URL);
   process.exit(0);
@@ -62,20 +74,35 @@ function sleepMs(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-// Probe with a real query: `pg_isready` can report success while the server is
-// still finishing startup and refusing socket connections.
+// The official image starts a temporary PostgreSQL server during initdb, stops
+// it, and then execs the final server as PID 1. A query can succeed against that
+// temporary server and be followed immediately by "socket not found". Require
+// PID 1 to be the final postgres process as well as accepting a real TCP query.
 let ready = false;
 for (let attempt = 0; attempt < 90; attempt++) {
+  const finalServer = docker([
+    "exec",
+    CONTAINER,
+    "sh",
+    "-c",
+    'test "$(cat /proc/1/comm)" = postgres',
+  ]);
   const check = docker([
     "exec",
     CONTAINER,
     "psql",
+    "-h",
+    "127.0.0.1",
     "-U",
     "postgres",
     "-tAc",
     "select 1",
   ]);
-  if (check.status === 0 && (check.stdout ?? "").trim() === "1") {
+  if (
+    finalServer.status === 0 &&
+    check.status === 0 &&
+    (check.stdout ?? "").trim() === "1"
+  ) {
     ready = true;
     break;
   }
@@ -83,6 +110,7 @@ for (let attempt = 0; attempt < 90; attempt++) {
 }
 if (!ready) {
   console.error(`${CONTAINER} did not become ready`);
+  printContainerDiagnostics();
   process.exit(1);
 }
 
@@ -104,6 +132,8 @@ for (const file of files) {
     "exec",
     CONTAINER,
     "psql",
+    "-h",
+    "127.0.0.1",
     "-U",
     "postgres",
     "-v",
@@ -115,6 +145,7 @@ for (const file of files) {
   if (applied.status !== 0) {
     console.error(`Failed applying ${file}`);
     console.error(applied.stderr ?? "");
+    printContainerDiagnostics();
     process.exit(1);
   }
 }
