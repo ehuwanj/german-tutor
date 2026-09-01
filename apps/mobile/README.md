@@ -48,7 +48,7 @@ npm run test --workspace=@ai-tutor/mobile
 npm run typecheck --workspace=@ai-tutor/mobile
 ```
 
-The native realtime transport requires a development build/device; it is not available in Expo Go. Maestro flows can be run with `npm run e2e:maestro --workspace=@ai-tutor/mobile` after a compatible app build is installed.
+The native realtime transport requires a development build/device; it is not available in Expo Go. Maestro flows can be run with `npm run e2e:maestro --workspace=@ai-tutor/mobile` after a compatible app build is installed. The device suite covers the complete fake-provider learning loop, interruption recovery, and the speaking gate/session controls.
 
 ## iPhone development
 

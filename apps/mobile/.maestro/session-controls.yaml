@@ -1,0 +1,65 @@
+appId: com.vmate.tutor
+name: Speaking gate and session controls
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: start-onboarding
+- tapOn: "Weiter zur Sprechprobe"
+- tapOn:
+    id: complete-baseline
+- tapOn:
+    id: open-mission
+- tapOn:
+    id: start-session
+
+# Supporting controls must not create speaking evidence.
+- tapOn:
+    id: next-hint
+- assertVisible: "Interesse · nächster Schritt"
+- tapOn:
+    id: toggle-captions
+- assertNotVisible: "Untertitel"
+- assertVisible:
+    id: finish-session
+    text: "5 Beiträge fehlen"
+    enabled: false
+
+# Pausing disables recording and resuming restores it without changing progress.
+- tapOn:
+    id: toggle-pause
+- assertVisible: "Pausiert"
+- assertVisible:
+    id: record-turn
+    enabled: false
+- tapOn:
+    id: toggle-pause
+- assertVisible: "Bereit – tippe zum Sprechen"
+- assertVisible: "0 gesprochene Beiträge"
+
+# The Scenario requires five meaningful spoken turns. Four must not unlock the
+# completion action, while the fifth must unlock it.
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          id: record-turn
+      - tapOn:
+          id: record-turn
+      - waitForAnimationToEnd
+- assertVisible:
+    id: finish-session
+    text: "1 Beiträge fehlen"
+    enabled: false
+- tapOn:
+    id: record-turn
+- tapOn:
+    id: record-turn
+- waitForAnimationToEnd
+- assertVisible:
+    id: finish-session
+    text: "Szene beenden"
+    enabled: true
+- tapOn:
+    id: finish-session
+- assertVisible: "Aufgabe geschafft"
