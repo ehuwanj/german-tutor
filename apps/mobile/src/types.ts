@@ -1,5 +1,6 @@
 export type AppRoute =
   | "welcome"
+  | "auth"
   | "onboarding"
   | "baseline"
   | "today"

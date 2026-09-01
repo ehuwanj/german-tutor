@@ -49,6 +49,8 @@ const learnerLanguages = [
   ["it-IT", "Italiano"],
 ] as const;
 const languageTagPattern = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+const usingHttpApi = process.env.EXPO_PUBLIC_USE_HTTP_API === "true";
 
 function Button({
   title,
@@ -152,6 +154,9 @@ export default function HomeScreen() {
   const [goal, setGoal] = useState("daily_life");
   const [cefr, setCefr] = useState("B1");
   const [learnerLanguage, setLearnerLanguage] = useState("zh-CN");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [selectedScenario, setSelectedScenario] =
@@ -184,6 +189,25 @@ export default function HomeScreen() {
     mutationFn: async (action: () => Promise<void>) => action(),
   });
   const go = (next: AppRoute) => setRoute(next);
+  const authenticate = (mode: "signIn" | "signUp") => {
+    setAuthError("");
+    busy.mutate(
+      async () => {
+        await learningClient[mode]({ email: email.trim(), password });
+      },
+      {
+        onSuccess: () => go("onboarding"),
+        onError: (error) => {
+          const message = error instanceof Error ? error.message : "auth_failed";
+          setAuthError(
+            message === "email_confirmation_required"
+              ? "Bitte bestätige zuerst die E-Mail und melde dich danach an."
+              : "Anmeldung nicht möglich. Prüfe E-Mail, Passwort und Verbindung.",
+          );
+        },
+      },
+    );
+  };
   const startSession = () =>
     busy.mutate(async () => {
       const id = await learningClient.createSession(
@@ -280,6 +304,7 @@ export default function HomeScreen() {
     () =>
       ({
         welcome: "Willkommen",
+        auth: "Anmelden",
         onboarding: "Dein Lernziel",
         baseline: "Sprechprobe",
         today: "Heute",
@@ -324,16 +349,78 @@ export default function HomeScreen() {
               <Button
                 testID="start-onboarding"
                 title="Loslegen"
-                onPress={() =>
-                  busy.mutate(async () => {
-                    await learningClient.signIn();
-                    go("onboarding");
-                  })
-                }
+                onPress={() => {
+                  if (usingHttpApi) go("auth");
+                  else
+                    busy.mutate(async () => {
+                      await learningClient.signIn({
+                        email: "demo@example.test",
+                        password: "demo-password",
+                      });
+                      go("onboarding");
+                    });
+                }}
               />
               <Text style={styles.privacy}>
                 Privat und lernorientiert · Rohaufnahmen werden standardmäßig am
                 nächsten Kalendertag gelöscht.
+              </Text>
+            </>
+          )}
+
+          {route === "auth" && (
+            <>
+              <Text style={styles.kicker}>DEIN KONTO</Text>
+              <Text style={styles.heroSmall}>Weiter mit deinem Lernprofil.</Text>
+              <Text style={styles.lead}>
+                Melde dich an, damit Fortschritt, Feedback und Wiederholungen
+                sicher deinem Konto zugeordnet werden.
+              </Text>
+              <Text style={styles.label}>E-Mail</Text>
+              <TextInput
+                accessibilityLabel="E-Mail"
+                testID="auth-email"
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="name@beispiel.de"
+                style={styles.input}
+              />
+              <Text style={styles.label}>Passwort</Text>
+              <TextInput
+                accessibilityLabel="Passwort"
+                testID="auth-password"
+                autoCapitalize="none"
+                autoComplete="password"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Mindestens 6 Zeichen"
+                style={styles.input}
+              />
+              {authError ? (
+                <Text accessibilityRole="alert" style={styles.authError}>
+                  {authError}
+                </Text>
+              ) : null}
+              <Button
+                testID="auth-sign-in"
+                title="Anmelden"
+                disabled={!emailPattern.test(email.trim()) || password.length < 6}
+                onPress={() => authenticate("signIn")}
+              />
+              <Button
+                testID="auth-sign-up"
+                title="Konto erstellen"
+                secondary
+                disabled={!emailPattern.test(email.trim()) || password.length < 6}
+                onPress={() => authenticate("signUp")}
+              />
+              <Text style={styles.privacy}>
+                Das Passwort wird direkt an Supabase Auth übertragen und nicht
+                in der App-Konfiguration gespeichert.
               </Text>
             </>
           )}
@@ -1066,6 +1153,13 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   privacy: { color: colors.muted, lineHeight: 20, fontSize: 13 },
+  authError: {
+    color: colors.red,
+    backgroundColor: "#f7e5e2",
+    borderRadius: 12,
+    padding: 12,
+    lineHeight: 20,
+  },
   button: {
     backgroundColor: colors.green,
     minHeight: 52,

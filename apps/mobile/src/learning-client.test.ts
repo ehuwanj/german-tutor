@@ -3,7 +3,6 @@ import { FakeLearningClient, HttpLearningClient } from "./learning-client";
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete process.env.EXPO_PUBLIC_API_TOKEN;
 });
 
 describe("deterministic fake learning loop", () => {
@@ -25,7 +24,6 @@ describe("deterministic fake learning loop", () => {
   });
 
   it("sends the learner-selected explanation language during onboarding", async () => {
-    process.env.EXPO_PUBLIC_API_TOKEN = "test-token";
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -36,8 +34,7 @@ describe("deterministic fake learning loop", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const client = new HttpLearningClient("https://api.example.test");
-    await client.signIn();
+    const client = new HttpLearningClient("https://api.example.test", "test-token");
     await client.onboard({
       goal: "daily_life",
       cefr: "B1",
@@ -47,6 +44,33 @@ describe("deterministic fake learning loop", () => {
     const [, init] = fetchMock.mock.calls[0]!;
     expect(JSON.parse(String(init.body))).toMatchObject({
       learnerLanguage: "fr-FR",
+    });
+  });
+
+  it("exchanges Supabase credentials for a user access token", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: "user-access-token" }),
+      })
+      .mockResolvedValueOnce({ ok: true, status: 204 });
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient(
+      "https://api.example.test",
+      "",
+      undefined,
+      { url: "https://project.supabase.co", anonKey: "public-anon-key" },
+    );
+
+    await client.signIn({ email: "learner@example.test", password: "secret12" });
+    await client.rateFeedback("feedback-id", "helpful");
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "https://project.supabase.co/auth/v1/token?grant_type=password",
+    );
+    expect(fetchMock.mock.calls[1]?.[1]?.headers).toMatchObject({
+      authorization: "Bearer user-access-token",
     });
   });
 

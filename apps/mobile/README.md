@@ -98,3 +98,154 @@ To create installable development builds for Android and registered iPhones toge
 ```powershell
 npm run install:devices:build --workspace=@ai-tutor/mobile
 ```
+
+## Run with Android Studio
+
+This repository includes a checked-in native Android project at `apps/mobile/android`. It uses an Expo development client because realtime voice depends on native WebRTC and is not supported by Expo Go.
+
+### Quick start: Android Studio simulated device
+
+1. Open Android Studio.
+2. Select **More Actions → Virtual Device Manager** from the welcome screen, or **Tools → Device Manager** when a project is open.
+3. Click **+ → Create Virtual Device**.
+4. Select a phone profile such as **Pixel 8**, then click **Next**.
+5. Select a stable Google APIs system image, download it if necessary, and finish creating the device.
+6. Click the device's **▶ Play** button and wait until the Android home screen is fully loaded.
+7. In Android Studio, select **Open** and open:
+
+   ```text
+   C:\Data\ideas\german-tutor\apps\mobile\android
+   ```
+
+8. Wait for Gradle Sync to finish. In the top toolbar, select the running virtual device and the `app` run configuration.
+9. In a PowerShell terminal at the repository root, configure the cloud API and start Metro:
+
+   ```powershell
+   $env:EXPO_PUBLIC_USE_HTTP_API = "true"
+   $env:EXPO_PUBLIC_API_URL = "https://YOUR-CLOUD-RUN-SERVICE.run.app"
+   $env:EXPO_PUBLIC_API_TOKEN = "YOUR_TEST_USER_ACCESS_TOKEN"
+   $env:EXPO_PUBLIC_USE_REALTIME = "false"
+
+   npm run start --workspace=@ai-tutor/mobile -- --clear
+   ```
+
+10. Return to Android Studio and click the green **▶ Run app** button. Android Studio builds the debug app, installs it on the simulated phone, and opens `vmate`.
+
+For the first run, an easier equivalent is to start the simulated device in Android Studio and then run this from the repository root:
+
+```powershell
+npm run android --workspace=@ai-tutor/mobile
+```
+
+Expo detects the running Android Studio emulator, builds and installs the native development client, and starts Metro. After the first native build, keep Metro running and use Android Studio's **Run app** button or reload the app for normal TypeScript/UI development.
+
+### Prerequisites
+
+Install:
+
+- Android Studio with its bundled JDK;
+- Android SDK Platform and Build-Tools selected by the Gradle project;
+- Android SDK Platform-Tools (`adb`);
+- Android Emulator and at least one Android Virtual Device, or an Android phone with Developer options and USB debugging enabled.
+
+In Android Studio, confirm these components under **Settings → Languages & Frameworks → Android SDK**. The official [Expo Android Studio emulator guide](https://docs.expo.dev/workflow/android-studio-emulator/) contains the current SDK/JDK setup details.
+
+### 1. Install JavaScript dependencies
+
+From the repository root:
+
+```powershell
+npm install
+```
+
+### 2. Open the native project
+
+In Android Studio, select **Open** and choose this directory—not the repository root:
+
+```text
+C:\Data\ideas\german-tutor\apps\mobile\android
+```
+
+Wait for Gradle Sync and indexing to finish. Select the `app` run configuration. Do not accept an automatic Android Gradle Plugin upgrade unless the matching Expo SDK supports it.
+
+### 3. Choose a target
+
+For an emulator:
+
+1. Open **Tools → Device Manager**.
+2. Create or start an Android Virtual Device.
+3. Select it in Android Studio's device selector.
+
+For a physical phone:
+
+1. Enable Developer options and USB debugging.
+2. Connect and unlock the phone.
+3. Accept the RSA debugging prompt.
+4. Confirm that it appears with `adb devices`.
+
+### 4. Configure the cloud API
+
+Use a temporary ordinary Supabase test-user access token. Never use a service-role key in the mobile app. In a PowerShell terminal that will run Metro:
+
+```powershell
+$env:EXPO_PUBLIC_USE_HTTP_API = "true"
+$env:EXPO_PUBLIC_API_URL = "https://YOUR-CLOUD-RUN-SERVICE.run.app"
+$env:EXPO_PUBLIC_API_TOKEN = "YOUR_TEST_USER_ACCESS_TOKEN"
+
+# First verify REST without WebRTC. Enable this later for real voice.
+$env:EXPO_PUBLIC_USE_REALTIME = "false"
+```
+
+`EXPO_PUBLIC_*` values are included in the development JavaScript bundle. Use only short-lived test credentials and clear them when testing finishes.
+
+### 5. Start Metro
+
+From the same PowerShell terminal and repository root:
+
+```powershell
+npm run start --workspace=@ai-tutor/mobile -- --clear
+```
+
+Leave this terminal running. Metro serves the React Native JavaScript to the native development client.
+
+### 6. Build and run from Android Studio
+
+With Metro running, click Android Studio's green **Run app** button. Android Studio builds the `debug` variant, installs it on the selected emulator or phone, and launches `vmate`.
+
+The equivalent one-command Expo workflow is:
+
+```powershell
+npm run android --workspace=@ai-tutor/mobile
+```
+
+Expo's local-build command performs the native compilation, installation, and Metro startup automatically. Use Android Studio when native debugging, Logcat, Gradle inspection, or emulator controls are needed; use the Expo command for the quickest normal development loop. See [Expo local app development](https://docs.expo.dev/guides/local-app-development/).
+
+### 7. Enable and test realtime voice
+
+After the REST workflow works, stop Metro, set realtime mode, and restart it:
+
+```powershell
+$env:EXPO_PUBLIC_USE_REALTIME = "true"
+npm run start --workspace=@ai-tutor/mobile -- --clear
+```
+
+Grant microphone permission when Android requests it. Rebuild the native app only after changing native dependencies, Android configuration, or Expo config plugins; ordinary TypeScript/UI changes require only Metro reload.
+
+### Troubleshooting
+
+- **Android Studio cannot find the SDK:** configure the SDK under Android Studio settings and verify `apps/mobile/android/local.properties` points to the installed SDK. Do not commit machine-specific paths.
+- **Device is missing:** run `adb devices`, unlock the phone, reconnect USB, and accept its debugging prompt.
+- **Development client cannot reach Metro over USB:** run `adb reverse tcp:8081 tcp:8081`, then reload the app.
+- **Emulator needs a service running on the development computer:** use `10.0.2.2` instead of `127.0.0.1`. This is unnecessary for the HTTPS cloud API because the emulator accesses it directly over the internet. See [Android emulator networking](https://developer.android.com/studio/run/emulator-networking-address).
+- **Cloud API returns `401`:** refresh the Supabase user access token and restart Metro so the development bundle receives it.
+- **Gradle changes are not reflected:** use **Build → Clean Project**, sync Gradle, and run again. Avoid deleting or regenerating the checked-in `android` directory because it may contain repository-specific native configuration.
+- **REST works but voice does not:** confirm `EXPO_PUBLIC_USE_REALTIME=true`, microphone permission is granted, and the Cloud Run realtime endpoint/provider is configured.
+
+When finished, clear the development credentials:
+
+```powershell
+Remove-Item Env:EXPO_PUBLIC_API_TOKEN
+Remove-Item Env:EXPO_PUBLIC_API_URL
+Remove-Item Env:EXPO_PUBLIC_USE_HTTP_API
+Remove-Item Env:EXPO_PUBLIC_USE_REALTIME
+```

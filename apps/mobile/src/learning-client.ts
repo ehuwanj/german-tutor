@@ -7,7 +7,8 @@ import type {
 } from "./types";
 
 export interface LearningClient {
-  signIn(): Promise<void>;
+  signIn(input: { email: string; password: string }): Promise<void>;
+  signUp(input: { email: string; password: string }): Promise<void>;
   onboard(input: {
     goal: string;
     cefr: string;
@@ -46,7 +47,12 @@ const delay = async () => Promise.resolve();
 export class FakeLearningClient implements LearningClient {
   private completed = false;
   private spokenSeconds = 0;
-  async signIn() {
+  async signIn(_input: { email: string; password: string }) {
+    void _input;
+    await delay();
+  }
+  async signUp(_input: { email: string; password: string }) {
+    void _input;
     await delay();
   }
   async onboard(_input: {
@@ -213,6 +219,10 @@ export class HttpLearningClient implements LearningClient {
       intervalMs: 1_000,
       timeoutMs: 120_000,
     },
+    private readonly supabase = {
+      url: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
+      anonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+    },
   ) {}
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const response = await fetch(`${this.baseUrl}${path}`, {
@@ -244,9 +254,37 @@ export class HttpLearningClient implements LearningClient {
     if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;
   }
-  async signIn() {
-    this.token = process.env.EXPO_PUBLIC_API_TOKEN ?? "";
-    if (!this.token) throw new Error("missing_api_token");
+  private async authenticate(
+    path: string,
+    input: { email: string; password: string },
+  ) {
+    if (!this.supabase.url || !this.supabase.anonKey)
+      throw new Error("missing_supabase_configuration");
+    const response = await fetch(`${this.supabase.url}${path}`, {
+      method: "POST",
+      headers: {
+        apikey: this.supabase.anonKey,
+        authorization: `Bearer ${this.supabase.anonKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(input),
+    });
+    const body = (await response.json().catch(() => ({}))) as {
+      access_token?: string;
+      error_description?: string;
+      msg?: string;
+      user?: { id?: string };
+    };
+    if (!response.ok)
+      throw new Error(body.error_description ?? body.msg ?? "auth_failed");
+    if (!body.access_token) throw new Error("email_confirmation_required");
+    this.token = body.access_token;
+  }
+  async signIn(input: { email: string; password: string }) {
+    await this.authenticate("/auth/v1/token?grant_type=password", input);
+  }
+  async signUp(input: { email: string; password: string }) {
+    await this.authenticate("/auth/v1/signup", input);
   }
   async onboard(input: {
     goal: string;
