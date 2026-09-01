@@ -49,4 +49,55 @@ describe("deterministic fake learning loop", () => {
       learnerLanguage: "fr-FR",
     });
   });
+
+  it("accepts successful no-content API responses", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 204 });
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient("https://api.example.test", "token");
+
+    await expect(
+      client.rateFeedback("feedback-id", "helpful"),
+    ).resolves.toBeUndefined();
+    await expect(
+      client.submitReview("review-id", "unassisted_success", "speech"),
+    ).resolves.toBeUndefined();
+  });
+
+  it("waits for asynchronous cloud analysis before returning feedback", async () => {
+    const sessionResponse = {
+      ok: true,
+      status: 200,
+      json: async () => ({ state: "analysis_pending" }),
+    };
+    const pendingFeedback = { ok: false, status: 500 };
+    const readyFeedback = {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        taskSuccess: "full",
+        strength: { title: "Gut nachgefragt." },
+        items: [],
+        retryTask: { prompt: "Frage noch einmal nach." },
+      }),
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(sessionResponse)
+      .mockResolvedValueOnce(sessionResponse)
+      .mockResolvedValueOnce(sessionResponse)
+      .mockResolvedValueOnce(pendingFeedback)
+      .mockResolvedValueOnce(readyFeedback)
+      .mockResolvedValueOnce(sessionResponse);
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient("https://api.example.test", "token", {
+      intervalMs: 0,
+      timeoutMs: 1_000,
+    });
+
+    await expect(client.completeRoleplay("session-id")).resolves.toMatchObject({
+      taskSuccess: "full",
+      strength: "Gut nachgefragt.",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+  });
 });

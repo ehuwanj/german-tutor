@@ -1,4 +1,10 @@
-import type { Feedback, Mission, ProgressSummary, ReviewItem } from "./types";
+import type {
+  Feedback,
+  Mission,
+  ProgressSummary,
+  ReviewItem,
+  ScenarioRecommendation,
+} from "./types";
 
 export interface LearningClient {
   signIn(): Promise<void>;
@@ -9,6 +15,7 @@ export interface LearningClient {
   }): Promise<void>;
   submitBaseline(speechSeconds: number): Promise<void>;
   getMission(): Promise<Mission>;
+  getRecommendations(): Promise<ScenarioRecommendation[]>;
   createSession(scenarioKey: string): Promise<string>;
   initializeRealtime(
     sessionId: string,
@@ -66,7 +73,44 @@ export class FakeLearningClient implements LearningClient {
       // agree with the authored Scenario, or Maestro passes while the real API
       // rejects complete_roleplay.
       minMeaningfulSpokenTurns: 5,
+      type: "scenario",
+      status: "planned",
+      selectionRule: "top_ranked_scenario",
+      domain: "Wohnen",
+      cefr: "B1",
     };
+  }
+  async getRecommendations(): Promise<ScenarioRecommendation[]> {
+    await delay();
+    return [
+      {
+        scenarioKey: "housing.viewing_apartment",
+        title: "Wohnungsbesichtigung",
+        domain: "Wohnen",
+        estimatedMinutes: 8,
+        cefrMin: "B1",
+        cefrMax: "B2",
+        whyThisTemplateKeys: ["current_goal", "longer_answers"],
+      },
+      {
+        scenarioKey: "workplace.ask_clarification",
+        title: "Im Meeting nachfragen",
+        domain: "Arbeit",
+        estimatedMinutes: 6,
+        cefrMin: "B1",
+        cefrMax: "B2",
+        whyThisTemplateKeys: ["active_skill"],
+      },
+      {
+        scenarioKey: "daily_life.appointment_by_phone",
+        title: "Termin am Telefon",
+        domain: "Alltag",
+        estimatedMinutes: 7,
+        cefrMin: "B1",
+        cefrMax: "B2",
+        whyThisTemplateKeys: ["novelty"],
+      },
+    ];
   }
   async createSession(_scenarioKey: string) {
     void _scenarioKey;
@@ -165,17 +209,39 @@ export class HttpLearningClient implements LearningClient {
   constructor(
     private readonly baseUrl: string,
     private token = "",
+    private readonly feedbackPolling = {
+      intervalMs: 1_000,
+      timeoutMs: 120_000,
+    },
   ) {}
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
       headers: {
-        "content-type": "application/json",
         authorization: `Bearer ${this.token}`,
+        ...(init.body === undefined
+          ? {}
+          : { "content-type": "application/json" }),
         ...(init.headers ?? {}),
       },
     });
-    if (!response.ok) throw new Error(`api_${response.status}`);
+    if (!response.ok) {
+      let details: { code?: string; requestId?: string } = {};
+      try {
+        const body = (await response.json()) as {
+          error?: { code?: string; requestId?: string };
+        };
+        details = body.error ?? {};
+      } catch {
+        // Some network gateways return an empty or non-JSON error response.
+      }
+      throw new ApiRequestError(
+        response.status,
+        details.code,
+        details.requestId,
+      );
+    }
+    if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;
   }
   async signIn() {
@@ -214,15 +280,34 @@ export class HttpLearningClient implements LearningClient {
       estimatedMinutes: number;
       targetKey?: string;
       minMeaningfulSpokenTurns: number;
+      type: Mission["type"];
+      status: Mission["status"];
+      selectionRule: string;
+      reasonTemplateKeys: string[];
     }>("/v1/daily-missions/today");
+    const recommendations = await this.getRecommendations();
+    const scenario = recommendations.find(
+      (x) => x.scenarioKey === value.targetKey,
+    );
     return {
       id: value.id,
-      title: "Wohnungsbesichtigung",
+      title: scenario?.title ?? "Deine heutige Sprechaufgabe",
       estimatedMinutes: value.estimatedMinutes,
-      reason: "Deine nächste passende Sprechaufgabe.",
+      reason: missionReason(value.selectionRule),
       scenarioKey: value.targetKey ?? "housing.viewing_apartment",
       minMeaningfulSpokenTurns: value.minMeaningfulSpokenTurns,
+      selectionRule: value.selectionRule,
+      ...(value.type ? { type: value.type } : {}),
+      ...(value.status ? { status: value.status } : {}),
+      ...(scenario?.domain ? { domain: scenario.domain } : {}),
+      ...(scenario?.cefrMin ? { cefr: scenario.cefrMin } : {}),
     };
+  }
+  async getRecommendations(): Promise<ScenarioRecommendation[]> {
+    const value = await this.request<{ items: ScenarioRecommendation[] }>(
+      "/v1/scenarios/recommendations",
+    );
+    return value.items;
   }
   async createSession(scenarioKey: string) {
     const value = await this.request<{ id: string }>("/v1/scenario-sessions", {
@@ -276,10 +361,9 @@ export class HttpLearningClient implements LearningClient {
       "complete_roleplay",
       "begin_analysis",
       "publish_feedback",
-      "begin_retry",
     ])
       await this.command(_sessionId, command);
-    const value = await this.request<{
+    const value = await this.waitForFeedback<{
       taskSuccess: Feedback["taskSuccess"];
       strength: { title: string };
       items: Array<{
@@ -291,7 +375,7 @@ export class HttpLearningClient implements LearningClient {
       }>;
       retryTask: { prompt: string };
     }>(`/v1/scenario-sessions/${_sessionId}/feedback`);
-    return {
+    const feedback: Feedback = {
       taskSuccess: value.taskSuccess,
       strength: value.strength.title,
       items: value.items.map((item) => ({
@@ -303,6 +387,8 @@ export class HttpLearningClient implements LearningClient {
       })),
       retryPrompt: value.retryTask.prompt,
     };
+    await this.command(_sessionId, "begin_retry");
+    return feedback;
   }
   async submitRetry(_sessionId: string, _transcript: string) {
     const value = await this.request<{ producedTarget: boolean }>(
@@ -392,6 +478,55 @@ export class HttpLearningClient implements LearningClient {
         : {}),
     };
   }
+
+  private async waitForFeedback<T>(path: string): Promise<T> {
+    const deadline = Date.now() + this.feedbackPolling.timeoutMs;
+    while (true) {
+      try {
+        return await this.request<T>(path);
+      } catch (error) {
+        if (
+          !(error instanceof ApiRequestError) ||
+          error.status !== 500 ||
+          Date.now() >= deadline
+        )
+          throw error;
+        await new Promise((resolve) =>
+          setTimeout(resolve, this.feedbackPolling.intervalMs),
+        );
+      }
+    }
+  }
+}
+
+class ApiRequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code?: string,
+    readonly requestId?: string,
+  ) {
+    super(
+      `api_${status}${code ? `_${code}` : ""}${requestId ? `_${requestId}` : ""}`,
+    );
+    this.name = "ApiRequestError";
+  }
+}
+
+function missionReason(selectionRule: string) {
+  const reasons: Record<string, string> = {
+    resume_incomplete:
+      "Du kannst genau dort weitermachen, wo du aufgehört hast.",
+    long_inactivity_restart:
+      "Ein kurzer, vertrauter Einstieg bringt dich wieder ins Sprechen.",
+    short_inactivity_familiar:
+      "Eine bekannte Situation macht den Wiedereinstieg leicht.",
+    review_then_speak:
+      "Ein fälliger Ausdruck wird direkt im Gespräch angewendet.",
+    failed_retry_followup:
+      "Du bekommst eine neue Chance, deinen letzten Fokus anzuwenden.",
+    top_ranked_scenario: "Passt zu deinem aktuellen Ziel und deinem Lernstand.",
+  };
+  return reasons[selectionRule] ?? "Deine nächste passende Sprechaufgabe.";
 }
 
 export const learningClient: LearningClient =

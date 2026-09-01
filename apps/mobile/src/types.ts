@@ -3,6 +3,7 @@ export type AppRoute =
   | "onboarding"
   | "baseline"
   | "today"
+  | "practice"
   | "briefing"
   | "session"
   | "feedback"
@@ -21,6 +22,21 @@ export interface Mission {
    * finish gate cannot disagree with the state machine's (ADR 002, docs/13 §6.6).
    */
   minMeaningfulSpokenTurns: number;
+  type?: "scenario" | "review" | "micro_speaking" | "resume";
+  status?: "planned" | "opened" | "started" | "completed" | "dismissed";
+  selectionRule?: string;
+  domain?: string;
+  cefr?: string;
+}
+
+export interface ScenarioRecommendation {
+  scenarioKey: string;
+  title: string;
+  domain: string;
+  estimatedMinutes: number;
+  cefrMin: string;
+  cefrMax: string;
+  whyThisTemplateKeys: string[];
 }
 
 export interface FeedbackItem {
@@ -33,7 +49,7 @@ export interface FeedbackItem {
 }
 
 export interface Feedback {
-  taskSuccess: "full" | "partial" | "not_achieved";
+  taskSuccess: "full" | "partial" | "not_achieved" | "unknown";
   strength: string;
   items: FeedbackItem[];
   retryPrompt: string;

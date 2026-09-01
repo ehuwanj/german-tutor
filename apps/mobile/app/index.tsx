@@ -3,28 +3,32 @@ import { useMemo, useReducer, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { learningClient } from "../src/learning-client";
 import { initialSessionState, sessionReducer } from "../src/session-machine";
-import type { AppRoute, Feedback } from "../src/types";
+import type { AppRoute, Feedback, ScenarioRecommendation } from "../src/types";
 import type { RealtimeTransport } from "../src/realtime-transport";
 
 const colors = {
-  ink: "#14221b",
-  muted: "#5f6f66",
-  cream: "#f5f1e8",
-  card: "#fffdf8",
+  ink: "#17221d",
+  muted: "#66736c",
+  cream: "#f7f8f4",
+  card: "#ffffff",
   green: "#176b4d",
-  pale: "#dcece3",
-  amber: "#e8a33b",
-  red: "#a33d38",
+  greenDark: "#0f4f39",
+  pale: "#e5f2ea",
+  amber: "#d58b28",
+  red: "#a4433d",
+  line: "#e2e8e3",
 };
 const turns = [
   "Guten Tag. Wie hoch ist die Warmmiete?",
@@ -84,8 +88,6 @@ function Button({
 
 function Header({
   title,
-  route,
-  go,
 }: {
   title: string;
   route: AppRoute;
@@ -97,25 +99,46 @@ function Header({
       <Text accessibilityRole="header" style={styles.headerTitle}>
         {title}
       </Text>
-      {["today", "review", "progress"].includes(route) && (
-        <View style={styles.tabs}>
-          <Pressable onPress={() => go("today")}>
-            <Text style={route === "today" ? styles.tabActive : styles.tab}>
-              Heute
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => go("review")}>
-            <Text style={route === "review" ? styles.tabActive : styles.tab}>
-              Review
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => go("progress")}>
-            <Text style={route === "progress" ? styles.tabActive : styles.tab}>
-              Fortschritt
-            </Text>
-          </Pressable>
-        </View>
-      )}
+    </View>
+  );
+}
+
+const mainRoutes: Array<{ route: AppRoute; icon: string; label: string }> = [
+  { route: "today", icon: "⌂", label: "Heute" },
+  { route: "practice", icon: "◉", label: "Üben" },
+  { route: "review", icon: "↻", label: "Review" },
+  { route: "progress", icon: "↗", label: "Fortschritt" },
+];
+
+function BottomNav({
+  route,
+  go,
+}: {
+  route: AppRoute;
+  go: (route: AppRoute) => void;
+}) {
+  return (
+    <View style={styles.bottomNav} accessibilityRole="tablist">
+      {mainRoutes.map((item) => (
+        <Pressable
+          key={item.route}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: route === item.route }}
+          onPress={() => go(item.route)}
+          style={styles.navItem}
+        >
+          <Text
+            style={[styles.navIcon, route === item.route && styles.navActive]}
+          >
+            {item.icon}
+          </Text>
+          <Text
+            style={[styles.navLabel, route === item.route && styles.navActive]}
+          >
+            {item.label}
+          </Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -131,6 +154,8 @@ export default function HomeScreen() {
   const [learnerLanguage, setLearnerLanguage] = useState("zh-CN");
   const [sessionId, setSessionId] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [selectedScenario, setSelectedScenario] =
+    useState<ScenarioRecommendation | null>(null);
   const realtime = useRef<RealtimeTransport | null>(null);
   const speechStartedAt = useRef<number | null>(null);
   const [session, dispatch] = useReducer(sessionReducer, initialSessionState);
@@ -145,6 +170,11 @@ export default function HomeScreen() {
     queryFn: () => learningClient.getReviews(),
     enabled: route === "review",
   });
+  const recommendations = useQuery({
+    queryKey: ["recommendations"],
+    queryFn: () => learningClient.getRecommendations(),
+    enabled: route === "practice",
+  });
   const progress = useQuery({
     queryKey: ["progress"],
     queryFn: () => learningClient.getProgress(),
@@ -157,7 +187,9 @@ export default function HomeScreen() {
   const startSession = () =>
     busy.mutate(async () => {
       const id = await learningClient.createSession(
-        mission.data?.scenarioKey ?? "housing.viewing_apartment",
+        selectedScenario?.scenarioKey ??
+          mission.data?.scenarioKey ??
+          "housing.viewing_apartment",
       );
       setSessionId(id);
       // Adopt this Scenario's speaking minimum before the first turn, so the
@@ -251,6 +283,7 @@ export default function HomeScreen() {
         onboarding: "Dein Lernziel",
         baseline: "Sprechprobe",
         today: "Heute",
+        practice: "Üben",
         briefing: "Vorbereitung",
         session: "Wohnungsbesichtigung",
         feedback: "Dein Feedback",
@@ -262,596 +295,739 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView
+      style={styles.safe}
+      edges={["top", "right", "bottom", "left"]}
+    >
       <Header title={screenTitle} route={route} go={go} />
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoider}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {route === "welcome" && (
-          <>
-            <Text style={styles.hero}>
-              Sprich Deutsch.{"\n"}Jeden Tag ein bisschen sicherer.
-            </Text>
-            <Text style={styles.lead}>
-              Realistische Situationen, fokussiertes Feedback und genau die
-              Übung, die du als Nächstes brauchst.
-            </Text>
-            <Button
-              testID="start-onboarding"
-              title="Loslegen"
-              onPress={() =>
-                busy.mutate(async () => {
-                  await learningClient.signIn();
-                  go("onboarding");
-                })
-              }
-            />
-            <Text style={styles.privacy}>
-              Privat und lernorientiert · Rohaufnahmen werden standardmäßig am
-              nächsten Kalendertag gelöscht.
-            </Text>
-          </>
-        )}
-
-        {route === "onboarding" && (
-          <>
-            <Text style={styles.kicker}>SCHRITT 1 VON 2</Text>
-            <Text style={styles.heroSmall}>
-              Wofür möchtest du Deutsch sprechen?
-            </Text>
-            <View style={styles.chips}>
-              {[
-                ["daily_life", "Alltag"],
-                ["work", "Arbeit"],
-                ["confidence", "Sicherheit"],
-              ].map(([key, label]) => (
-                <Pressable
-                  key={key}
-                  onPress={() => setGoal(key!)}
-                  style={[styles.chip, goal === key && styles.chipActive]}
-                >
-                  <Text
-                    style={
-                      goal === key ? styles.chipTextActive : styles.chipText
-                    }
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Text style={styles.label}>Ungefähres Niveau</Text>
-            <View style={styles.chips}>
-              {["A2", "B1", "B2"].map((value) => (
-                <Pressable
-                  key={value}
-                  onPress={() => setCefr(value)}
-                  style={[styles.chip, cefr === value && styles.chipActive]}
-                >
-                  <Text
-                    style={
-                      cefr === value ? styles.chipTextActive : styles.chipText
-                    }
-                  >
-                    {value}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Text style={styles.label}>Sprache für Erklärungen</Text>
-            <View style={styles.chips}>
-              {learnerLanguages.map(([tag, label]) => (
-                <Pressable
-                  key={tag}
-                  testID={`learner-language-${tag}`}
-                  onPress={() => setLearnerLanguage(tag)}
-                  style={[
-                    styles.chip,
-                    learnerLanguage === tag && styles.chipActive,
-                  ]}
-                >
-                  <Text
-                    style={
-                      learnerLanguage === tag
-                        ? styles.chipTextActive
-                        : styles.chipText
-                    }
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Text style={styles.label}>Andere Sprache (BCP-47-Code)</Text>
-            <TextInput
-              accessibilityLabel="Andere Sprache"
-              testID="learner-language-custom"
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={learnerLanguage}
-              onChangeText={setLearnerLanguage}
-              placeholder="z. B. es-ES"
-              style={styles.input}
-            />
-            <Button
-              title="Weiter zur Sprechprobe"
-              disabled={!languageTagPattern.test(learnerLanguage)}
-              onPress={() =>
-                busy.mutate(async () => {
-                  await learningClient.onboard({
-                    goal,
-                    cefr,
-                    learnerLanguage,
-                  });
-                  go("baseline");
-                })
-              }
-            />
-          </>
-        )}
-
-        {route === "baseline" && (
-          <>
-            <Text style={styles.kicker}>SCHRITT 2 VON 2</Text>
-            <Text style={styles.heroSmall}>Eine kurze Sprechprobe</Text>
-            <Text style={styles.lead}>
-              Erzähle auf Deutsch, warum du lernst und welche Alltagssituation
-              dir schwerfällt. Diese erste Einschätzung bleibt bewusst
-              vorläufig.
-            </Text>
-            <Card>
-              <Text style={styles.cardTitle}>2–4 Minuten sprechen</Text>
-              <Text style={styles.muted}>
-                Im Testmodus wird eine sichere Aufnahme simuliert.
-              </Text>
-              <View style={styles.mic}>
-                <Text style={styles.micIcon}>●</Text>
-                <Text>Bereit</Text>
-              </View>
-            </Card>
-            <Button
-              testID="complete-baseline"
-              title="Sprechprobe aufnehmen"
-              onPress={() =>
-                busy.mutate(async () => {
-                  await learningClient.submitBaseline(120);
-                  await queryClient.invalidateQueries();
-                  go("today");
-                })
-              }
-            />
-          </>
-        )}
-
-        {route === "today" &&
-          (mission.isLoading ? (
-            <ActivityIndicator />
-          ) : (
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={
+            Platform.OS === "ios" ? "interactive" : "on-drag"
+          }
+          contentInsetAdjustmentBehavior="never"
+        >
+          {route === "welcome" && (
             <>
-              <Text style={styles.kicker}>GUTEN TAG 👋</Text>
-              <Text style={styles.heroSmall}>Heute reichen 8 Minuten.</Text>
-              <Card>
-                <Text style={styles.eyebrow}>FÜR DICH EMPFOHLEN</Text>
-                <Text style={styles.cardTitle}>{mission.data?.title}</Text>
-                <Text style={styles.meta}>
-                  B1 · Wohnen · {mission.data?.estimatedMinutes} Min.
-                </Text>
-                <View style={styles.reason}>
-                  <Text style={styles.reasonTitle}>Warum das?</Text>
-                  <Text style={styles.muted}>{mission.data?.reason}</Text>
-                </View>
-                <Button
-                  testID="open-mission"
-                  title="Sprechen starten"
-                  onPress={() => go("briefing")}
-                />
-              </Card>
-              <Text style={styles.sectionTitle}>Diese Woche</Text>
-              <Text style={styles.muted}>
-                Deine Sprechzeit erscheint nach der ersten Übung im Fortschritt.
+              <Text style={styles.hero}>
+                Sprich Deutsch.{"\n"}Jeden Tag ein bisschen sicherer.
+              </Text>
+              <Text style={styles.lead}>
+                Realistische Situationen, fokussiertes Feedback und genau die
+                Übung, die du als Nächstes brauchst.
+              </Text>
+              <Button
+                testID="start-onboarding"
+                title="Loslegen"
+                onPress={() =>
+                  busy.mutate(async () => {
+                    await learningClient.signIn();
+                    go("onboarding");
+                  })
+                }
+              />
+              <Text style={styles.privacy}>
+                Privat und lernorientiert · Rohaufnahmen werden standardmäßig am
+                nächsten Kalendertag gelöscht.
               </Text>
             </>
-          ))}
+          )}
 
-        {route === "briefing" && (
-          <>
-            <Text style={styles.meta}>WOHNEN · B1 · 8 MIN.</Text>
-            <Text style={styles.heroSmall}>Wohnungsbesichtigung</Text>
-            <Card>
-              <Text style={styles.label}>Du</Text>
-              <Text style={styles.cardText}>
-                Interessent:in für die Wohnung
+          {route === "onboarding" && (
+            <>
+              <Text style={styles.kicker}>SCHRITT 1 VON 2</Text>
+              <Text style={styles.heroSmall}>
+                Wofür möchtest du Deutsch sprechen?
               </Text>
-              <Text style={styles.label}>AI</Text>
-              <Text style={styles.cardText}>Vermieterin Frau Keller</Text>
-            </Card>
-            <Text style={styles.sectionTitle}>Deine Aufgabe</Text>
-            {[
-              "Warmmiete und Nebenkosten klären",
-              "Einzugstermin nennen",
-              "Interesse ausdrücken und nächsten Schritt erfragen",
-            ].map((item) => (
-              <Text key={item} style={styles.check}>
-                ✓ {item}
-              </Text>
-            ))}
-            <Button
-              testID="start-session"
-              title="Rollenspiel starten"
-              onPress={startSession}
-            />
-          </>
-        )}
-
-        {route === "session" && (
-          <>
-            <View
-              style={[
-                styles.voiceBanner,
-                session.voice === "error" && styles.errorBanner,
-              ]}
-              accessibilityLiveRegion="assertive"
-            >
-              <Text style={styles.voiceTitle}>
-                {
-                  {
-                    ready: "Bereit – tippe zum Sprechen",
-                    listening: "Ich höre zu",
-                    processing: "Antwort wird verarbeitet",
-                    ai_speaking: "Frau Keller spricht",
-                    reconnecting: "Verbindung wird wiederhergestellt",
-                    error: "Technisches Problem",
-                    paused: "Pausiert",
-                  }[session.voice]
-                }
-              </Text>
-              <Text>
-                {session.spokenTurns} gesprochene Beiträge · Text zählt nicht
-                als Sprechleistung
-              </Text>
-            </View>
-            {session.captions && (
-              <Card>
-                <Text style={styles.cardTitle}>Untertitel</Text>
-                {session.transcript.slice(-4).map((line, i) => (
-                  <Text style={styles.transcript} key={`${i}-${line}`}>
-                    {line}
-                  </Text>
+              <View style={styles.chips}>
+                {[
+                  ["daily_life", "Alltag"],
+                  ["work", "Arbeit"],
+                  ["confidence", "Sicherheit"],
+                ].map(([key, label]) => (
+                  <Pressable
+                    key={key}
+                    onPress={() => setGoal(key!)}
+                    style={[styles.chip, goal === key && styles.chipActive]}
+                  >
+                    <Text
+                      style={
+                        goal === key ? styles.chipTextActive : styles.chipText
+                      }
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
                 ))}
-              </Card>
-            )}
-            {session.hintLevel > 0 && (
-              <View style={styles.hint}>
-                <Text style={styles.reasonTitle}>
-                  Hinweis {session.hintLevel}/3
-                </Text>
-                <Text>{hints[session.hintLevel]}</Text>
               </View>
-            )}
-            {process.env.EXPO_PUBLIC_USE_REALTIME === "true" &&
-              realtime.current === null && (
+              <Text style={styles.label}>Ungefähres Niveau</Text>
+              <View style={styles.chips}>
+                {["A2", "B1", "B2"].map((value) => (
+                  <Pressable
+                    key={value}
+                    onPress={() => setCefr(value)}
+                    style={[styles.chip, cefr === value && styles.chipActive]}
+                  >
+                    <Text
+                      style={
+                        cefr === value ? styles.chipTextActive : styles.chipText
+                      }
+                    >
+                      {value}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.label}>Sprache für Erklärungen</Text>
+              <View style={styles.chips}>
+                {learnerLanguages.map(([tag, label]) => (
+                  <Pressable
+                    key={tag}
+                    testID={`learner-language-${tag}`}
+                    onPress={() => setLearnerLanguage(tag)}
+                    style={[
+                      styles.chip,
+                      learnerLanguage === tag && styles.chipActive,
+                    ]}
+                  >
+                    <Text
+                      style={
+                        learnerLanguage === tag
+                          ? styles.chipTextActive
+                          : styles.chipText
+                      }
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.label}>Andere Sprache (BCP-47-Code)</Text>
+              <TextInput
+                accessibilityLabel="Andere Sprache"
+                testID="learner-language-custom"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={learnerLanguage}
+                onChangeText={setLearnerLanguage}
+                placeholder="z. B. es-ES"
+                style={styles.input}
+              />
+              <Button
+                title="Weiter zur Sprechprobe"
+                disabled={!languageTagPattern.test(learnerLanguage)}
+                onPress={() =>
+                  busy.mutate(async () => {
+                    await learningClient.onboard({
+                      goal,
+                      cefr,
+                      learnerLanguage,
+                    });
+                    go("baseline");
+                  })
+                }
+              />
+            </>
+          )}
+
+          {route === "baseline" && (
+            <>
+              <Text style={styles.kicker}>SCHRITT 2 VON 2</Text>
+              <Text style={styles.heroSmall}>Eine kurze Sprechprobe</Text>
+              <Text style={styles.lead}>
+                Erzähle auf Deutsch, warum du lernst und welche Alltagssituation
+                dir schwerfällt. Diese erste Einschätzung bleibt bewusst
+                vorläufig.
+              </Text>
+              <Card>
+                <Text style={styles.cardTitle}>2–4 Minuten sprechen</Text>
+                <Text style={styles.muted}>
+                  Im Testmodus wird eine sichere Aufnahme simuliert.
+                </Text>
+                <View style={styles.mic}>
+                  <Text style={styles.micIcon}>●</Text>
+                  <Text>Bereit</Text>
+                </View>
+              </Card>
+              <Button
+                testID="complete-baseline"
+                title="Sprechprobe aufnehmen"
+                onPress={() =>
+                  busy.mutate(async () => {
+                    await learningClient.submitBaseline(120);
+                    await queryClient.invalidateQueries();
+                    go("today");
+                  })
+                }
+              />
+            </>
+          )}
+
+          {route === "today" &&
+            (mission.isLoading ? (
+              <ActivityIndicator />
+            ) : (
+              <>
+                <Text style={styles.kicker}>GUTEN TAG 👋</Text>
+                <Text style={styles.heroSmall}>Heute reichen 8 Minuten.</Text>
                 <Card>
-                  <Text style={styles.cardTitle}>Live-Gespräch verbinden</Text>
-                  <Text style={styles.muted}>
-                    Deine Stimme wird für dieses Rollenspiel von OpenAI
-                    verarbeitet. Die App erhält keinen Anbieter-Schlüssel.
+                  <Text style={styles.eyebrow}>FÜR DICH EMPFOHLEN</Text>
+                  <Text style={styles.cardTitle}>{mission.data?.title}</Text>
+                  <Text style={styles.meta}>
+                    B1 · Wohnen · {mission.data?.estimatedMinutes} Min.
                   </Text>
+                  <View style={styles.reason}>
+                    <Text style={styles.reasonTitle}>Warum das?</Text>
+                    <Text style={styles.muted}>{mission.data?.reason}</Text>
+                  </View>
                   <Button
-                    title="Mikrofon freigeben"
-                    onPress={connectRealtime}
+                    testID="open-mission"
+                    title="Sprechen starten"
+                    onPress={() => go("briefing")}
                   />
                 </Card>
+                <Text style={styles.sectionTitle}>Diese Woche</Text>
+                <Text style={styles.muted}>
+                  Deine Sprechzeit erscheint nach der ersten Übung im
+                  Fortschritt.
+                </Text>
+              </>
+            ))}
+
+          {route === "practice" && (
+            <>
+              <Text style={styles.kicker}>SZENARIEN</Text>
+              <Text style={styles.heroSmall}>
+                Wofür möchtest du heute sicherer werden?
+              </Text>
+              <Text style={styles.lead}>
+                Realistische Gespräche, passend zu deinem Niveau.
+              </Text>
+              <View style={styles.chips}>
+                {["Für dich", "Alltag", "Arbeit", "Wohnen"].map(
+                  (label, index) => (
+                    <View
+                      key={label}
+                      style={[styles.chip, index === 0 && styles.chipActive]}
+                    >
+                      <Text
+                        style={
+                          index === 0 ? styles.chipTextActive : styles.chipText
+                        }
+                      >
+                        {label}
+                      </Text>
+                    </View>
+                  ),
+                )}
+              </View>
+              {recommendations.isLoading ? (
+                <ActivityIndicator />
+              ) : recommendations.isError ? (
+                <Card>
+                  <Text style={styles.cardTitle}>
+                    Übungen konnten nicht geladen werden.
+                  </Text>
+                  <Button
+                    title="Noch einmal versuchen"
+                    onPress={() => void recommendations.refetch()}
+                  />
+                </Card>
+              ) : recommendations.data?.length ? (
+                recommendations.data.map((item, index) => (
+                  <Pressable
+                    key={item.scenarioKey}
+                    onPress={() => {
+                      setSelectedScenario(item);
+                      go("briefing");
+                    }}
+                    style={({ pressed }) => [
+                      styles.scenarioCard,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <View style={styles.scenarioTop}>
+                      <View style={styles.domainPill}>
+                        <Text style={styles.domainPillText}>{item.domain}</Text>
+                      </View>
+                      {index === 0 && (
+                        <Text style={styles.fitLabel}>GUTE WAHL</Text>
+                      )}
+                    </View>
+                    <Text style={styles.cardTitle}>{item.title}</Text>
+                    <Text style={styles.meta}>
+                      {item.cefrMin}
+                      {item.cefrMax !== item.cefrMin
+                        ? `–${item.cefrMax}`
+                        : ""}{" "}
+                      · {item.estimatedMinutes} Min. · Sprechen
+                    </Text>
+                    <View style={styles.quickRow}>
+                      <Text style={styles.muted}>
+                        Trainiert ein konkretes Gesprächsziel
+                      </Text>
+                      <Text style={styles.chevron}>›</Text>
+                    </View>
+                  </Pressable>
+                ))
+              ) : (
+                <Card>
+                  <Text style={styles.cardTitle}>Noch keine Empfehlungen</Text>
+                  <Text style={styles.muted}>
+                    Sobald dein Lernprofil bereit ist, erscheinen hier passende
+                    Szenarien.
+                  </Text>
+                </Card>
               )}
-            <Button
-              testID="record-turn"
-              title={
-                session.voice === "listening" ? "Aufnahme senden" : "Sprechen"
-              }
-              onPress={record}
-              disabled={!["ready", "listening"].includes(session.voice)}
-            />
-            <View style={styles.row}>
+            </>
+          )}
+
+          {route === "briefing" && (
+            <>
+              <Text style={styles.meta}>
+                {(
+                  selectedScenario?.domain ??
+                  mission.data?.domain ??
+                  "WOHNEN"
+                ).toUpperCase()}{" "}
+                · {selectedScenario?.cefrMin ?? mission.data?.cefr ?? "B1"} ·{" "}
+                {selectedScenario?.estimatedMinutes ??
+                  mission.data?.estimatedMinutes ??
+                  8}{" "}
+                MIN.
+              </Text>
+              <Text style={styles.heroSmall}>
+                {selectedScenario?.title ??
+                  mission.data?.title ??
+                  "Wohnungsbesichtigung"}
+              </Text>
+              <Card>
+                <Text style={styles.label}>Du</Text>
+                <Text style={styles.cardText}>
+                  Interessent:in für die Wohnung
+                </Text>
+                <Text style={styles.label}>AI</Text>
+                <Text style={styles.cardText}>Vermieterin Frau Keller</Text>
+              </Card>
+              <Text style={styles.sectionTitle}>Deine Aufgabe</Text>
+              {[
+                "Warmmiete und Nebenkosten klären",
+                "Einzugstermin nennen",
+                "Interesse ausdrücken und nächsten Schritt erfragen",
+              ].map((item) => (
+                <Text key={item} style={styles.check}>
+                  ✓ {item}
+                </Text>
+              ))}
               <Button
-                testID="next-hint"
-                secondary
-                title={`Hinweis ${session.hintLevel}/3`}
-                onPress={() => dispatch({ type: "NEXT_HINT" })}
+                testID="start-session"
+                title="Rollenspiel starten"
+                onPress={startSession}
               />
+            </>
+          )}
+
+          {route === "session" && (
+            <>
+              <View
+                style={[
+                  styles.voiceBanner,
+                  session.voice === "error" && styles.errorBanner,
+                ]}
+                accessibilityLiveRegion="assertive"
+              >
+                <Text style={styles.voiceTitle}>
+                  {
+                    {
+                      ready: "Bereit – tippe zum Sprechen",
+                      listening: "Ich höre zu",
+                      processing: "Antwort wird verarbeitet",
+                      ai_speaking: "Frau Keller spricht",
+                      reconnecting: "Verbindung wird wiederhergestellt",
+                      error: "Technisches Problem",
+                      paused: "Pausiert",
+                    }[session.voice]
+                  }
+                </Text>
+                <Text>
+                  {session.spokenTurns} gesprochene Beiträge · Text zählt nicht
+                  als Sprechleistung
+                </Text>
+              </View>
+              {session.captions && (
+                <Card>
+                  <Text style={styles.cardTitle}>Untertitel</Text>
+                  {session.transcript.slice(-4).map((line, i) => (
+                    <Text style={styles.transcript} key={`${i}-${line}`}>
+                      {line}
+                    </Text>
+                  ))}
+                </Card>
+              )}
+              {session.hintLevel > 0 && (
+                <View style={styles.hint}>
+                  <Text style={styles.reasonTitle}>
+                    Hinweis {session.hintLevel}/3
+                  </Text>
+                  <Text>{hints[session.hintLevel]}</Text>
+                </View>
+              )}
+              {process.env.EXPO_PUBLIC_USE_REALTIME === "true" &&
+                realtime.current === null && (
+                  <Card>
+                    <Text style={styles.cardTitle}>
+                      Live-Gespräch verbinden
+                    </Text>
+                    <Text style={styles.muted}>
+                      Deine Stimme wird für dieses Rollenspiel von OpenAI
+                      verarbeitet. Die App erhält keinen Anbieter-Schlüssel.
+                    </Text>
+                    <Button
+                      title="Mikrofon freigeben"
+                      onPress={connectRealtime}
+                    />
+                  </Card>
+                )}
               <Button
-                testID="toggle-captions"
-                secondary
-                title={session.captions ? "Untertitel aus" : "Untertitel an"}
-                onPress={() => dispatch({ type: "TOGGLE_CAPTIONS" })}
+                testID="record-turn"
+                title={
+                  session.voice === "listening" ? "Aufnahme senden" : "Sprechen"
+                }
+                onPress={record}
+                disabled={!["ready", "listening"].includes(session.voice)}
               />
-            </View>
-            {/*
+              <View style={styles.row}>
+                <Button
+                  testID="next-hint"
+                  secondary
+                  title={`Hinweis ${session.hintLevel}/3`}
+                  onPress={() => dispatch({ type: "NEXT_HINT" })}
+                />
+                <Button
+                  testID="toggle-captions"
+                  secondary
+                  title={session.captions ? "Untertitel aus" : "Untertitel an"}
+                  onPress={() => dispatch({ type: "TOGGLE_CAPTIONS" })}
+                />
+              </View>
+              {/*
               Deterministic interruption for the end-to-end suite. Gated on an
               explicit E2E flag so it never reaches a shipped build; a real network
               drop cannot be toggled reliably from Maestro on both platforms.
             */}
-            {process.env.EXPO_PUBLIC_E2E === "true" && (
+              {process.env.EXPO_PUBLIC_E2E === "true" && (
+                <View style={styles.row}>
+                  <Button
+                    testID="simulate-network-loss"
+                    secondary
+                    title="Verbindung verlieren (E2E)"
+                    onPress={() => dispatch({ type: "NETWORK_LOST" })}
+                  />
+                  <Button
+                    testID="recover-session"
+                    secondary
+                    title="Erneut versuchen (E2E)"
+                    onPress={() => dispatch({ type: "RETRY" })}
+                  />
+                </View>
+              )}
               <View style={styles.row}>
                 <Button
-                  testID="simulate-network-loss"
+                  testID="toggle-pause"
                   secondary
-                  title="Verbindung verlieren (E2E)"
-                  onPress={() => dispatch({ type: "NETWORK_LOST" })}
+                  title={session.voice === "paused" ? "Fortsetzen" : "Pause"}
+                  onPress={() =>
+                    (() => {
+                      const resuming = session.voice === "paused";
+                      realtime.current?.setMicrophoneEnabled(resuming);
+                      dispatch({ type: resuming ? "RESUME" : "PAUSE" });
+                    })()
+                  }
                 />
                 <Button
-                  testID="recover-session"
+                  testID="finish-session"
                   secondary
-                  title="Erneut versuchen (E2E)"
-                  onPress={() => dispatch({ type: "RETRY" })}
+                  title={
+                    session.canFinish
+                      ? "Szene beenden"
+                      : `${Math.max(0, session.minSpokenTurns - session.spokenTurns)} Beiträge fehlen`
+                  }
+                  disabled={!session.canFinish}
+                  onPress={() =>
+                    busy.mutate(async () => {
+                      await realtime.current?.close();
+                      realtime.current = null;
+                      const value =
+                        await learningClient.completeRoleplay(sessionId);
+                      setFeedback(value);
+                      go("feedback");
+                    })
+                  }
                 />
               </View>
-            )}
-            <View style={styles.row}>
+              {session.voice === "error" && (
+                <Button
+                  title="Erneut versuchen"
+                  onPress={() => {
+                    if (realtime.current)
+                      void realtime.current
+                        .reconnect()
+                        .catch(() => dispatch({ type: "FAILED" }));
+                    else dispatch({ type: "RETRY" });
+                  }}
+                />
+              )}
+            </>
+          )}
+
+          {route === "feedback" && feedback && (
+            <>
+              <Text style={styles.success}>
+                {feedback.taskSuccess === "full"
+                  ? "✓ Aufgabe geschafft"
+                  : feedback.taskSuccess === "partial"
+                    ? "Fast geschafft"
+                    : feedback.taskSuccess === "not_achieved"
+                      ? "Noch nicht ganz geschafft"
+                      : "Ergebnis wird vorsichtig eingeordnet"}
+              </Text>
+              <Text style={styles.heroSmall}>{feedback.strength}</Text>
+              {feedback.items.map((item) => (
+                <Card key={item.id}>
+                  <Text style={styles.eyebrow}>FOKUS</Text>
+                  <Text style={styles.cardTitle}>{item.title}</Text>
+                  <Text style={styles.wrong}>{item.originalDe}</Text>
+                  <Text style={styles.correct}>{item.correctedDe}</Text>
+                  <Text style={styles.muted}>{item.explanation}</Text>
+                  <View style={styles.ratingRow}>
+                    {[
+                      ["helpful", "Hilfreich"],
+                      ["not_helpful", "Nicht hilfreich"],
+                      ["not_an_error", "Kein Fehler"],
+                    ].map(([value, label]) => (
+                      <Pressable
+                        accessibilityRole="button"
+                        key={value}
+                        onPress={() =>
+                          void learningClient.rateFeedback(
+                            item.id,
+                            value as "helpful" | "not_helpful" | "not_an_error",
+                          )
+                        }
+                      >
+                        <Text style={styles.rating}>{label}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </Card>
+              ))}
               <Button
-                testID="toggle-pause"
-                secondary
-                title={session.voice === "paused" ? "Fortsetzen" : "Pause"}
-                onPress={() =>
-                  (() => {
-                    const resuming = session.voice === "paused";
-                    realtime.current?.setMicrophoneEnabled(resuming);
-                    dispatch({ type: resuming ? "RESUME" : "PAUSE" });
-                  })()
-                }
+                testID="start-retry"
+                title="Jetzt im Kontext anwenden"
+                onPress={() => go("retry")}
               />
+            </>
+          )}
+
+          {route === "retry" && feedback && (
+            <>
+              <Text style={styles.heroSmall}>
+                Nutze die bessere Form selbst.
+              </Text>
+              <Card>
+                <Text style={styles.cardTitle}>Deine Situation</Text>
+                <Text style={styles.cardText}>{feedback.retryPrompt}</Text>
+              </Card>
               <Button
-                testID="finish-session"
-                secondary
-                title={
-                  session.canFinish
-                    ? "Szene beenden"
-                    : `${Math.max(0, session.minSpokenTurns - session.spokenTurns)} Beiträge fehlen`
-                }
-                disabled={!session.canFinish}
+                testID="submit-retry"
+                title="Antwort sprechen"
                 onPress={() =>
                   busy.mutate(async () => {
-                    await realtime.current?.close();
-                    realtime.current = null;
-                    const value =
-                      await learningClient.completeRoleplay(sessionId);
-                    setFeedback(value);
-                    go("feedback");
+                    const ok = await learningClient.submitRetry(
+                      sessionId,
+                      "Ich interessiere mich für die Wohnung. Was ist der nächste Schritt?",
+                    );
+                    if (ok) {
+                      await queryClient.invalidateQueries();
+                      Alert.alert(
+                        "Gut angewendet",
+                        "Die Wiederholung zählt als eigene Sprech-Evidenz.",
+                        [{ text: "Zum Review", onPress: () => go("review") }],
+                      );
+                    }
                   })
                 }
               />
-            </View>
-            {session.voice === "error" && (
-              <Button
-                title="Erneut versuchen"
-                onPress={() => {
-                  if (realtime.current)
-                    void realtime.current
-                      .reconnect()
-                      .catch(() => dispatch({ type: "FAILED" }));
-                  else dispatch({ type: "RETRY" });
-                }}
-              />
-            )}
-          </>
-        )}
-
-        {route === "feedback" && feedback && (
-          <>
-            <Text style={styles.success}>✓ Aufgabe geschafft</Text>
-            <Text style={styles.heroSmall}>{feedback.strength}</Text>
-            {feedback.items.map((item) => (
-              <Card key={item.id}>
-                <Text style={styles.eyebrow}>FOKUS</Text>
-                <Text style={styles.cardTitle}>{item.title}</Text>
-                <Text style={styles.wrong}>{item.originalDe}</Text>
-                <Text style={styles.correct}>{item.correctedDe}</Text>
-                <Text style={styles.muted}>{item.explanation}</Text>
-                <View style={styles.ratingRow}>
-                  {[
-                    ["helpful", "Hilfreich"],
-                    ["not_helpful", "Nicht hilfreich"],
-                    ["not_an_error", "Kein Fehler"],
-                  ].map(([value, label]) => (
-                    <Pressable
-                      accessibilityRole="button"
-                      key={value}
-                      onPress={() =>
-                        void learningClient.rateFeedback(
-                          item.id,
-                          value as "helpful" | "not_helpful" | "not_an_error",
-                        )
-                      }
-                    >
-                      <Text style={styles.rating}>{label}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </Card>
-            ))}
-            <Button
-              testID="start-retry"
-              title="Jetzt im Kontext anwenden"
-              onPress={() => go("retry")}
-            />
-          </>
-        )}
-
-        {route === "retry" && feedback && (
-          <>
-            <Text style={styles.heroSmall}>Nutze die bessere Form selbst.</Text>
-            <Card>
-              <Text style={styles.cardTitle}>Deine Situation</Text>
-              <Text style={styles.cardText}>{feedback.retryPrompt}</Text>
-            </Card>
-            <Button
-              testID="submit-retry"
-              title="Antwort sprechen"
-              onPress={() =>
-                busy.mutate(async () => {
-                  const ok = await learningClient.submitRetry(
-                    sessionId,
-                    "Ich interessiere mich für die Wohnung. Was ist der nächste Schritt?",
-                  );
-                  if (ok) {
-                    await queryClient.invalidateQueries();
-                    Alert.alert(
-                      "Gut angewendet",
-                      "Die Wiederholung zählt als eigene Sprech-Evidenz.",
-                      [{ text: "Zum Review", onPress: () => go("review") }],
-                    );
-                  }
-                })
-              }
-            />
-            <Text style={styles.muted}>
-              Eine getippte Antwort wäre möglich, würde aber nicht als
-              Sprech-Evidenz zählen.
-            </Text>
-          </>
-        )}
-
-        {route === "review" &&
-          (reviews.isLoading ? (
-            <ActivityIndicator />
-          ) : (
-            <>
-              <Text style={styles.heroSmall}>
-                Kleine Wiederholung, kein Rückstand.
+              <Text style={styles.muted}>
+                Eine getippte Antwort wäre möglich, würde aber nicht als
+                Sprech-Evidenz zählen.
               </Text>
-              {reviews.data?.length ? (
-                reviews.data.map((item) => (
-                  <Card key={item.id}>
-                    <Text style={styles.eyebrow}>
-                      {item.requiresSpeech ? "SPRECHEN" : "ÜBEN"}
-                    </Text>
-                    <Text style={styles.cardTitle}>{item.prompt}</Text>
-                    <Button
-                      title="Antwort sprechen"
-                      onPress={() =>
-                        busy.mutate(async () => {
-                          await learningClient.submitReview(
-                            item.id,
-                            "unassisted_success",
-                            "speech",
-                          );
-                          await queryClient.invalidateQueries({
-                            queryKey: ["reviews"],
-                          });
-                          Alert.alert(
-                            "Erledigt",
-                            "Du hast den Ausdruck wieder aktiv produziert.",
-                          );
-                        })
-                      }
-                    />
-                    <Pressable
-                      onPress={() =>
-                        void learningClient.submitReview(
-                          item.id,
-                          "unassisted_success",
-                          "text",
-                        )
-                      }
-                    >
-                      <Text style={styles.textFallback}>
-                        Barrierefreie Texteingabe (keine Sprech-Evidenz)
-                      </Text>
-                    </Pressable>
-                  </Card>
-                ))
-              ) : (
-                <Card>
-                  <Text style={styles.cardTitle}>Heute ist nichts fällig.</Text>
-                  <Text style={styles.muted}>
-                    Nach einer Übung erscheint hier eine kleine Auswahl.
-                  </Text>
-                </Card>
-              )}
             </>
-          ))}
+          )}
 
-        {route === "progress" &&
-          (progress.isLoading ? (
-            <ActivityIndicator />
-          ) : (
-            progress.data && (
+          {route === "review" &&
+            (reviews.isLoading ? (
+              <ActivityIndicator />
+            ) : (
               <>
                 <Text style={styles.heroSmall}>
-                  Dein Lernen, ohne Scheingenauigkeit.
+                  Kleine Wiederholung, kein Rückstand.
                 </Text>
-                <View style={styles.stats}>
-                  <Card>
-                    <Text style={styles.stat}>
-                      {Math.round(progress.data.meaningfulSpeakingSeconds / 60)}
-                    </Text>
-                    <Text>Min. gesprochen</Text>
-                  </Card>
-                  <Card>
-                    <Text style={styles.stat}>
-                      {progress.data.speakingDays}
-                    </Text>
-                    <Text>Sprechtage</Text>
-                  </Card>
-                  <Card>
-                    <Text style={styles.stat}>
-                      {progress.data.completedSessions}
-                    </Text>
-                    <Text>Szenarien</Text>
-                  </Card>
-                </View>
-                <Text style={styles.sectionTitle}>Verbessert sich</Text>
-                {progress.data.improvingSkills.length ? (
-                  progress.data.improvingSkills.map((x) => (
-                    <Text style={styles.check} key={x}>
-                      ✓ {x}
-                    </Text>
+                {reviews.data?.length ? (
+                  reviews.data.map((item) => (
+                    <Card key={item.id}>
+                      <Text style={styles.eyebrow}>
+                        {item.requiresSpeech ? "SPRECHEN" : "ÜBEN"}
+                      </Text>
+                      <Text style={styles.cardTitle}>{item.prompt}</Text>
+                      <Button
+                        title="Antwort sprechen"
+                        onPress={() =>
+                          busy.mutate(async () => {
+                            await learningClient.submitReview(
+                              item.id,
+                              "unassisted_success",
+                              "speech",
+                            );
+                            await queryClient.invalidateQueries({
+                              queryKey: ["reviews"],
+                            });
+                            Alert.alert(
+                              "Erledigt",
+                              "Du hast den Ausdruck wieder aktiv produziert.",
+                            );
+                          })
+                        }
+                      />
+                      <Pressable
+                        onPress={() =>
+                          void learningClient.submitReview(
+                            item.id,
+                            "unassisted_success",
+                            "text",
+                          )
+                        }
+                      >
+                        <Text style={styles.textFallback}>
+                          Barrierefreie Texteingabe (keine Sprech-Evidenz)
+                        </Text>
+                      </Pressable>
+                    </Card>
                   ))
                 ) : (
-                  <Text style={styles.muted}>
-                    Noch nicht genug Evidenz für einen Trend.
-                  </Text>
+                  <Card>
+                    <Text style={styles.cardTitle}>
+                      Heute ist nichts fällig.
+                    </Text>
+                    <Text style={styles.muted}>
+                      Nach einer Übung erscheint hier eine kleine Auswahl.
+                    </Text>
+                  </Card>
                 )}
-                <Text style={styles.sectionTitle}>Nächster Fokus</Text>
-                {progress.data.focusAreas.map((x) => (
-                  <Text style={styles.focus} key={x}>
-                    → {x}
-                  </Text>
-                ))}
-                <Text style={styles.sectionTitle}>Aktive Ausdrücke</Text>
-                <Text style={styles.cardText}>
-                  +{progress.data.newlyProducedExpressions} neu gesprochen
-                </Text>
-                <Text style={styles.sectionTitle}>Niveau-Trend</Text>
-                <Text style={styles.cardText}>
-                  {progress.data.cefrTrend?.band ?? "Unbekannt"} ·{" "}
-                  {progress.data.cefrTrend?.direction === "improving"
-                    ? "positive Tendenz"
-                    : "noch unsicher"}
-                </Text>
-                <Text style={styles.muted}>
-                  Die Einschätzung ist evidenzbasiert und bleibt veränderbar.
-                </Text>
               </>
-            )
-          ))}
-        {busy.isPending && (
-          <ActivityIndicator color={colors.green} size="large" />
+            ))}
+
+          {route === "progress" &&
+            (progress.isLoading ? (
+              <ActivityIndicator />
+            ) : (
+              progress.data && (
+                <>
+                  <Text style={styles.heroSmall}>
+                    Dein Lernen, ohne Scheingenauigkeit.
+                  </Text>
+                  <View style={styles.stats}>
+                    <Card>
+                      <Text style={styles.stat}>
+                        {Math.round(
+                          progress.data.meaningfulSpeakingSeconds / 60,
+                        )}
+                      </Text>
+                      <Text>Min. gesprochen</Text>
+                    </Card>
+                    <Card>
+                      <Text style={styles.stat}>
+                        {progress.data.speakingDays}
+                      </Text>
+                      <Text>Sprechtage</Text>
+                    </Card>
+                    <Card>
+                      <Text style={styles.stat}>
+                        {progress.data.completedSessions}
+                      </Text>
+                      <Text>Szenarien</Text>
+                    </Card>
+                  </View>
+                  <Text style={styles.sectionTitle}>Verbessert sich</Text>
+                  {progress.data.improvingSkills.length ? (
+                    progress.data.improvingSkills.map((x) => (
+                      <Text style={styles.check} key={x}>
+                        ✓ {x}
+                      </Text>
+                    ))
+                  ) : (
+                    <Text style={styles.muted}>
+                      Noch nicht genug Evidenz für einen Trend.
+                    </Text>
+                  )}
+                  <Text style={styles.sectionTitle}>Nächster Fokus</Text>
+                  {progress.data.focusAreas.map((x) => (
+                    <Text style={styles.focus} key={x}>
+                      → {x}
+                    </Text>
+                  ))}
+                  <Text style={styles.sectionTitle}>Aktive Ausdrücke</Text>
+                  <Text style={styles.cardText}>
+                    +{progress.data.newlyProducedExpressions} neu gesprochen
+                  </Text>
+                  <Text style={styles.sectionTitle}>Niveau-Trend</Text>
+                  <Text style={styles.cardText}>
+                    {progress.data.cefrTrend?.band ?? "Unbekannt"} ·{" "}
+                    {progress.data.cefrTrend?.direction === "improving"
+                      ? "positive Tendenz"
+                      : "noch unsicher"}
+                  </Text>
+                  <Text style={styles.muted}>
+                    Die Einschätzung ist evidenzbasiert und bleibt veränderbar.
+                  </Text>
+                </>
+              )
+            ))}
+          {busy.isPending && (
+            <ActivityIndicator color={colors.green} size="large" />
+          )}
+        </ScrollView>
+        {mainRoutes.some((item) => item.route === route) && (
+          <BottomNav route={route} go={go} />
         )}
-      </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.cream },
-  container: { padding: 22, gap: 16, paddingBottom: 48 },
+  keyboardAvoider: { flex: 1 },
+  container: {
+    padding: 20,
+    gap: 16,
+    paddingBottom: 110,
+    width: "100%",
+    maxWidth: 720,
+    alignSelf: "center",
+  },
   header: {
     paddingHorizontal: 22,
     paddingTop: 14,
     paddingBottom: 12,
-    backgroundColor: colors.card,
+    backgroundColor: colors.cream,
     borderBottomWidth: 1,
-    borderBottomColor: "#dfe3dd",
+    borderBottomColor: colors.line,
   },
   brand: {
     color: colors.green,
@@ -919,7 +1095,11 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     gap: 9,
     borderWidth: 1,
-    borderColor: "#e5e3dc",
+    borderColor: colors.line,
+    shadowColor: "#173226",
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
   },
   cardTitle: {
     color: colors.ink,
@@ -1008,4 +1188,62 @@ const styles = StyleSheet.create({
   },
   stats: { flexDirection: "row", gap: 7 },
   stat: { color: colors.green, fontSize: 28, fontWeight: "900" },
+  bottomNav: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    minHeight: 76,
+    paddingBottom: 10,
+    paddingTop: 8,
+    paddingHorizontal: 10,
+    flexDirection: "row",
+    justifyContent: "space-around",
+    backgroundColor: colors.card,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  navItem: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    minHeight: 52,
+  },
+  navIcon: { color: colors.muted, fontSize: 22, lineHeight: 24 },
+  navLabel: { color: colors.muted, fontSize: 11, fontWeight: "700" },
+  navActive: { color: colors.greenDark },
+  scenarioCard: {
+    backgroundColor: colors.card,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: 18,
+    gap: 10,
+  },
+  scenarioTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  domainPill: {
+    backgroundColor: colors.pale,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  domainPillText: { color: colors.greenDark, fontSize: 12, fontWeight: "800" },
+  fitLabel: {
+    color: colors.green,
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1,
+  },
+  quickRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  chevron: {
+    marginLeft: "auto",
+    color: colors.green,
+    fontSize: 28,
+    lineHeight: 28,
+  },
 });
