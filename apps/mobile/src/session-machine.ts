@@ -28,6 +28,7 @@ export type SessionAction =
   | { type: "START_LISTENING" }
   | { type: "CANCEL_LISTENING" }
   | { type: "SUBMIT_SPEECH"; transcript: string }
+  | { type: "RECEIVE_SPEECH"; transcript: string }
   | { type: "SUBMIT_TEXT"; transcript: string }
   | { type: "AI_RESPONDED"; transcript: string }
   | { type: "AI_FINISHED" }
@@ -88,6 +89,12 @@ export function sessionReducer(
         transcript: [...state.transcript, `Du: ${action.transcript}`],
       };
     }
+    case "RECEIVE_SPEECH":
+      return {
+        ...state,
+        voice: "processing",
+        transcript: [...state.transcript, `Du: ${action.transcript}`],
+      };
     case "RESET":
       return createSessionState({ minSpokenTurns: action.minSpokenTurns });
     case "SERVER_TURN_COUNT":
@@ -110,7 +117,7 @@ export function sessionReducer(
       return {
         ...state,
         voice: "ai_speaking",
-        transcript: [...state.transcript, `Vermieterin: ${action.transcript}`],
+        transcript: [...state.transcript, `AI: ${action.transcript}`],
       };
     case "NEXT_HINT":
       return {

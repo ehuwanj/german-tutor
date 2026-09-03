@@ -36,6 +36,40 @@ database, apply it to staging first, verify that the application tables are
 empty, and then run the content seeder so only the replacement catalog is
 activated. It removes every application-owned row but preserves `auth.users`.
 
+## Hosted signup confirmation email
+
+`templates/confirmation.html` contains the branded confirmation email. Keep
+`{{ .ConfirmationURL }}` in both links: Supabase generates the verification URL
+and verifies the email before redirecting. `auth-email-settings.json` selects
+`vmate://` as the hosted redirect, which opens the installed Android app. Users
+then sign in with their email and password. Open the email on the phone with
+vmate installed; a desktop without an app handler cannot open this destination.
+
+Preview or apply the hosted settings from the repository root:
+
+```powershell
+node scripts/configure-auth-email.mjs
+node scripts/configure-auth-email.mjs --apply
+```
+
+If Supabase rejects template customization on a free project using its default
+email provider, configure custom SMTP or upgrade the project before applying
+the template. The redirect can be applied independently:
+
+```powershell
+node scripts/configure-auth-email.mjs --apply --redirect-only
+```
+
+Applying requires a Supabase personal access token in `SUPABASE_ACCESS_TOKEN`
+(the process environment or ignored `.env.cloud`). A service-role key cannot
+manage Auth configuration. The script reads the project from `.env.cloud`,
+updates only the confirmation subject/template and redirect settings, removes
+loopback destinations from the hosted allow list, and reads back the result.
+These files alone do not update the hosted project. Do not push the local
+`config.toml` to apply this change: its local URLs and development confirmation
+settings are intentionally different. Request a fresh confirmation email after
+applying; previously issued emails retain their original links.
+
 ## Local commands
 
 From the repository root, with Docker running:

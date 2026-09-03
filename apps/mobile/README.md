@@ -50,6 +50,40 @@ npm run typecheck --workspace=@ai-tutor/mobile
 
 The native realtime transport requires a development build/device; it is not available in Expo Go. Maestro flows can be run with `npm run e2e:maestro --workspace=@ai-tutor/mobile` after a compatible app build is installed. The device suite covers the complete fake-provider learning loop, interruption recovery, and the speaking gate/session controls.
 
+## Standalone Android release APK
+
+From the repository root, run `npm run android:release --workspace=@ai-tutor/mobile`.
+The build reads `API_BASE_URL`, `SUPABASE_URL`, and the public `SUPABASE_ANON_KEY`
+from `.env.cloud`. It enables the HTTP API and native realtime voice, disables
+the E2E mode, and bundles JavaScript/assets in the APK. Users sign in with their
+own account; server keys and pre-issued user tokens are not bundled.
+
+The output is `dist/android/vmate-release.apk`, for ARM64 phones and x86_64
+emulators running Android 7 or newer. It runs without Expo Go, Metro, or a PC
+connection, but cloud features need internet access. The existing `.env.cloud`
+points to the staging API, so this is a standalone staging build.
+
+The first build creates a private release key and credentials in the ignored
+`.android-signing/` directory. Back up this directory securely: future updates
+must use the same key. Release builds refuse to fall back to the debug key.
+An existing debug installation must be removed before installing this release
+because the signatures differ; removing an app deletes its local app data.
+
+On this Windows PC, the verified toolchain uses JDK 21 and a short Gradle cache
+path. Before building in PowerShell:
+
+```powershell
+$env:JAVA_HOME = "D:/Apps/Java/jdk-21"
+$env:ANDROID_HOME = "$env:LOCALAPPDATA/Android/Sdk"
+# G: currently aliases this repository's node_modules/g directory.
+# After reboot, recreate it only if G: is unused:
+# subst G: "D:\Data\gitview\german-tutor\node_modules\g"
+$env:GRADLE_USER_HOME = "G:/"
+$env:TEMP = "D:\Data\gitview\german-tutor\node_modules\.tmp"
+$env:TMP = $env:TEMP
+npm run android:release --workspace=@ai-tutor/mobile
+```
+
 ## iPhone development
 
 On macOS with Xcode, run `npm run ios --workspace=@ai-tutor/mobile` for a local iOS Simulator build. From Windows, Linux, or macOS, install and authenticate the EAS CLI and create a signed development build in the cloud:
@@ -249,3 +283,36 @@ Remove-Item Env:EXPO_PUBLIC_API_URL
 Remove-Item Env:EXPO_PUBLIC_USE_HTTP_API
 Remove-Item Env:EXPO_PUBLIC_USE_REALTIME
 ```
+
+### Persistent login
+
+The mobile release stores its rotating Supabase refresh token in Expo SecureStore
+(Android Keystore / iOS Keychain). Passwords and access tokens are not persisted.
+Startup renews the session before opening the saved onboarding step or Today.
+API requests renew expired access tokens through one shared refresh operation.
+Network failures preserve the session and offer a startup retry; revoked sessions
+require another login. Abmelden clears the saved session and query cache.
+Android backup rules exclude SecureStore because its encryption key cannot be
+restored onto another installation. Existing users must log in once after
+upgrading from a release that did not save sessions.
+
+### Android voice verification (0.1.3)
+
+- Real HTTP sessions resume an owner-scoped active roleplay instead of violating
+  the database's single-active-session constraint. Starting errors are visible,
+  bounded by a request timeout, and retries reuse their idempotency keys.
+- Production speech uses WebRTC microphone audio, never the demo transcripts.
+  Provider speech boundaries supply duration; the API's classification supplies
+  the turn count. Scenario roles, objectives, and limits come from authored JSON.
+- The onboarding microphone check captures and plays back local audio, then
+  deletes that temporary file. It is not yet a graded baseline assessment and
+  submits zero verified speech seconds rather than inventing learning evidence.
+- Android emulator verified: permission request, live recording duration/level,
+  stopped-recording playback, and resumption of an existing cloud roleplay.
+- Live WebRTC still requires server configuration work: the cloud handshake
+  returns HTTP 500. A direct test of the locally configured OpenAI key against
+  `https://eu.api.openai.com/v1/realtime/calls` returns HTTP 401:
+  `This endpoint is only accessible by projects with geography restrictions enabled.`
+  Model lookup succeeds, so key validity alone is not sufficient. Supply an
+  EU-enabled project key and update the Cloud Run secret, then repeat the live
+  voice test. Do not embed the provider key in the APK or silently change regions.

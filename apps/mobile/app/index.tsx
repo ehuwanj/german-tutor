@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,6 +16,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { learningClient } from "../src/learning-client";
+import { VoiceSample } from "../src/voice-sample";
+import { scenarioBriefings } from "../src/scenario-briefings";
+import { RealtimeSpeechTracker } from "../src/realtime-speech";
+import { voiceErrorMessage } from "../src/voice-errors";
+import { authErrorMessage } from "../src/auth-errors";
 import { initialSessionState, sessionReducer } from "../src/session-machine";
 import type { AppRoute, Feedback, ScenarioRecommendation } from "../src/types";
 import type { RealtimeTransport } from "../src/realtime-transport";
@@ -151,18 +158,57 @@ function Card({ children }: { children: React.ReactNode }) {
 
 export default function HomeScreen() {
   const [route, setRoute] = useState<AppRoute>("welcome");
+  const [restoring, setRestoring] = useState(usingHttpApi);
+  const [restoreError, setRestoreError] = useState(false);
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
+  useEffect(() => {
+    if (!usingHttpApi) return;
+    let active = true;
+    setRestoring(true);
+    setRestoreError(false);
+    learningClient.restoreSession!()
+      .then((next) => {
+        if (active) setRoute(next ?? "welcome");
+      })
+      .catch(() => {
+        if (active) setRestoreError(true);
+      })
+      .finally(() => {
+        if (active) setRestoring(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [restoreAttempt]);
   const [goal, setGoal] = useState("daily_life");
   const [cefr, setCefr] = useState("B1");
   const [learnerLanguage, setLearnerLanguage] = useState("zh-CN");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const emailInput = useRef<TextInput>(null);
   const [sessionId, setSessionId] = useState("");
+  const [sessionScenarioKey, setSessionScenarioKey] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [selectedScenario, setSelectedScenario] =
     useState<ScenarioRecommendation | null>(null);
   const realtime = useRef<RealtimeTransport | null>(null);
-  const speechStartedAt = useRef<number | null>(null);
+  const [voiceConnected, setVoiceConnected] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const [microphoneEnabled, setMicrophoneEnabled] = useState(false);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active" && realtime.current) {
+        realtime.current.setMicrophoneEnabled(false);
+        setMicrophoneEnabled(false);
+      }
+    });
+    return () => {
+      subscription.remove();
+      void realtime.current?.close();
+    };
+  }, []);
+
   const [session, dispatch] = useReducer(sessionReducer, initialSessionState);
   const queryClient = useQueryClient();
   const mission = useQuery({
@@ -188,103 +234,161 @@ export default function HomeScreen() {
   const busy = useMutation({
     mutationFn: async (action: () => Promise<void>) => action(),
   });
-  const go = (next: AppRoute) => setRoute(next);
+  const briefing =
+    scenarioBriefings[
+      (route === "session" ? sessionScenarioKey : undefined) ??
+        selectedScenario?.scenarioKey ??
+        mission.data?.scenarioKey ??
+        "housing.viewing_apartment"
+    ];
+  const go = (next: AppRoute) => {
+    Keyboard.dismiss();
+    if (route === "session" && next !== "session") {
+      void realtime.current?.close();
+      realtime.current = null;
+    }
+    setRoute(next);
+  };
   const authenticate = (mode: "signIn" | "signUp") => {
+    if (busy.isPending) return;
+    Keyboard.dismiss();
     setAuthError("");
     busy.mutate(
       async () => {
         await learningClient[mode]({ email: email.trim(), password });
       },
       {
-        onSuccess: () => go("onboarding"),
+        onSuccess: () => {
+          setPassword("");
+          go("onboarding");
+        },
         onError: (error) => {
-          const message = error instanceof Error ? error.message : "auth_failed";
-          setAuthError(
-            message === "email_confirmation_required"
-              ? "Bitte bestätige zuerst die E-Mail und melde dich danach an."
-              : "Anmeldung nicht möglich. Prüfe E-Mail, Passwort und Verbindung.",
-          );
+          setAuthError(authErrorMessage(error, mode));
         },
       },
     );
   };
-  const startSession = () =>
-    busy.mutate(async () => {
-      const id = await learningClient.createSession(
-        selectedScenario?.scenarioKey ??
-          mission.data?.scenarioKey ??
-          "housing.viewing_apartment",
-      );
-      setSessionId(id);
-      // Adopt this Scenario's speaking minimum before the first turn, so the
-      // finish gate cannot disagree with the server's.
-      dispatch({
-        type: "RESET",
-        minSpokenTurns:
-          mission.data?.minMeaningfulSpokenTurns ??
-          initialSessionState.minSpokenTurns,
-      });
-      go("session");
-    });
+  const openVoice = async (id: string, scenarioKey = sessionScenarioKey) => {
+    setVoiceError("");
+    setVoiceConnected(false);
+    await realtime.current?.close();
+    const { RealtimeTransport: NativeRealtimeTransport } =
+      await import("../src/realtime-transport");
+    const speech = new RealtimeSpeechTracker();
+    let pendingSpeech = Promise.resolve();
+    const transport = new NativeRealtimeTransport(
+      (sdpOffer) => learningClient.initializeRealtime(id, sdpOffer),
+      {
+        onState: (state) => {
+          setVoiceConnected(state === "connected");
+          if (state === "reconnecting") dispatch({ type: "NETWORK_LOST" });
+          if (state === "error") dispatch({ type: "FAILED" });
+          if (state === "connected") {
+            setMicrophoneEnabled(true);
+            dispatch({ type: "START_LISTENING" });
+          }
+        },
+        onEvent: (event) => {
+          if (event.type === "input_audio_buffer.speech_started")
+            dispatch({ type: "START_LISTENING" });
+          const utterance = speech.receive(event);
+          if (utterance) {
+            // Append text without treating a client event as a completed learning turn.
+            dispatch({
+              type: "RECEIVE_SPEECH",
+              transcript: utterance.transcript,
+            });
+            pendingSpeech = pendingSpeech
+              .then(async () => {
+                const count = await learningClient.submitRecordedSpeech!(
+                  id,
+                  utterance.transcript,
+                  utterance.speechMs,
+                );
+                dispatch({
+                  type: "SERVER_TURN_COUNT",
+                  meaningfulSpokenTurns: count,
+                });
+              })
+              .catch((error) => {
+                setVoiceError(voiceErrorMessage(error));
+                dispatch({ type: "FAILED" });
+              });
+          }
+          if (
+            event.type === "response.output_audio_transcript.done" &&
+            typeof event.transcript === "string"
+          )
+            dispatch({ type: "AI_RESPONDED", transcript: event.transcript });
+          if (event.type === "output_audio_buffer.stopped")
+            dispatch({ type: "AI_FINISHED" });
+        },
+        onError: (error) => {
+          setVoiceError(voiceErrorMessage(error));
+          dispatch({ type: "FAILED" });
+        },
+      },
+      scenarioBriefings[scenarioKey]!.completionConditions.maxDurationSeconds *
+        1000,
+    );
+    realtime.current = transport;
+    await transport.connect();
+  };
   const connectRealtime = () =>
     busy.mutate(async () => {
-      const { RealtimeTransport: NativeRealtimeTransport } =
-        await import("../src/realtime-transport");
-      const transport = new NativeRealtimeTransport(
-        (sdpOffer) => learningClient.initializeRealtime(sessionId, sdpOffer),
-        {
-          onState: (state) => {
-            if (state === "reconnecting") dispatch({ type: "NETWORK_LOST" });
-            if (state === "error") dispatch({ type: "FAILED" });
-            if (state === "connected") dispatch({ type: "RETRY" });
-          },
-          onEvent: (event) => {
-            if (event.type === "input_audio_buffer.speech_started") {
-              speechStartedAt.current = Date.now();
-              transport.interrupt();
-            }
-            if (
-              event.type ===
-                "conversation.item.input_audio_transcription.completed" &&
-              typeof event.transcript === "string"
-            ) {
-              dispatch({ type: "SUBMIT_SPEECH", transcript: event.transcript });
-              const speechMs = speechStartedAt.current
-                ? Math.min(
-                    90_000,
-                    Math.max(0, Date.now() - speechStartedAt.current),
-                  )
-                : 0;
-              speechStartedAt.current = null;
-              void learningClient
-                .submitSpeech(sessionId, event.transcript, speechMs)
-                .catch(() => dispatch({ type: "FAILED" }));
-            }
-            if (
-              event.type === "conversation.item.done" &&
-              typeof event.item === "object" &&
-              event.item !== null
-            ) {
-              const item = event.item as {
-                role?: string;
-                content?: Array<{ transcript?: string }>;
-              };
-              const transcript = item.content?.find(
-                (part) => typeof part.transcript === "string",
-              )?.transcript;
-              if (item.role === "assistant" && transcript)
-                dispatch({ type: "AI_RESPONDED", transcript });
-            }
-            if (event.type === "response.done")
-              dispatch({ type: "AI_FINISHED" });
-          },
-          onError: () => dispatch({ type: "FAILED" }),
-        },
-      );
-      realtime.current = transport;
-      await transport.connect();
+      try {
+        await openVoice(sessionId);
+      } catch (error) {
+        setVoiceError(voiceErrorMessage(error));
+      }
     });
+  const startSession = () => {
+    if (busy.isPending) return;
+    setVoiceError("");
+    busy.mutate(async () => {
+      try {
+        const active = await learningClient.getActiveSession?.();
+        if (active && active.state !== "roleplay_active")
+          throw new Error("active_retry_exists");
+        const key =
+          active?.scenarioKey ??
+          selectedScenario?.scenarioKey ??
+          mission.data?.scenarioKey ??
+          "housing.viewing_apartment";
+        if (!scenarioBriefings[key]) throw new Error("scenario_unavailable");
+        const id = active?.id ?? (await learningClient.createSession(key));
+        setSessionScenarioKey(key);
+        setSessionId(id);
+        dispatch({
+          type: "RESET",
+          minSpokenTurns:
+            scenarioBriefings[key]!.completionConditions
+              .minMeaningfulSpokenTurns,
+        });
+        if (active)
+          dispatch({
+            type: "SERVER_TURN_COUNT",
+            meaningfulSpokenTurns: active.meaningfulSpokenTurns,
+          });
+        go("session");
+        if (usingHttpApi) await openVoice(id, key);
+      } catch (error) {
+        setVoiceError(voiceErrorMessage(error));
+      }
+    });
+  };
   const record = () => {
+    if (usingHttpApi) {
+      if (!voiceConnected) {
+        connectRealtime();
+        return;
+      }
+      const enabled = !microphoneEnabled;
+      realtime.current?.setMicrophoneEnabled(enabled);
+      setMicrophoneEnabled(enabled);
+      dispatch({ type: enabled ? "START_LISTENING" : "PAUSE" });
+      return;
+    }
     if (session.voice !== "listening") {
       dispatch({ type: "START_LISTENING" });
       return;
@@ -310,21 +414,66 @@ export default function HomeScreen() {
         today: "Heute",
         practice: "Üben",
         briefing: "Vorbereitung",
-        session: "Wohnungsbesichtigung",
+        session: briefing?.titleDe ?? "Rollenspiel",
         feedback: "Dein Feedback",
         retry: "Noch einmal anwenden",
         review: "Review",
         progress: "Fortschritt",
       })[route],
-    [route],
+    [route, briefing],
   );
 
+  if (restoring || restoreError)
+    return (
+      <SafeAreaView
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          padding: 24,
+          backgroundColor: colors.cream,
+        }}
+      >
+        {restoring ? (
+          <ActivityIndicator accessibilityLabel="Anmeldung wird wiederhergestellt" />
+        ) : (
+          <>
+            <Text style={styles.lead}>
+              Deine Anmeldung konnte gerade nicht wiederhergestellt werden.
+              Prüfe deine Internetverbindung und versuche es erneut.
+            </Text>
+            <Button
+              title="Erneut versuchen"
+              onPress={() => setRestoreAttempt((value) => value + 1)}
+            />
+          </>
+        )}
+      </SafeAreaView>
+    );
   return (
     <SafeAreaView
       style={styles.safe}
       edges={["top", "right", "bottom", "left"]}
     >
       <Header title={screenTitle} route={route} go={go} />
+      {usingHttpApi && route !== "welcome" && route !== "auth" && (
+        <Pressable
+          accessibilityRole="button"
+          testID="auth-sign-out"
+          disabled={busy.isPending}
+          onPress={() =>
+            busy.mutate(async () => {
+              await learningClient.signOut?.();
+              realtime.current?.close();
+              queryClient.clear();
+              setPassword("");
+              go("auth");
+            })
+          }
+          style={{ alignSelf: "flex-end", padding: 12 }}
+        >
+          <Text style={{ color: colors.green }}>Abmelden</Text>
+        </Pressable>
+      )}
       <KeyboardAvoidingView
         style={styles.keyboardAvoider}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -371,20 +520,27 @@ export default function HomeScreen() {
           {route === "auth" && (
             <>
               <Text style={styles.kicker}>DEIN KONTO</Text>
-              <Text style={styles.heroSmall}>Weiter mit deinem Lernprofil.</Text>
+              <Text style={styles.heroSmall}>
+                Weiter mit deinem Lernprofil.
+              </Text>
               <Text style={styles.lead}>
                 Melde dich an, damit Fortschritt, Feedback und Wiederholungen
                 sicher deinem Konto zugeordnet werden.
               </Text>
               <Text style={styles.label}>E-Mail</Text>
               <TextInput
+                ref={emailInput}
                 accessibilityLabel="E-Mail"
                 testID="auth-email"
                 autoCapitalize="none"
                 autoComplete="email"
                 keyboardType="email-address"
                 value={email}
-                onChangeText={setEmail}
+                editable={!busy.isPending}
+                onChangeText={(value) => {
+                  setEmail(value);
+                  setAuthError("");
+                }}
                 placeholder="name@beispiel.de"
                 style={styles.input}
               />
@@ -396,26 +552,52 @@ export default function HomeScreen() {
                 autoComplete="password"
                 secureTextEntry
                 value={password}
-                onChangeText={setPassword}
+                editable={!busy.isPending}
+                onChangeText={(value) => {
+                  setPassword(value);
+                  setAuthError("");
+                }}
                 placeholder="Mindestens 6 Zeichen"
                 style={styles.input}
               />
               {authError ? (
-                <Text accessibilityRole="alert" style={styles.authError}>
-                  {authError}
-                </Text>
+                <>
+                  <Text accessibilityRole="alert" style={styles.authError}>
+                    {authError}
+                  </Text>
+                  <Button
+                    testID="auth-change-email"
+                    title="Andere E-Mail verwenden"
+                    secondary
+                    disabled={busy.isPending}
+                    onPress={() => {
+                      setEmail("");
+                      setAuthError("");
+                      busy.reset();
+                      emailInput.current?.focus();
+                    }}
+                  />
+                </>
               ) : null}
               <Button
                 testID="auth-sign-in"
                 title="Anmelden"
-                disabled={!emailPattern.test(email.trim()) || password.length < 6}
+                disabled={
+                  busy.isPending ||
+                  !emailPattern.test(email.trim()) ||
+                  password.length < 6
+                }
                 onPress={() => authenticate("signIn")}
               />
               <Button
                 testID="auth-sign-up"
                 title="Konto erstellen"
                 secondary
-                disabled={!emailPattern.test(email.trim()) || password.length < 6}
+                disabled={
+                  busy.isPending ||
+                  !emailPattern.test(email.trim()) ||
+                  password.length < 6
+                }
                 onPress={() => authenticate("signUp")}
               />
               <Text style={styles.privacy}>
@@ -515,6 +697,7 @@ export default function HomeScreen() {
                       cefr,
                       learnerLanguage,
                     });
+                    await learningClient.checkpoint?.("baseline");
                     go("baseline");
                   })
                 }
@@ -531,27 +714,43 @@ export default function HomeScreen() {
                 dir schwerfällt. Diese erste Einschätzung bleibt bewusst
                 vorläufig.
               </Text>
-              <Card>
-                <Text style={styles.cardTitle}>2–4 Minuten sprechen</Text>
-                <Text style={styles.muted}>
-                  Im Testmodus wird eine sichere Aufnahme simuliert.
-                </Text>
-                <View style={styles.mic}>
-                  <Text style={styles.micIcon}>●</Text>
-                  <Text>Bereit</Text>
-                </View>
-              </Card>
-              <Button
-                testID="complete-baseline"
-                title="Sprechprobe aufnehmen"
-                onPress={() =>
-                  busy.mutate(async () => {
-                    await learningClient.submitBaseline(120);
+              {usingHttpApi ? (
+                <VoiceSample
+                  onContinue={async () => {
+                    // A local microphone check has no server-verified speech evidence.
+                    await learningClient.submitBaseline(0);
+                    await learningClient.checkpoint?.("today");
                     await queryClient.invalidateQueries();
                     go("today");
-                  })
-                }
-              />
+                  }}
+                />
+              ) : (
+                <>
+                  {" "}
+                  <Card>
+                    <Text style={styles.cardTitle}>2–4 Minuten sprechen</Text>
+                    <Text style={styles.muted}>
+                      Im Testmodus wird eine sichere Aufnahme simuliert.
+                    </Text>
+                    <View style={styles.mic}>
+                      <Text style={styles.micIcon}>●</Text>
+                      <Text>Bereit</Text>
+                    </View>
+                  </Card>
+                  <Button
+                    testID="complete-baseline"
+                    title="Sprechprobe aufnehmen"
+                    onPress={() =>
+                      busy.mutate(async () => {
+                        await learningClient.submitBaseline(120);
+                        await queryClient.invalidateQueries();
+                        await learningClient.checkpoint?.("today");
+                        go("today");
+                      })
+                    }
+                  />
+                </>
+              )}
             </>
           )}
 
@@ -566,7 +765,8 @@ export default function HomeScreen() {
                   <Text style={styles.eyebrow}>FÜR DICH EMPFOHLEN</Text>
                   <Text style={styles.cardTitle}>{mission.data?.title}</Text>
                   <Text style={styles.meta}>
-                    B1 · Wohnen · {mission.data?.estimatedMinutes} Min.
+                    {mission.data?.cefr ?? "B1"} · {mission.data?.domain ?? ""}{" "}
+                    · {mission.data?.estimatedMinutes} Min.
                   </Text>
                   <View style={styles.reason}>
                     <Text style={styles.reasonTitle}>Warum das?</Text>
@@ -696,24 +896,43 @@ export default function HomeScreen() {
               <Card>
                 <Text style={styles.label}>Du</Text>
                 <Text style={styles.cardText}>
-                  Interessent:in für die Wohnung
+                  {briefing?.learnerRole ?? "Deine Rolle im Szenario"}
                 </Text>
                 <Text style={styles.label}>AI</Text>
-                <Text style={styles.cardText}>Vermieterin Frau Keller</Text>
+                <Text style={styles.cardText}>
+                  {briefing?.tutorRole ?? "Dein Gesprächspartner"}
+                </Text>
               </Card>
               <Text style={styles.sectionTitle}>Deine Aufgabe</Text>
-              {[
-                "Warmmiete und Nebenkosten klären",
-                "Einzugstermin nennen",
-                "Interesse ausdrücken und nächsten Schritt erfragen",
-              ].map((item) => (
+              {(
+                briefing?.objectives.map(
+                  (item) =>
+                    item.localizedText?.[learnerLanguage] ?? item.description,
+                ) ?? []
+              ).map((item) => (
                 <Text key={item} style={styles.check}>
                   ✓ {item}
                 </Text>
               ))}
+              {usingHttpApi && (
+                <Text style={styles.muted}>
+                  Beim Start wird dein Mikrofon für das Live-Gespräch mit dem
+                  Sprachdienst verbunden.
+                </Text>
+              )}
+              {voiceError ? (
+                <Text accessibilityRole="alert" style={styles.authError}>
+                  {voiceError}
+                </Text>
+              ) : null}
               <Button
                 testID="start-session"
-                title="Rollenspiel starten"
+                title={
+                  busy.isPending
+                    ? "Gespräch wird gestartet …"
+                    : "Rollenspiel starten"
+                }
+                disabled={busy.isPending}
                 onPress={startSession}
               />
             </>
@@ -734,7 +953,7 @@ export default function HomeScreen() {
                       ready: "Bereit – tippe zum Sprechen",
                       listening: "Ich höre zu",
                       processing: "Antwort wird verarbeitet",
-                      ai_speaking: "Frau Keller spricht",
+                      ai_speaking: "Dein Gesprächspartner spricht",
                       reconnecting: "Verbindung wird wiederhergestellt",
                       error: "Technisches Problem",
                       paused: "Pausiert",
@@ -764,29 +983,32 @@ export default function HomeScreen() {
                   <Text>{hints[session.hintLevel]}</Text>
                 </View>
               )}
-              {process.env.EXPO_PUBLIC_USE_REALTIME === "true" &&
-                realtime.current === null && (
-                  <Card>
-                    <Text style={styles.cardTitle}>
-                      Live-Gespräch verbinden
-                    </Text>
-                    <Text style={styles.muted}>
-                      Deine Stimme wird für dieses Rollenspiel von OpenAI
-                      verarbeitet. Die App erhält keinen Anbieter-Schlüssel.
-                    </Text>
-                    <Button
-                      title="Mikrofon freigeben"
-                      onPress={connectRealtime}
-                    />
-                  </Card>
-                )}
+              {voiceError ? (
+                <Text accessibilityRole="alert" style={styles.authError}>
+                  {voiceError}
+                </Text>
+              ) : null}
               <Button
                 testID="record-turn"
                 title={
-                  session.voice === "listening" ? "Aufnahme senden" : "Sprechen"
+                  usingHttpApi
+                    ? busy.isPending
+                      ? "Mikrofon wird verbunden …"
+                      : !voiceConnected
+                        ? "Mikrofon verbinden"
+                        : microphoneEnabled
+                          ? "Mikrofon pausieren"
+                          : "Sprechen"
+                    : session.voice === "listening"
+                      ? "Aufnahme senden"
+                      : "Sprechen"
                 }
                 onPress={record}
-                disabled={!["ready", "listening"].includes(session.voice)}
+                disabled={
+                  busy.isPending ||
+                  (!usingHttpApi &&
+                    !["ready", "listening"].includes(session.voice))
+                }
               />
               <View style={styles.row}>
                 <Button
@@ -832,6 +1054,7 @@ export default function HomeScreen() {
                     (() => {
                       const resuming = session.voice === "paused";
                       realtime.current?.setMicrophoneEnabled(resuming);
+                      setMicrophoneEnabled(resuming);
                       dispatch({ type: resuming ? "RESUME" : "PAUSE" });
                     })()
                   }
@@ -860,13 +1083,12 @@ export default function HomeScreen() {
               {session.voice === "error" && (
                 <Button
                   title="Erneut versuchen"
-                  onPress={() => {
-                    if (realtime.current)
-                      void realtime.current
-                        .reconnect()
-                        .catch(() => dispatch({ type: "FAILED" }));
-                    else dispatch({ type: "RETRY" });
-                  }}
+                  disabled={busy.isPending}
+                  onPress={
+                    usingHttpApi
+                      ? connectRealtime
+                      : () => dispatch({ type: "RETRY" })
+                  }
                 />
               )}
             </>

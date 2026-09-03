@@ -46,14 +46,33 @@ export class RealtimeTransport {
         audio: true,
         video: false,
       });
+      this.localStream = stream;
       const peer = new RTCPeerConnection();
+      this.peer = peer;
       for (const track of stream.getAudioTracks()) peer.addTrack(track, stream);
       const channel = peer.createDataChannel("oai-events");
+      this.channel = channel;
       channel.onmessage = (message: { data: string }) =>
         this.receive(message.data);
       channel.onerror = () =>
         this.fail(new Error("Realtime data channel failed."));
-      channel.onopen = () => this.callbacks.onState("connected");
+      const connected = new Promise<void>((resolve, reject) => {
+        const timeout = setTimeout(
+          () => reject(new Error("voice_connection_timeout")),
+          30_000,
+        );
+        channel.onopen = () => {
+          clearTimeout(timeout);
+          this.callbacks.onState("connected");
+          resolve();
+        };
+        channel.onclose = () => {
+          clearTimeout(timeout);
+          reject(new Error("voice_connection_closed"));
+        };
+      });
+      // Negotiation can fail before we await the data channel.
+      void connected.catch(() => undefined);
       peer.onconnectionstatechange = () => {
         if (peer.connectionState === "failed" && !this.closedByUser)
           this.callbacks.onState("reconnecting");
@@ -72,12 +91,13 @@ export class RealtimeTransport {
       this.channel = channel;
       this.localStream = stream;
       this.callId = answer.callId;
+      await connected;
       this.durationTimer = setTimeout(
         () => void this.close(),
         this.targetDurationMs,
       );
     } catch (error) {
-      this.stopMedia();
+      await this.close();
       this.fail(
         error instanceof Error
           ? error
@@ -129,7 +149,11 @@ export class RealtimeTransport {
   private receive(raw: string): void {
     try {
       const parsed: unknown = JSON.parse(raw);
-      if (isRecord(parsed)) this.callbacks.onEvent(parsed);
+      if (isRecord(parsed)) {
+        if (parsed.type === "error")
+          this.fail(new Error("voice_provider_error"));
+        else this.callbacks.onEvent(parsed);
+      }
     } catch {
       this.fail(new Error("Realtime returned an invalid data event."));
     }
@@ -142,6 +166,7 @@ export class RealtimeTransport {
   }
 
   private fail(error: Error): void {
+    void this.close();
     this.callbacks.onState("error");
     this.callbacks.onError(error);
   }

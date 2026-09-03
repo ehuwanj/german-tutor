@@ -92,12 +92,33 @@ android {
         applicationId 'com.vmate.tutor'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "0.1.0"
+        versionCode 4
+        versionName "0.1.3"
+
+        externalNativeBuild {
+            cmake {
+                // Hash long generated C++ object paths before Windows' path limit.
+                arguments "-DCMAKE_OBJECT_PATH_MAX=240"
+            }
+        }
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
+    externalNativeBuild {
+        cmake {
+            // Keep generated native build paths short in this monorepo on Windows.
+            buildStagingDirectory new File(gradle.gradleUserHomeDir, "vmate-cxx")
+        }
+    }
     signingConfigs {
+        release {
+            if (System.getenv("VMATE_ANDROID_KEYSTORE")) {
+                storeFile file(System.getenv("VMATE_ANDROID_KEYSTORE"))
+                storePassword System.getenv("VMATE_ANDROID_STORE_PASSWORD")
+                keyAlias System.getenv("VMATE_ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("VMATE_ANDROID_KEY_PASSWORD")
+            }
+        }
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'
@@ -110,9 +131,7 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
@@ -129,6 +148,17 @@ android {
     }
     androidResources {
         ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        ["VMATE_ANDROID_KEYSTORE", "VMATE_ANDROID_STORE_PASSWORD",
+         "VMATE_ANDROID_KEY_ALIAS", "VMATE_ANDROID_KEY_PASSWORD"].each { name ->
+            if (!System.getenv(name)) {
+                throw new GradleException("Missing ${name}; use npm run android:release from apps/mobile.")
+            }
+        }
     }
 }
 

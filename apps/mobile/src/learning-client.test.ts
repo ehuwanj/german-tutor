@@ -34,7 +34,10 @@ describe("deterministic fake learning loop", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const client = new HttpLearningClient("https://api.example.test", "test-token");
+    const client = new HttpLearningClient(
+      "https://api.example.test",
+      "test-token",
+    );
     await client.onboard({
       goal: "daily_life",
       cefr: "B1",
@@ -63,7 +66,10 @@ describe("deterministic fake learning loop", () => {
       { url: "https://project.supabase.co", anonKey: "public-anon-key" },
     );
 
-    await client.signIn({ email: "learner@example.test", password: "secret12" });
+    await client.signIn({
+      email: "learner@example.test",
+      password: "secret12",
+    });
     await client.rateFeedback("feedback-id", "helpful");
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
@@ -123,5 +129,62 @@ describe("deterministic fake learning loop", () => {
       strength: "Gut nachgefragt.",
     });
     expect(fetchMock).toHaveBeenCalledTimes(6);
+  });
+});
+
+it("retries a failed roleplay transition without creating another session", async () => {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ id: "session-1" })))
+    .mockResolvedValueOnce(new Response("{}"))
+    .mockRejectedValueOnce(new TypeError("network interrupted"))
+    .mockResolvedValueOnce(new Response("{}"));
+  vi.stubGlobal("fetch", fetchMock);
+  const client = new HttpLearningClient("https://api.example.test", "token");
+  await expect(
+    client.createSession("daily_life.delivery_problem"),
+  ).rejects.toThrow();
+  await expect(
+    client.createSession("daily_life.delivery_problem"),
+  ).resolves.toBe("session-1");
+  expect(fetchMock).toHaveBeenCalledTimes(4);
+  expect(fetchMock.mock.calls[3]![0]).toContain(
+    "session-1/commands/start_roleplay",
+  );
+  expect(fetchMock.mock.calls[3]![1].headers["idempotency-key"]).toBe(
+    fetchMock.mock.calls[2]![1].headers["idempotency-key"],
+  );
+});
+
+it("reads only the signed-in learner's active session with their JWT", async () => {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify([{ id: "active-session" }])),
+    )
+    .mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          id: "active-session",
+          scenarioKey: "housing.viewing_apartment",
+          state: "roleplay_active",
+          meaningfulSpokenTurns: 2,
+        }),
+      ),
+    );
+  vi.stubGlobal("fetch", fetchMock);
+  const client = new HttpLearningClient(
+    "https://api.example.test",
+    "learner-jwt",
+    undefined,
+    { url: "https://auth.example.test", anonKey: "public-key" },
+  );
+  expect(await client.getActiveSession()).toMatchObject({
+    id: "active-session",
+    meaningfulSpokenTurns: 2,
+  });
+  expect(fetchMock.mock.calls[0]![1].headers).toEqual({
+    apikey: "public-key",
+    authorization: "Bearer learner-jwt",
   });
 });

@@ -1,3 +1,5 @@
+import { AuthSession, type ResumeRoute } from "./auth-session";
+import { sessionStorage } from "./session-storage";
 import type {
   Feedback,
   Mission,
@@ -7,6 +9,15 @@ import type {
 } from "./types";
 
 export interface LearningClient {
+  getActiveSession?(): Promise<ActiveSession | null>;
+  submitRecordedSpeech?(
+    sessionId: string,
+    transcript: string,
+    speechMs: number,
+  ): Promise<number>;
+  restoreSession?(): Promise<ResumeRoute | null>;
+  checkpoint?(route: ResumeRoute): Promise<void>;
+  signOut?(): Promise<void>;
   signIn(input: { email: string; password: string }): Promise<void>;
   signUp(input: { email: string; password: string }): Promise<void>;
   onboard(input: {
@@ -40,6 +51,13 @@ export interface LearningClient {
     modality: "speech" | "text",
   ): Promise<void>;
   getProgress(): Promise<ProgressSummary>;
+}
+
+export interface ActiveSession {
+  id: string;
+  scenarioKey: string;
+  state: string;
+  meaningfulSpokenTurns: number;
 }
 
 const delay = async () => Promise.resolve();
@@ -212,6 +230,31 @@ export class FakeLearningClient implements LearningClient {
 }
 
 export class HttpLearningClient implements LearningClient {
+  async getActiveSession(): Promise<ActiveSession | null> {
+    if (!this.supabase.url || !this.supabase.anonKey) return null;
+    const token = this.authSession
+      ? await this.authSession.token()
+      : this.token;
+    // This read uses the learner JWT and the table's owner-only RLS policy.
+    // All session transitions still go through the authenticated application API.
+    const response = await fetch(
+      `${this.supabase.url}/rest/v1/scenario_sessions?select=id&state=in.(roleplay_active,retry_active)&limit=1`,
+      {
+        headers: {
+          apikey: this.supabase.anonKey,
+          authorization: `Bearer ${token}`,
+        },
+      },
+    );
+    if (!response.ok) throw new ApiRequestError(response.status);
+    const rows = (await response.json()) as Array<{ id: string }>;
+    return rows[0]
+      ? this.request<ActiveSession>(`/v1/scenario-sessions/${rows[0].id}`)
+      : null;
+  }
+  private pendingStart:
+    | { scenarioKey: string; key: string; id?: string; briefed?: boolean }
+    | undefined;
   constructor(
     private readonly baseUrl: string,
     private token = "",
@@ -223,10 +266,25 @@ export class HttpLearningClient implements LearningClient {
       url: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
       anonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
     },
+    private readonly authSession?: AuthSession,
   ) {}
+  async restoreSession() {
+    return this.authSession?.restore() ?? null;
+  }
+  async checkpoint(route: ResumeRoute) {
+    await this.authSession?.checkpoint(route);
+  }
+  async signOut() {
+    await this.authSession?.signOut();
+    this.token = "";
+  }
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    if (this.authSession) this.token = await this.authSession.token();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
+      signal: init.signal ?? controller.signal,
       headers: {
         authorization: `Bearer ${this.token}`,
         ...(init.body === undefined
@@ -234,7 +292,7 @@ export class HttpLearningClient implements LearningClient {
           : { "content-type": "application/json" }),
         ...(init.headers ?? {}),
       },
-    });
+    }).finally(() => clearTimeout(timeout));
     if (!response.ok) {
       let details: { code?: string; requestId?: string } = {};
       try {
@@ -271,13 +329,48 @@ export class HttpLearningClient implements LearningClient {
     });
     const body = (await response.json().catch(() => ({}))) as {
       access_token?: string;
+      refresh_token?: string;
+      expires_in?: number;
+      code?: string | number;
+      error_code?: string;
       error_description?: string;
       msg?: string;
-      user?: { id?: string };
+      id?: string;
+      identities?: unknown[];
+      user?: { id?: string; identities?: unknown[] };
     };
-    if (!response.ok)
-      throw new Error(body.error_description ?? body.msg ?? "auth_failed");
-    if (!body.access_token) throw new Error("email_confirmation_required");
+    if (!response.ok) {
+      const code =
+        body.error_code ??
+        (typeof body.code === "string" ? body.code : undefined);
+      const message = body.error_description ?? body.msg;
+      // Older Auth versions report the duplicate as text rather than a code.
+      throw new Error(
+        code ??
+          (message === "User already registered"
+            ? "user_already_exists"
+            : "auth_failed"),
+      );
+    }
+    if (!body.access_token) {
+      // The REST signup endpoint returns the user at the top level. With
+      // confirmations enabled, an existing account can return HTTP 200 with
+      // an empty identities array instead of an explicit duplicate error.
+      const user = body.user ?? body;
+      if (
+        path === "/auth/v1/signup" &&
+        user.id &&
+        Array.isArray(user.identities)
+      ) {
+        throw new Error(
+          user.identities.length === 0
+            ? "email_exists"
+            : "email_confirmation_required",
+        );
+      }
+      throw new Error("auth_failed");
+    }
+    if (this.authSession) await this.authSession.accept(body);
     this.token = body.access_token;
   }
   async signIn(input: { email: string; password: string }) {
@@ -323,6 +416,12 @@ export class HttpLearningClient implements LearningClient {
       selectionRule: string;
       reasonTemplateKeys: string[];
     }>("/v1/daily-missions/today");
+    const active = await this.getActiveSession();
+    if (active?.state === "roleplay_active") {
+      value.targetKey = active.scenarioKey;
+      value.type = "resume";
+      value.selectionRule = "resume_incomplete";
+    }
     const recommendations = await this.getRecommendations();
     const scenario = recommendations.find(
       (x) => x.scenarioKey === value.targetKey,
@@ -348,22 +447,39 @@ export class HttpLearningClient implements LearningClient {
     return value.items;
   }
   async createSession(scenarioKey: string) {
-    const value = await this.request<{ id: string }>("/v1/scenario-sessions", {
-      method: "POST",
-      headers: { "idempotency-key": `session-${Date.now()}` },
-      body: JSON.stringify({ scenarioKey, difficultyMode: "standard" }),
-    });
-    await this.command(value.id, "brief");
-    await this.command(value.id, "start_roleplay");
-    return value.id;
+    if (this.pendingStart?.scenarioKey !== scenarioKey)
+      this.pendingStart = { scenarioKey, key: `session-${Date.now()}` };
+    const pending = this.pendingStart;
+    if (!pending.id) {
+      const value = await this.request<{ id: string }>(
+        "/v1/scenario-sessions",
+        {
+          method: "POST",
+          headers: { "idempotency-key": pending.key },
+          body: JSON.stringify({ scenarioKey, difficultyMode: "standard" }),
+        },
+      );
+      pending.id = value.id;
+    }
+    if (!pending.briefed) {
+      await this.command(pending.id, "brief", `${pending.key}-brief`);
+      pending.briefed = true;
+    }
+    await this.command(pending.id, "start_roleplay", `${pending.key}-start`);
+    this.pendingStart = undefined;
+    return pending.id;
   }
-  private async command(sessionId: string, command: string) {
+  private async command(
+    sessionId: string,
+    command: string,
+    key = `${command}-${sessionId}-${Date.now()}`,
+  ) {
     await this.request(
       `/v1/scenario-sessions/${sessionId}/commands/${command}`,
       {
         method: "POST",
         headers: {
-          "idempotency-key": `${command}-${sessionId}-${Date.now()}`,
+          "idempotency-key": key,
         },
       },
     );
@@ -379,20 +495,31 @@ export class HttpLearningClient implements LearningClient {
     );
   }
   async submitSpeech(sessionId: string, transcript: string, speechMs = 0) {
-    await this.request(`/v1/scenario-sessions/${sessionId}/utterances`, {
-      method: "POST",
-      headers: { "idempotency-key": `turn-${Date.now()}` },
-      body: JSON.stringify({
-        role: "learner",
-        modality: "speech",
-        transcript,
-        speechMs,
-        isFinal: true,
-        occurredAt: new Date().toISOString(),
-        sourceTrust: "client_relayed",
-      }),
-    });
+    await this.submitRecordedSpeech(sessionId, transcript, speechMs);
     return "Danke. Erzählen Sie bitte weiter.";
+  }
+  async submitRecordedSpeech(
+    sessionId: string,
+    transcript: string,
+    speechMs: number,
+  ) {
+    const result = await this.request<{ meaningfulSpokenTurns: number }>(
+      `/v1/scenario-sessions/${sessionId}/utterances`,
+      {
+        method: "POST",
+        headers: { "idempotency-key": `turn-${Date.now()}` },
+        body: JSON.stringify({
+          role: "learner",
+          modality: "speech",
+          transcript,
+          speechMs,
+          isFinal: true,
+          occurredAt: new Date().toISOString(),
+          sourceTrust: "client_relayed",
+        }),
+      },
+    );
+    return result.meaningfulSpokenTurns;
   }
   async completeRoleplay(_sessionId: string): Promise<Feedback> {
     for (const command of [
@@ -571,5 +698,15 @@ export const learningClient: LearningClient =
   process.env.EXPO_PUBLIC_USE_HTTP_API === "true"
     ? new HttpLearningClient(
         process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:8080",
+        "",
+        undefined,
+        undefined,
+        new AuthSession(
+          {
+            url: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
+            anonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+          },
+          sessionStorage,
+        ),
       )
     : new FakeLearningClient();

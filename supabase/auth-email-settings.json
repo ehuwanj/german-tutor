@@ -1,0 +1,6 @@
+{
+  "site_url": "vmate://",
+  "redirect_urls": ["vmate://"],
+  "mailer_subjects_confirmation": "Confirm your email address for vmate",
+  "confirmation_template": "supabase/templates/confirmation.html"
+}
