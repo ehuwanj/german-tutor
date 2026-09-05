@@ -112,8 +112,11 @@ const app = buildApp({
           model: config.OPENAI_REALTIME_MODEL ?? "gpt-realtime-2.1",
           voice: config.OPENAI_REALTIME_VOICE ?? "marin",
           maxOutputTokens: config.OPENAI_REALTIME_MAX_OUTPUT_TOKENS ?? 300,
-          baseUrl:
-            config.OPENAI_REALTIME_BASE_URL ?? "https://eu.api.openai.com",
+          // Regional endpoints require an OpenAI project with matching geography
+          // restrictions. Use one only when deployment config explicitly opts in.
+          ...(config.OPENAI_REALTIME_BASE_URL
+            ? { baseUrl: config.OPENAI_REALTIME_BASE_URL }
+            : {}),
         }),
       }
     : {}),

@@ -121,6 +121,9 @@ export class OpenAiRealtimeVoiceProvider implements RealtimeVoiceProvider {
     });
 
     const body = new FormData();
+    // These must be regular form fields. Supplying a Blob/file name makes the
+    // unified calls endpoint treat the part as a file and report that the `sdp`
+    // field is missing.
     body.set("sdp", input.sdpOffer);
     body.set("session", JSON.stringify(session));
 

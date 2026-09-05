@@ -137,6 +137,13 @@ npm run install:devices:build --workspace=@ai-tutor/mobile
 
 This repository includes a checked-in native Android project at `apps/mobile/android`. It uses an Expo development client because realtime voice depends on native WebRTC and is not supported by Expo Go.
 
+The signed release command `npm run android:release --workspace=@ai-tutor/mobile`
+increments both the semantic patch version and Android `versionCode` before every
+build. It writes a versioned APK such as `dist/android/vmate-0.1.4-5.apk`, keeps
+`dist/android/vmate-release.apk` as the latest-build alias, and records the result
+in `dist/android/release.json`. Commit the updated `app.json` and `build.gradle`
+with each release so future builds remain monotonic and Android accepts upgrades.
+
 ### Quick start: Android Studio simulated device
 
 1. Open Android Studio.

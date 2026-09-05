@@ -69,6 +69,17 @@ describe("initializeCall request shape", () => {
     expect(session.model).toBe("gpt-realtime-2.1");
   });
 
+  it("uses an explicitly configured regional endpoint", async () => {
+    const { instance, lastRequest } = provider({
+      baseUrl: "https://eu.api.openai.com/",
+    });
+    await instance.initializeCall(callInput);
+
+    expect(lastRequest().url).toBe(
+      "https://eu.api.openai.com/v1/realtime/calls",
+    );
+  });
+
   it("authorizes with the standard provider key server-side", async () => {
     const { instance, lastRequest } = provider();
     await instance.initializeCall(callInput);

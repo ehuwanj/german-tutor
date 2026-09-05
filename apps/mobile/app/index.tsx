@@ -50,10 +50,18 @@ const hints = [
   "Ich interessiere mich für die Wohnung. Was ist der nächste Schritt?",
 ];
 const learnerLanguages = [
-  ["zh-CN", "中文"],
-  ["en-US", "English"],
-  ["fr-FR", "Français"],
-  ["it-IT", "Italiano"],
+  ["zh-CN", "Chinesisch"],
+  ["en-US", "Englisch"],
+  ["fr-FR", "Französisch"],
+  ["it-IT", "Italienisch"],
+] as const;
+const additionalLearnerLanguages = [
+  ["es-ES", "Spanisch"],
+  ["pt-PT", "Portugiesisch"],
+  ["pl-PL", "Polnisch"],
+  ["tr-TR", "Türkisch"],
+  ["uk-UA", "Ukrainisch"],
+  ["ar", "Arabisch"],
 ] as const;
 const languageTagPattern = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
@@ -97,6 +105,8 @@ function Button({
 
 function Header({
   title,
+  route,
+  go,
 }: {
   title: string;
   route: AppRoute;
@@ -104,7 +114,26 @@ function Header({
 }) {
   return (
     <View style={styles.header}>
-      <Text style={styles.brand}>vmate</Text>
+      <View style={styles.headerTop}>
+        <Text style={styles.brand}>vmate</Text>
+        {["today", "practice", "review", "progress", "settings"].includes(
+          route,
+        ) && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              route === "settings" ? "Zurück" : "Einstellungen"
+            }
+            testID="open-settings"
+            onPress={() => go(route === "settings" ? "today" : "settings")}
+            style={styles.settingsButton}
+          >
+            <Text style={styles.settingsIcon}>
+              {route === "settings" ? "‹" : "⚙"}
+            </Text>
+          </Pressable>
+        )}
+      </View>
       <Text accessibilityRole="header" style={styles.headerTitle}>
         {title}
       </Text>
@@ -183,6 +212,8 @@ export default function HomeScreen() {
   const [goal, setGoal] = useState("daily_life");
   const [cefr, setCefr] = useState("B1");
   const [learnerLanguage, setLearnerLanguage] = useState("zh-CN");
+  const [baselineFromSettings, setBaselineFromSettings] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
@@ -249,6 +280,15 @@ export default function HomeScreen() {
     }
     setRoute(next);
   };
+  useEffect(() => {
+    if (route !== "settings" || !usingHttpApi) return;
+    void learningClient.getSettings?.().then((settings) => {
+      if (!settings) return;
+      setGoal(settings.goal);
+      setCefr(settings.cefr);
+      setLearnerLanguage(settings.learnerLanguage);
+    });
+  }, [route]);
   const authenticate = (mode: "signIn" | "signUp") => {
     if (busy.isPending) return;
     Keyboard.dismiss();
@@ -260,7 +300,26 @@ export default function HomeScreen() {
       {
         onSuccess: () => {
           setPassword("");
-          go("onboarding");
+          void learningClient
+            .getSettings?.()
+            .then(async (settings) => {
+              if (!settings) {
+                go("onboarding");
+                return;
+              }
+              setGoal(settings.goal);
+              setCefr(settings.cefr);
+              setLearnerLanguage(settings.learnerLanguage);
+              const next = settings.hasBaseline ? "today" : "baseline";
+              await learningClient.checkpoint?.(next);
+              go(next);
+            })
+            .catch(() => {
+              setAuthError(
+                "Dein Lernprofil konnte gerade nicht geladen werden. Bitte versuche es erneut.",
+              );
+              go("auth");
+            });
         },
         onError: (error) => {
           setAuthError(authErrorMessage(error, mode));
@@ -419,6 +478,7 @@ export default function HomeScreen() {
         retry: "Noch einmal anwenden",
         review: "Review",
         progress: "Fortschritt",
+        settings: "Einstellungen",
       })[route],
     [route, briefing],
   );
@@ -455,25 +515,6 @@ export default function HomeScreen() {
       edges={["top", "right", "bottom", "left"]}
     >
       <Header title={screenTitle} route={route} go={go} />
-      {usingHttpApi && route !== "welcome" && route !== "auth" && (
-        <Pressable
-          accessibilityRole="button"
-          testID="auth-sign-out"
-          disabled={busy.isPending}
-          onPress={() =>
-            busy.mutate(async () => {
-              await learningClient.signOut?.();
-              realtime.current?.close();
-              queryClient.clear();
-              setPassword("");
-              go("auth");
-            })
-          }
-          style={{ alignSelf: "flex-end", padding: 12 }}
-        >
-          <Text style={{ color: colors.green }}>Abmelden</Text>
-        </Pressable>
-      )}
       <KeyboardAvoidingView
         style={styles.keyboardAvoider}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -676,22 +717,36 @@ export default function HomeScreen() {
                   </Pressable>
                 ))}
               </View>
-              <Text style={styles.label}>Andere Sprache (BCP-47-Code)</Text>
-              <TextInput
-                accessibilityLabel="Andere Sprache"
-                testID="learner-language-custom"
-                autoCapitalize="none"
-                autoCorrect={false}
-                value={learnerLanguage}
-                onChangeText={setLearnerLanguage}
-                placeholder="z. B. es-ES"
-                style={styles.input}
-              />
+              <Text style={styles.label}>Andere Sprache</Text>
+              <View style={styles.chips}>
+                {additionalLearnerLanguages.map(([tag, label]) => (
+                  <Pressable
+                    key={tag}
+                    testID={`learner-language-${tag}`}
+                    onPress={() => setLearnerLanguage(tag)}
+                    style={[
+                      styles.chip,
+                      learnerLanguage === tag && styles.chipActive,
+                    ]}
+                  >
+                    <Text
+                      style={
+                        learnerLanguage === tag
+                          ? styles.chipTextActive
+                          : styles.chipText
+                      }
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
               <Button
                 title="Weiter zur Sprechprobe"
                 disabled={!languageTagPattern.test(learnerLanguage)}
                 onPress={() =>
                   busy.mutate(async () => {
+                    setBaselineFromSettings(false);
                     await learningClient.onboard({
                       goal,
                       cefr,
@@ -707,7 +762,9 @@ export default function HomeScreen() {
 
           {route === "baseline" && (
             <>
-              <Text style={styles.kicker}>SCHRITT 2 VON 2</Text>
+              {!baselineFromSettings && (
+                <Text style={styles.kicker}>SCHRITT 2 VON 2</Text>
+              )}
               <Text style={styles.heroSmall}>Eine kurze Sprechprobe</Text>
               <Text style={styles.lead}>
                 Erzähle auf Deutsch, warum du lernst und welche Alltagssituation
@@ -719,9 +776,10 @@ export default function HomeScreen() {
                   onContinue={async () => {
                     // A local microphone check has no server-verified speech evidence.
                     await learningClient.submitBaseline(0);
-                    await learningClient.checkpoint?.("today");
+                    if (!baselineFromSettings)
+                      await learningClient.checkpoint?.("today");
                     await queryClient.invalidateQueries();
-                    go("today");
+                    go(baselineFromSettings ? "settings" : "today");
                   }}
                 />
               ) : (
@@ -744,8 +802,9 @@ export default function HomeScreen() {
                       busy.mutate(async () => {
                         await learningClient.submitBaseline(120);
                         await queryClient.invalidateQueries();
-                        await learningClient.checkpoint?.("today");
-                        go("today");
+                        if (!baselineFromSettings)
+                          await learningClient.checkpoint?.("today");
+                        go(baselineFromSettings ? "settings" : "today");
                       })
                     }
                   />
@@ -785,6 +844,130 @@ export default function HomeScreen() {
                 </Text>
               </>
             ))}
+
+          {route === "settings" && (
+            <>
+              <Text style={styles.kicker}>LERNPROFIL</Text>
+              <Text style={styles.heroSmall}>Deine Einstellungen</Text>
+              <Text style={styles.label}>Lernziel</Text>
+              <View style={styles.chips}>
+                {[
+                  ["daily_life", "Alltag"],
+                  ["work", "Arbeit"],
+                  ["confidence", "Sicherheit"],
+                ].map(([key, label]) => (
+                  <Pressable
+                    key={key}
+                    onPress={() => {
+                      setGoal(key!);
+                      setSettingsSaved(false);
+                    }}
+                    style={[styles.chip, goal === key && styles.chipActive]}
+                  >
+                    <Text
+                      style={
+                        goal === key ? styles.chipTextActive : styles.chipText
+                      }
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.label}>Ungefähres Niveau</Text>
+              <View style={styles.chips}>
+                {["A2", "B1", "B2"].map((value) => (
+                  <Pressable
+                    key={value}
+                    onPress={() => {
+                      setCefr(value);
+                      setSettingsSaved(false);
+                    }}
+                    style={[styles.chip, cefr === value && styles.chipActive]}
+                  >
+                    <Text
+                      style={
+                        cefr === value ? styles.chipTextActive : styles.chipText
+                      }
+                    >
+                      {value}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.label}>Sprache für Erklärungen</Text>
+              <View style={styles.chips}>
+                {[...learnerLanguages, ...additionalLearnerLanguages].map(
+                  ([tag, label]) => (
+                    <Pressable
+                      key={tag}
+                      onPress={() => {
+                        setLearnerLanguage(tag);
+                        setSettingsSaved(false);
+                      }}
+                      style={[
+                        styles.chip,
+                        learnerLanguage === tag && styles.chipActive,
+                      ]}
+                    >
+                      <Text
+                        style={
+                          learnerLanguage === tag
+                            ? styles.chipTextActive
+                            : styles.chipText
+                        }
+                      >
+                        {label}
+                      </Text>
+                    </Pressable>
+                  ),
+                )}
+              </View>
+              <Button
+                title={settingsSaved ? "Gespeichert" : "Änderungen speichern"}
+                disabled={
+                  busy.isPending || !languageTagPattern.test(learnerLanguage)
+                }
+                onPress={() =>
+                  busy.mutate(async () => {
+                    await learningClient.onboard({
+                      goal,
+                      cefr,
+                      learnerLanguage,
+                    });
+                    setSettingsSaved(true);
+                    await queryClient.invalidateQueries();
+                  })
+                }
+              />
+              <Button
+                title="Sprechprobe erneut machen"
+                secondary
+                onPress={() => {
+                  setBaselineFromSettings(true);
+                  go("baseline");
+                }}
+              />
+              {usingHttpApi && (
+                <Button
+                  testID="auth-sign-out"
+                  title="Abmelden"
+                  secondary
+                  disabled={busy.isPending}
+                  onPress={() =>
+                    busy.mutate(async () => {
+                      await learningClient.signOut?.();
+                      await realtime.current?.close();
+                      queryClient.clear();
+                      setPassword("");
+                      setBaselineFromSettings(false);
+                      go("auth");
+                    })
+                  }
+                />
+              )}
+            </>
+          )}
 
           {route === "practice" && (
             <>
@@ -1338,6 +1521,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
+  headerTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  settingsButton: {
+    minWidth: 44,
+    minHeight: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  settingsIcon: { color: colors.green, fontSize: 24, fontWeight: "700" },
   brand: {
     color: colors.green,
     fontWeight: "900",

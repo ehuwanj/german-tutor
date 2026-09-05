@@ -16,6 +16,7 @@ import {
   generateOpenApiDocument,
   OnboardingRequestSchema,
   OnboardingResponseSchema,
+  LearnerSettingsResponseSchema,
   ProgressSummaryResponseSchema,
   RealtimeCallRequestSchema,
   RealtimeCallResponseSchema,
@@ -261,12 +262,18 @@ export function buildApp({
     });
     return reply.code(result.status).send(result.body);
   });
+  app.get("/v1/settings", async (request, reply) => {
+    const userId = await user(request);
+    const settings = await store.getSettings(userId);
+    if (!settings)
+      return reply.code(404).send({ error: { code: "not_found" } });
+    return response(LearnerSettingsResponseSchema, settings);
+  });
   app.post("/v1/baseline-sessions", async (request, reply) => {
     const userId = await user(request);
     const body = parse(BaselineSessionRequestSchema, request.body);
-    const result = await mutation(request, userId, async () => ({
-      status: 201,
-      body: adaptiveLearning
+    const result = await mutation(request, userId, async () => {
+      const assessment = adaptiveLearning
         ? await adaptiveLearning.baseline(userId, body.speechSeconds)
         : {
             schemaVersion: 1,
@@ -284,8 +291,10 @@ export function buildApp({
             speechSeconds: body.speechSeconds,
             evidenceSufficient: body.speechSeconds >= 60,
             confidence: 0.1,
-          },
-    }));
+          };
+      await store.markBaselineComplete(userId);
+      return { status: 201, body: assessment };
+    });
     return reply.code(result.status).send(result.body);
   });
   app.get("/v1/daily-missions/today", async (request) => {

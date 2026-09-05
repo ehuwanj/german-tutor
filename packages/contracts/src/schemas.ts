@@ -322,6 +322,15 @@ export const OnboardingResponseSchema = z
   })
   .meta({ id: "OnboardingResponse" });
 
+export const LearnerSettingsResponseSchema = z
+  .object({
+    goal: z.string().min(1),
+    cefr: cefrLevel,
+    learnerLanguage: languageTag,
+    hasBaseline: z.boolean(),
+  })
+  .meta({ id: "LearnerSettingsResponse" });
+
 export const BaselineSessionRequestSchema = z
   .object({ speechSeconds: z.number().nonnegative() })
   .meta({ id: "BaselineSessionRequest" });
@@ -557,6 +566,7 @@ export const EntitlementsResponseSchema = z
 /** Every route docs/19 Phase D step 3 requires, as `[method, path]`. */
 export const PHASE_D_ENDPOINTS = Object.freeze([
   ["post", "/v1/onboarding"],
+  ["get", "/v1/settings"],
   ["post", "/v1/baseline-sessions"],
   ["get", "/v1/daily-missions/today"],
   ["get", "/v1/scenarios/recommendations"],
@@ -592,6 +602,7 @@ export const CONTRACT_SCHEMA_NAMES = Object.freeze([
   "ReviewResultRequest",
   "OnboardingRequest",
   "OnboardingResponse",
+  "LearnerSettingsResponse",
   "BaselineSessionRequest",
   "DailyMissionResponse",
   "ScenarioRecommendationsResponse",

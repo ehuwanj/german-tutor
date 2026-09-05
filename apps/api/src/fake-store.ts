@@ -26,6 +26,15 @@ export interface FakeSession {
 }
 export class FakeLifecycleStore {
   profiles = new Set<string>();
+  profileSettings = new Map<
+    string,
+    {
+      goal: string;
+      cefr: string;
+      learnerLanguage: string;
+      hasBaseline: boolean;
+    }
+  >();
   sessions = new Map<string, FakeSession>();
   feedbackOwners = new Map<string, string>();
   reviews = new Map<string, string>();
@@ -36,8 +45,25 @@ export class FakeLifecycleStore {
   realtime: RealtimeVoiceProvider = new FakeRealtimeVoiceProvider();
   analysis = new FakePedagogyAnalysisProvider();
   async completeProfile(userId: string, _input: unknown): Promise<void> {
-    void _input;
+    const input = _input as {
+      goalKeys: string[];
+      selfReportedCefr: string;
+      learnerLanguage: string;
+    };
     this.profiles.add(userId);
+    this.profileSettings.set(userId, {
+      goal: input.goalKeys[0] ?? "daily_life",
+      cefr: input.selfReportedCefr,
+      learnerLanguage: input.learnerLanguage,
+      hasBaseline: this.profileSettings.get(userId)?.hasBaseline ?? false,
+    });
+  }
+  async getSettings(userId: string) {
+    return this.profileSettings.get(userId) ?? null;
+  }
+  async markBaselineComplete(userId: string) {
+    const settings = this.profileSettings.get(userId);
+    if (settings) settings.hasBaseline = true;
   }
   async createSession(
     userId: string,

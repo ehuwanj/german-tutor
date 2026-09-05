@@ -6,6 +6,7 @@ import type {
   ProgressSummary,
   ReviewItem,
   ScenarioRecommendation,
+  LearnerSettings,
 } from "./types";
 
 export interface LearningClient {
@@ -20,6 +21,7 @@ export interface LearningClient {
   signOut?(): Promise<void>;
   signIn(input: { email: string; password: string }): Promise<void>;
   signUp(input: { email: string; password: string }): Promise<void>;
+  getSettings?(): Promise<LearnerSettings | null>;
   onboard(input: {
     goal: string;
     cefr: string;
@@ -72,6 +74,9 @@ export class FakeLearningClient implements LearningClient {
   async signUp(_input: { email: string; password: string }) {
     void _input;
     await delay();
+  }
+  async getSettings(): Promise<LearnerSettings | null> {
+    return null;
   }
   async onboard(_input: {
     goal: string;
@@ -378,6 +383,14 @@ export class HttpLearningClient implements LearningClient {
   }
   async signUp(input: { email: string; password: string }) {
     await this.authenticate("/auth/v1/signup", input);
+  }
+  async getSettings(): Promise<LearnerSettings | null> {
+    try {
+      return await this.request<LearnerSettings>("/v1/settings");
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.status === 404) return null;
+      throw error;
+    }
   }
   async onboard(input: {
     goal: string;

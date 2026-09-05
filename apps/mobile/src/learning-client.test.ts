@@ -50,6 +50,32 @@ describe("deterministic fake learning loop", () => {
     });
   });
 
+  it("loads persisted settings to distinguish first login from a returning learner", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          goal: "work",
+          cefr: "B2",
+          learnerLanguage: "en-US",
+          hasBaseline: true,
+        }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient(
+      "https://api.example.test",
+      "test-token",
+    );
+
+    await expect(client.getSettings()).resolves.toMatchObject({
+      goal: "work",
+      hasBaseline: true,
+    });
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "https://api.example.test/v1/settings",
+    );
+  });
+
   it("exchanges Supabase credentials for a user access token", async () => {
     const fetchMock = vi
       .fn()

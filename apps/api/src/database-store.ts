@@ -39,10 +39,38 @@ export class DatabaseLifecycleStore extends FakeLifecycleStore {
     await sql`insert into learner_profiles (user_id, learner_language, self_reported_cefr, correction_mode, preferred_session_minutes, timezone, window_kind, custom_local_time, age_confirmed_adult) values (${userId}::uuid, ${value.learnerLanguage}, ${value.selfReportedCefr}::cefr_level, ${value.correctionMode}::correction_mode, ${value.preferredSessionMinutes}, ${value.timezone}, ${value.windowKind}, ${value.customLocalTime ?? null}::time, true) on conflict (user_id) do update set learner_language = excluded.learner_language, self_reported_cefr = excluded.self_reported_cefr, correction_mode = excluded.correction_mode, preferred_session_minutes = excluded.preferred_session_minutes, timezone = excluded.timezone, window_kind = excluded.window_kind, custom_local_time = excluded.custom_local_time`.execute(
       this.db,
     );
+    await sql`update learning_goals set status='dropped' where user_id=${userId}::uuid and status='active' and not (goal_key = any(${value.goalKeys}))`.execute(
+      this.db,
+    );
     for (const goal of value.goalKeys)
-      await sql`insert into learning_goals (user_id, goal_key) values (${userId}::uuid, ${goal}) on conflict (user_id, goal_key) do nothing`.execute(
+      await sql`insert into learning_goals (user_id, goal_key, status) values (${userId}::uuid, ${goal}, 'active') on conflict (user_id, goal_key) do update set status='active'`.execute(
         this.db,
       );
+  }
+  override async getSettings(userId: string) {
+    const result = await sql<{
+      learner_language: string;
+      self_reported_cefr: string;
+      goal_key: string | null;
+      has_baseline: boolean;
+    }>`select p.learner_language, p.self_reported_cefr::text, g.goal_key,
+        exists(select 1 from assessments a where a.user_id=p.user_id and a.assessment_type='baseline') as has_baseline
+      from learner_profiles p
+      left join lateral (
+        select goal_key from learning_goals
+        where user_id=p.user_id and status='active'
+        order by priority desc, created_at asc limit 1
+      ) g on true
+      where p.user_id=${userId}::uuid`.execute(this.db);
+    const row = result.rows[0];
+    return row
+      ? {
+          goal: row.goal_key ?? "daily_life",
+          cefr: row.self_reported_cefr,
+          learnerLanguage: row.learner_language,
+          hasBaseline: row.has_baseline,
+        }
+      : null;
   }
   override async createSession(
     userId: string,

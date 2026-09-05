@@ -4,6 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parseEnv } from "node:util";
+import { bumpAndroidReleaseVersion } from "./release-version.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const cloud = parseEnv(readFileSync(join(root, ".env.cloud"), "utf8"));
@@ -61,7 +62,10 @@ if (!existsSync(keystore)) {
     "-storepass:env", "VMATE_ANDROID_STORE_PASSWORD", "-keypass:env", "VMATE_ANDROID_KEY_PASSWORD",
     "-keyalg", "RSA", "-keysize", "3072", "-validity", "10000", "-dname", "CN=vmate Android Release", "-noprompt"]);
 }
-console.log(`Building standalone release for ${cloud.API_BASE_URL}`);
+const release = bumpAndroidReleaseVersion(root);
+console.log(
+  `Building vmate ${release.versionName} (${release.versionCode}) for ${cloud.API_BASE_URL}`,
+);
 const android = join(root, "apps/mobile/android");
 const args = [":app:assembleRelease", "-PreactNativeArchitectures=arm64-v8a,x86_64", "--console=plain"];
 if (process.platform === "win32") {
@@ -71,6 +75,16 @@ if (process.platform === "win32") {
 }
 const output = join(root, "dist/android");
 mkdirSync(output, { recursive: true });
-copyFileSync(join(android, "app/build/outputs/apk/release/app-release.apk"), join(output, "vmate-release.apk"));
-console.log(`APK: ${join(output, "vmate-release.apk")}`);
+const builtApk = join(android, "app/build/outputs/apk/release/app-release.apk");
+const versionedApk = join(
+  output,
+  `vmate-${release.versionName}-${release.versionCode}.apk`,
+);
+copyFileSync(builtApk, versionedApk);
+copyFileSync(builtApk, join(output, "vmate-release.apk"));
+writeFileSync(
+  join(output, "release.json"),
+  `${JSON.stringify({ ...release, apk: versionedApk }, null, 2)}\n`,
+);
+console.log(`APK: ${versionedApk}`);
 console.log("Back up .android-signing securely; the same key is required for future app updates.");

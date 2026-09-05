@@ -517,6 +517,42 @@
         "pattern": "^[A-Za-z0-9._:-]+$",
         "type": "string"
       },
+      "LearnerSettingsResponse": {
+        "properties": {
+          "cefr": {
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "goal": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "hasBaseline": {
+            "type": "boolean"
+          },
+          "learnerLanguage": {
+            "maxLength": 35,
+            "minLength": 2,
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "cefr",
+          "learnerLanguage",
+          "hasBaseline"
+        ],
+        "type": "object"
+      },
       "LearningEvidenceKind": {
         "enum": [
           "spoken_unassisted_success",
@@ -2714,6 +2750,43 @@
           }
         },
         "summary": "Ranked Scenario recommendations"
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerSettingsResponse"
+                }
+              }
+            },
+            "description": "Learner settings"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Get learner settings and onboarding status"
       }
     }
   },

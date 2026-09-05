@@ -16,6 +16,7 @@ import {
   ExpressionNormalizationSchema,
   FeedbackRatingRequestSchema,
   IdempotencyKeySchema,
+  LearnerSettingsResponseSchema,
   NormalizedUtteranceSchema,
   OnboardingRequestSchema,
   OnboardingResponseSchema,
@@ -95,6 +96,13 @@ export function generateOpenApiDocument(): Record<string, unknown> {
     summary: "Complete learner setup",
     request: mutationRequest(OnboardingRequestSchema),
     responses: created("Learner profile created", OnboardingResponseSchema),
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/v1/settings",
+    summary: "Get learner settings and onboarding status",
+    responses: ok("Learner settings", LearnerSettingsResponseSchema),
   });
 
   registry.registerPath({

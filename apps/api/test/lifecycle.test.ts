@@ -74,6 +74,18 @@ describe("fake-provider REST lifecycle", () => {
       },
     });
     expect(onboarding.statusCode).toBe(201);
+    const settings = await app.inject({
+      method: "GET",
+      url: "/v1/settings",
+      headers: headers(),
+    });
+    expect(settings.statusCode).toBe(200);
+    expect(settings.json()).toMatchObject({
+      goal: "daily_life",
+      cefr: "B1",
+      learnerLanguage: "zh-CN",
+      hasBaseline: false,
+    });
     const recommendations = await app.inject({
       method: "GET",
       url: "/v1/scenarios/recommendations",

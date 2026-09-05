@@ -10,7 +10,15 @@ export type AppRoute =
   | "feedback"
   | "retry"
   | "review"
-  | "progress";
+  | "progress"
+  | "settings";
+
+export interface LearnerSettings {
+  goal: string;
+  cefr: string;
+  learnerLanguage: string;
+  hasBaseline: boolean;
+}
 
 export interface Mission {
   id: string;
