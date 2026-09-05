@@ -106,7 +106,7 @@ export function VoiceSample({
       {error ? <Text accessibilityRole="alert">{error}</Text> : null}
       {denied && (
         <>
-          <Text>Bitte erlaube vmate den Mikrofonzugriff.</Text>
+          <Text>Bitte erlaube VMate den Mikrofonzugriff.</Text>
           <Button
             title="Einstellungen öffnen"
             onPress={() => void Linking.openSettings()}

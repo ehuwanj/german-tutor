@@ -92,8 +92,8 @@ android {
         applicationId 'com.vmate.tutor'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "0.1.4"
+        versionCode 11
+        versionName "0.1.10"
 
         externalNativeBuild {
             cmake {
@@ -107,7 +107,7 @@ android {
     externalNativeBuild {
         cmake {
             // Keep generated native build paths short in this monorepo on Windows.
-            buildStagingDirectory new File(gradle.gradleUserHomeDir, "vmate-cxx")
+            buildStagingDirectory System.getenv("VMATE_CXX_BUILD_DIR") ?: new File(gradle.gradleUserHomeDir, "vmate-cxx")
         }
     }
     signingConfigs {

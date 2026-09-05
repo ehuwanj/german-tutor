@@ -6,6 +6,108 @@ afterEach(() => {
 });
 
 describe("deterministic fake learning loop", () => {
+  it.each([
+    [{ first_name: "  Anna Maria  " }, "Anna Maria"],
+    [{ given_name: "Léa" }, "Léa"],
+    [{ first_name: " ", given_name: "Mei" }, "Mei"],
+    [{ first_name: 42, full_name: "Do not guess" }, null],
+    [null, null],
+  ])(
+    "reads only an explicit account first name: %j",
+    async (metadata, expected) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              email: "learner@example.test",
+              user_metadata: metadata,
+            }),
+          ),
+        ),
+      );
+      const client = new HttpLearningClient(
+        "https://api.example.test",
+        "token",
+      );
+      expect(await client.getAccountProfile()).toEqual({
+        email: "learner@example.test",
+        firstName: expected,
+      });
+    },
+  );
+  it("reuses the retry payload after a lost response to avoid duplicate evidence", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ producedTarget: true })),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ state: "completed" })),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient("https://api.example.test", "token");
+    await expect(
+      client.submitRetry("session", "Ich möchte mich anmelden.", 4200),
+    ).rejects.toThrow("network");
+    expect(
+      await client.submitRetry("session", "Ich möchte mich anmelden.", 4200),
+    ).toBe(true);
+    expect(fetchMock.mock.calls[0]![1].body).toEqual(
+      fetchMock.mock.calls[1]![1].body,
+    );
+    expect(fetchMock.mock.calls[0]![1].headers["idempotency-key"]).toEqual(
+      fetchMock.mock.calls[1]![1].headers["idempotency-key"],
+    );
+    expect(fetchMock.mock.calls[2]![1].headers["idempotency-key"]).toBe(
+      "complete-session",
+    );
+  });
+  it("loads account email from Auth with the current token, including restored sessions", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ email: "learner@example.test" })),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient(
+      "https://api.example.test",
+      "restored-token",
+      undefined,
+      { url: "https://auth.example.test", anonKey: "public-key" },
+    );
+    expect(await client.getAccountEmail()).toBe("learner@example.test");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://auth.example.test/auth/v1/user",
+      {
+        headers: {
+          apikey: "public-key",
+          authorization: "Bearer restored-token",
+        },
+      },
+    );
+  });
+  it("sends actual retry speech duration without completing a failed attempt", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ producedTarget: false })),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient("https://api.example.test", "token");
+    expect(
+      await client.submitRetry("session", "Ich möchte mich anmelden.", 4200),
+    ).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(
+      JSON.parse(fetchMock.mock.calls[0]![1].body).utterance,
+    ).toMatchObject({
+      transcript: "Ich möchte mich anmelden.",
+      speechMs: 4200,
+      sourceTrust: "client_relayed",
+    });
+  });
   it("reflects a completed speaking session in review and progress", async () => {
     const client = new FakeLearningClient();
     await client.submitBaseline(120);

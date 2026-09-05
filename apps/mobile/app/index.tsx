@@ -1,9 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   AppState,
   Alert,
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -17,6 +25,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { learningClient } from "../src/learning-client";
 import { VoiceSample } from "../src/voice-sample";
+import { SpokenRetryView } from "../src/spoken-retry-view";
 import { scenarioBriefings } from "../src/scenario-briefings";
 import { RealtimeSpeechTracker } from "../src/realtime-speech";
 import { voiceErrorMessage } from "../src/voice-errors";
@@ -107,32 +116,49 @@ function Header({
   title,
   route,
   go,
+  home,
 }: {
   title: string;
   route: AppRoute;
   go: (route: AppRoute) => void;
+  home: () => void;
 }) {
   return (
     <View style={styles.header}>
       <View style={styles.headerTop}>
-        <Text style={styles.brand}>vmate</Text>
-        {["today", "practice", "review", "progress", "settings"].includes(
-          route,
-        ) && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              route === "settings" ? "Zurück" : "Einstellungen"
-            }
-            testID="open-settings"
-            onPress={() => go(route === "settings" ? "today" : "settings")}
-            style={styles.settingsButton}
-          >
-            <Text style={styles.settingsIcon}>
-              {route === "settings" ? "‹" : "⚙"}
-            </Text>
-          </Pressable>
-        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="VMate – zur Startseite"
+          onPress={home}
+          style={styles.brandButton}
+        >
+          <Text style={styles.brand}>VMate</Text>
+          <Text style={styles.tagline}>dein Deutschcoach</Text>
+        </Pressable>
+        <View style={styles.headerActions}>
+          {route !== "welcome" && route !== "today" && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Zur Startseite"
+              testID="go-home"
+              onPress={home}
+              style={styles.settingsButton}
+            >
+              <Text style={styles.homeLink}>⌂ Start</Text>
+            </Pressable>
+          )}
+          {["today", "practice", "review", "progress"].includes(route) && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Einstellungen"
+              testID="open-settings"
+              onPress={() => go("settings")}
+              style={styles.settingsButton}
+            >
+              <Text style={styles.settingsIcon}>⚙</Text>
+            </Pressable>
+          )}
+        </View>
       </View>
       <Text accessibilityRole="header" style={styles.headerTitle}>
         {title}
@@ -187,6 +213,7 @@ function Card({ children }: { children: React.ReactNode }) {
 
 export default function HomeScreen() {
   const [route, setRoute] = useState<AppRoute>("welcome");
+  const [authenticated, setAuthenticated] = useState(false);
   const [restoring, setRestoring] = useState(usingHttpApi);
   const [restoreError, setRestoreError] = useState(false);
   const [restoreAttempt, setRestoreAttempt] = useState(0);
@@ -197,7 +224,10 @@ export default function HomeScreen() {
     setRestoreError(false);
     learningClient.restoreSession!()
       .then((next) => {
-        if (active) setRoute(next ?? "welcome");
+        if (active) {
+          setAuthenticated(next !== null);
+          setRoute(next ?? "welcome");
+        }
       })
       .catch(() => {
         if (active) setRestoreError(true);
@@ -224,6 +254,7 @@ export default function HomeScreen() {
   const [selectedScenario, setSelectedScenario] =
     useState<ScenarioRecommendation | null>(null);
   const realtime = useRef<RealtimeTransport | null>(null);
+  const navigationVersion = useRef(0);
   const [voiceConnected, setVoiceConnected] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const [microphoneEnabled, setMicrophoneEnabled] = useState(false);
@@ -272,22 +303,64 @@ export default function HomeScreen() {
         mission.data?.scenarioKey ??
         "housing.viewing_apartment"
     ];
-  const go = (next: AppRoute) => {
-    Keyboard.dismiss();
-    if (route === "session" && next !== "session") {
-      void realtime.current?.close();
-      realtime.current = null;
-    }
-    setRoute(next);
-  };
+  const go = useCallback(
+    (next: AppRoute) => {
+      navigationVersion.current++;
+      Keyboard.dismiss();
+      if (route === "session" && next !== "session") {
+        void realtime.current?.close();
+        realtime.current = null;
+        setVoiceConnected(false);
+        setMicrophoneEnabled(false);
+      }
+      setRoute(next);
+    },
+    [route],
+  );
+  const home = useCallback(() => {
+    go(["welcome", "auth", "onboarding"].includes(route) ? "welcome" : "today");
+  }, [go, route]);
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (route === "welcome" || route === "today") return false;
+        home();
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [home, route]);
+  const account = useQuery({
+    queryKey: ["account-profile"],
+    queryFn: () => learningClient.getAccountProfile(),
+    enabled: route === "settings" || route === "today",
+  });
+  const activeSession = useQuery({
+    queryKey: ["active-session"],
+    queryFn: async () => (await learningClient.getActiveSession?.()) ?? null,
+    enabled: route === "today",
+  });
+  const [settingsError, setSettingsError] = useState(false);
   useEffect(() => {
     if (route !== "settings" || !usingHttpApi) return;
-    void learningClient.getSettings?.().then((settings) => {
-      if (!settings) return;
-      setGoal(settings.goal);
-      setCefr(settings.cefr);
-      setLearnerLanguage(settings.learnerLanguage);
-    });
+    let active = true;
+    setSettingsError(false);
+    void learningClient
+      .getSettings?.()
+      .then((settings) => {
+        if (!active) return;
+        if (!settings) return;
+        setGoal(settings.goal);
+        setCefr(settings.cefr);
+        setLearnerLanguage(settings.learnerLanguage);
+      })
+      .catch(() => {
+        if (active) setSettingsError(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [route]);
   const authenticate = (mode: "signIn" | "signUp") => {
     if (busy.isPending) return;
@@ -299,6 +372,7 @@ export default function HomeScreen() {
       },
       {
         onSuccess: () => {
+          setAuthenticated(true);
           setPassword("");
           void learningClient
             .getSettings?.()
@@ -328,17 +402,20 @@ export default function HomeScreen() {
     );
   };
   const openVoice = async (id: string, scenarioKey = sessionScenarioKey) => {
+    const navigation = navigationVersion.current;
     setVoiceError("");
     setVoiceConnected(false);
     await realtime.current?.close();
     const { RealtimeTransport: NativeRealtimeTransport } =
       await import("../src/realtime-transport");
+    if (navigation !== navigationVersion.current) return;
     const speech = new RealtimeSpeechTracker();
     let pendingSpeech = Promise.resolve();
     const transport = new NativeRealtimeTransport(
       (sdpOffer) => learningClient.initializeRealtime(id, sdpOffer),
       {
         onState: (state) => {
+          if (navigation !== navigationVersion.current) return;
           setVoiceConnected(state === "connected");
           if (state === "reconnecting") dispatch({ type: "NETWORK_LOST" });
           if (state === "error") dispatch({ type: "FAILED" });
@@ -348,6 +425,7 @@ export default function HomeScreen() {
           }
         },
         onEvent: (event) => {
+          if (navigation !== navigationVersion.current) return;
           if (event.type === "input_audio_buffer.speech_started")
             dispatch({ type: "START_LISTENING" });
           const utterance = speech.receive(event);
@@ -383,6 +461,7 @@ export default function HomeScreen() {
             dispatch({ type: "AI_FINISHED" });
         },
         onError: (error) => {
+          if (navigation !== navigationVersion.current) return;
           setVoiceError(voiceErrorMessage(error));
           dispatch({ type: "FAILED" });
         },
@@ -403,12 +482,21 @@ export default function HomeScreen() {
     });
   const startSession = () => {
     if (busy.isPending) return;
+    const navigation = navigationVersion.current;
     setVoiceError("");
     busy.mutate(async () => {
       try {
         const active = await learningClient.getActiveSession?.();
-        if (active && active.state !== "roleplay_active")
-          throw new Error("active_retry_exists");
+        if (navigation !== navigationVersion.current) return;
+        if (active?.state === "retry_active") {
+          setSessionId(active.id);
+          setSessionScenarioKey(active.scenarioKey);
+          const savedFeedback = await learningClient.getFeedback(active.id);
+          if (navigation !== navigationVersion.current) return;
+          setFeedback(savedFeedback);
+          go("retry");
+          return;
+        }
         const key =
           active?.scenarioKey ??
           selectedScenario?.scenarioKey ??
@@ -416,6 +504,7 @@ export default function HomeScreen() {
           "housing.viewing_apartment";
         if (!scenarioBriefings[key]) throw new Error("scenario_unavailable");
         const id = active?.id ?? (await learningClient.createSession(key));
+        if (navigation !== navigationVersion.current) return;
         setSessionScenarioKey(key);
         setSessionId(id);
         dispatch({
@@ -514,7 +603,7 @@ export default function HomeScreen() {
       style={styles.safe}
       edges={["top", "right", "bottom", "left"]}
     >
-      <Header title={screenTitle} route={route} go={go} />
+      <Header title={screenTitle} route={route} go={go} home={home} />
       <KeyboardAvoidingView
         style={styles.keyboardAvoider}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -540,13 +629,15 @@ export default function HomeScreen() {
                 testID="start-onboarding"
                 title="Loslegen"
                 onPress={() => {
-                  if (usingHttpApi) go("auth");
+                  if (authenticated) go("onboarding");
+                  else if (usingHttpApi) go("auth");
                   else
                     busy.mutate(async () => {
                       await learningClient.signIn({
                         email: "demo@example.test",
                         password: "demo-password",
                       });
+                      setAuthenticated(true);
                       go("onboarding");
                     });
                 }}
@@ -818,8 +909,39 @@ export default function HomeScreen() {
               <ActivityIndicator />
             ) : (
               <>
-                <Text style={styles.kicker}>GUTEN TAG 👋</Text>
+                <Text style={styles.kicker}>
+                  {account.data?.firstName
+                    ? `Hallo ${account.data.firstName}`
+                    : "Guten Tag"}{" "}
+                  👋
+                </Text>
+                <Text style={styles.muted}>Deutsch sprechen, jeden Tag.</Text>
                 <Text style={styles.heroSmall}>Heute reichen 8 Minuten.</Text>
+                {activeSession.data && (
+                  <Card>
+                    <Text style={styles.cardTitle}>Deine Übung fortsetzen</Text>
+                    <Text style={styles.muted}>
+                      {activeSession.data.state === "retry_active"
+                        ? "Deine Wiederholung wartet auf dich."
+                        : "Mach dort weiter, wo du aufgehört hast."}
+                    </Text>
+                    <Button
+                      testID="resume-session"
+                      title={
+                        activeSession.data.state === "retry_active"
+                          ? "Wiederholung fortsetzen"
+                          : "Gespräch fortsetzen"
+                      }
+                      disabled={busy.isPending}
+                      onPress={startSession}
+                    />
+                  </Card>
+                )}
+                {voiceError ? (
+                  <Text accessibilityRole="alert" style={styles.authError}>
+                    {voiceError}
+                  </Text>
+                ) : null}
                 <Card>
                   <Text style={styles.eyebrow}>FÜR DICH EMPFOHLEN</Text>
                   <Text style={styles.cardTitle}>{mission.data?.title}</Text>
@@ -849,6 +971,38 @@ export default function HomeScreen() {
             <>
               <Text style={styles.kicker}>LERNPROFIL</Text>
               <Text style={styles.heroSmall}>Deine Einstellungen</Text>
+              <Card>
+                <Text style={styles.cardTitle}>Dein Konto</Text>
+                <Text style={styles.muted}>Angemeldet als</Text>
+                {account.isLoading ? (
+                  <ActivityIndicator accessibilityLabel="Konto wird geladen" />
+                ) : account.isError ? (
+                  <>
+                    <Text accessibilityRole="alert" style={styles.muted}>
+                      Deine E-Mail-Adresse konnte nicht geladen werden.
+                    </Text>
+                    <Button
+                      secondary
+                      title="Konto erneut laden"
+                      onPress={() => void account.refetch()}
+                    />
+                  </>
+                ) : (
+                  <Text
+                    selectable
+                    testID="account-email"
+                    style={styles.cardText}
+                  >
+                    {account.data?.email ?? "Keine E-Mail-Adresse hinterlegt"}
+                  </Text>
+                )}
+              </Card>
+              {settingsError && (
+                <Text accessibilityRole="alert" style={styles.authError}>
+                  Dein Lernprofil konnte nicht geladen werden. Bitte öffne die
+                  Einstellungen erneut.
+                </Text>
+              )}
               <Text style={styles.label}>Lernziel</Text>
               <View style={styles.chips}>
                 {[
@@ -960,6 +1114,10 @@ export default function HomeScreen() {
                       await realtime.current?.close();
                       queryClient.clear();
                       setPassword("");
+                      setEmail("");
+                      setAuthenticated(false);
+                      setSessionId("");
+                      setFeedback(null);
                       setBaselineFromSettings(false);
                       go("auth");
                     })
@@ -1253,12 +1411,14 @@ export default function HomeScreen() {
                   disabled={!session.canFinish}
                   onPress={() =>
                     busy.mutate(async () => {
+                      const navigation = navigationVersion.current;
                       await realtime.current?.close();
                       realtime.current = null;
                       const value =
                         await learningClient.completeRoleplay(sessionId);
                       setFeedback(value);
-                      go("feedback");
+                      if (navigation === navigationVersion.current)
+                        go("feedback");
                     })
                   }
                 />
@@ -1335,29 +1495,41 @@ export default function HomeScreen() {
                 <Text style={styles.cardTitle}>Deine Situation</Text>
                 <Text style={styles.cardText}>{feedback.retryPrompt}</Text>
               </Card>
-              <Button
-                testID="submit-retry"
-                title="Antwort sprechen"
-                onPress={() =>
-                  busy.mutate(async () => {
-                    const ok = await learningClient.submitRetry(
-                      sessionId,
-                      "Ich interessiere mich für die Wohnung. Was ist der nächste Schritt?",
-                    );
-                    if (ok) {
-                      await queryClient.invalidateQueries();
-                      Alert.alert(
-                        "Gut angewendet",
-                        "Die Wiederholung zählt als eigene Sprech-Evidenz.",
-                        [{ text: "Zum Review", onPress: () => go("review") }],
+              {usingHttpApi ? (
+                <SpokenRetryView
+                  sessionId={sessionId}
+                  scenarioKey={sessionScenarioKey}
+                  onComplete={() => {
+                    void queryClient.invalidateQueries();
+                    go("review");
+                  }}
+                />
+              ) : (
+                <Button
+                  testID="submit-retry"
+                  title="Antwort simulieren (Testmodus)"
+                  onPress={() =>
+                    busy.mutate(async () => {
+                      const ok = await learningClient.submitRetry(
+                        sessionId,
+                        "Ich interessiere mich für die Wohnung. Was ist der nächste Schritt?",
+                        3000,
                       );
-                    }
-                  })
-                }
-              />
+                      if (ok) {
+                        await queryClient.invalidateQueries();
+                        Alert.alert(
+                          "Gut angewendet",
+                          "Die Wiederholung zählt als eigene Sprech-Evidenz.",
+                          [{ text: "Zum Review", onPress: () => go("review") }],
+                        );
+                      }
+                    })
+                  }
+                />
+              )}
               <Text style={styles.muted}>
-                Eine getippte Antwort wäre möglich, würde aber nicht als
-                Sprech-Evidenz zählen.
+                Sprich passend zu deiner Situation. Deine Antwort wird erst nach
+                der Aufnahme geprüft.
               </Text>
             </>
           )}
@@ -1528,16 +1700,20 @@ const styles = StyleSheet.create({
   },
   settingsButton: {
     minWidth: 44,
-    minHeight: 36,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
   },
   settingsIcon: { color: colors.green, fontSize: 24, fontWeight: "700" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  brandButton: { minHeight: 44, flexShrink: 1, justifyContent: "center" },
+  tagline: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  homeLink: { color: colors.green, fontSize: 14, fontWeight: "700" },
   brand: {
     color: colors.green,
     fontWeight: "900",
-    letterSpacing: 2,
-    fontSize: 14,
+    letterSpacing: 0.5,
+    fontSize: 21,
   },
   headerTitle: {
     color: colors.ink,

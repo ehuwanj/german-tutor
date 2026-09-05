@@ -31,6 +31,7 @@ export class RealtimeTransport {
   private callId: string | undefined;
   private durationTimer: ReturnType<typeof setTimeout> | undefined;
   private closedByUser = false;
+  private generation = 0;
 
   constructor(
     private readonly initialize: RealtimeInitializer,
@@ -39,6 +40,11 @@ export class RealtimeTransport {
   ) {}
 
   async connect(): Promise<void> {
+    const generation = ++this.generation;
+    const ensureActive = () => {
+      if (generation !== this.generation)
+        throw new Error("voice_connection_cancelled");
+    };
     this.closedByUser = false;
     this.callbacks.onState("connecting");
     try {
@@ -46,6 +52,10 @@ export class RealtimeTransport {
         audio: true,
         video: false,
       });
+      if (generation !== this.generation) {
+        for (const track of stream.getTracks()) track.stop();
+        return;
+      }
       this.localStream = stream;
       const peer = new RTCPeerConnection();
       this.peer = peer;
@@ -79,11 +89,15 @@ export class RealtimeTransport {
         if (peer.connectionState === "closed") this.callbacks.onState("closed");
       };
       const offer = await peer.createOffer({ offerToReceiveAudio: true });
+      ensureActive();
       await peer.setLocalDescription(offer);
+      ensureActive();
       await waitForIceGathering(peer);
+      ensureActive();
       const sdpOffer = peer.localDescription?.sdp;
       if (!sdpOffer) throw new Error("WebRTC did not create an SDP offer.");
       const answer = await this.initialize(sdpOffer);
+      ensureActive();
       await peer.setRemoteDescription(
         new RTCSessionDescription({ type: "answer", sdp: answer.sdpAnswer }),
       );
@@ -92,11 +106,13 @@ export class RealtimeTransport {
       this.localStream = stream;
       this.callId = answer.callId;
       await connected;
+      ensureActive();
       this.durationTimer = setTimeout(
         () => void this.close(),
         this.targetDurationMs,
       );
     } catch (error) {
+      if (generation !== this.generation) return;
       await this.close();
       this.fail(
         error instanceof Error
@@ -125,6 +141,7 @@ export class RealtimeTransport {
   }
 
   async close(): Promise<void> {
+    this.generation++;
     this.closedByUser = true;
     this.channel?.close();
     this.peer?.close();

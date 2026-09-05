@@ -4,6 +4,22 @@
 
 ## Responsibilities
 
+The visible brand is **VMate**, with **dein Deutschcoach** as its tagline. The
+Android/iOS display name is **VMate – dein Deutschcoach**; package identifiers,
+deep-link schemes, and saved login keys remain stable.
+
+The header brand and the **Start** control return to the start page. Android Back
+also returns from secondary screens. Leaving a voice screen closes its microphone;
+Today offers to resume an unfinished roleplay or retry. Settings reads the signed-in
+email from Supabase Auth, including after session restoration.
+
+In HTTP mode, **Antwort sprechen** opens the microphone for the retry. The learner
+stops recording, sees the finalized transcript, and taps **Antwort prüfen**. Provider
+speech timing is relayed as `client_relayed`; retry assessment and evidence stay on
+the server. Silence, interrupted capture, failed assessment, and request errors have
+visible recovery states. The deterministic fake mode labels its simulated retry
+explicitly and never opens a real microphone.
+
 - Render the learner-facing workflow and accessible voice controls.
 - Authenticate and call the server API with a Supabase access token.
 - Establish WebRTC media and data channels for realtime voice.
@@ -66,6 +82,11 @@ points to the staging API, so this is a standalone staging build.
 The first build creates a private release key and credentials in the ignored
 `.android-signing/` directory. Back up this directory securely: future updates
 must use the same key. Release builds refuse to fall back to the debug key.
+
+On Windows, if Ninja reports a filename longer than 260 characters, set
+`VMATE_CXX_BUILD_DIR` to a short absolute build-cache path (for example,
+`C:/tmp/vmate-cxx`) before running the release command. This changes only where
+CMake writes intermediate files.
 An existing debug installation must be removed before installing this release
 because the signatures differ; removing an app deletes its local app data.
 

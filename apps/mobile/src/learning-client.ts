@@ -10,6 +10,12 @@ import type {
 } from "./types";
 
 export interface LearningClient {
+  getAccountProfile(): Promise<{
+    email: string | null;
+    firstName: string | null;
+  }>;
+  getAccountEmail(): Promise<string | null>;
+  getFeedback(sessionId: string): Promise<Feedback>;
   getActiveSession?(): Promise<ActiveSession | null>;
   submitRecordedSpeech?(
     sessionId: string,
@@ -41,7 +47,11 @@ export interface LearningClient {
     speechMs?: number,
   ): Promise<string>;
   completeRoleplay(sessionId: string): Promise<Feedback>;
-  submitRetry(sessionId: string, transcript: string): Promise<boolean>;
+  submitRetry(
+    sessionId: string,
+    transcript: string,
+    speechMs: number,
+  ): Promise<boolean>;
   rateFeedback(
     id: string,
     rating: NonNullable<Feedback["items"][number]["rating"]>,
@@ -65,14 +75,21 @@ export interface ActiveSession {
 const delay = async () => Promise.resolve();
 
 export class FakeLearningClient implements LearningClient {
+  private email: string | null = null;
+  async getAccountEmail() {
+    return this.email;
+  }
+  async getAccountProfile() {
+    return { email: this.email, firstName: null };
+  }
   private completed = false;
   private spokenSeconds = 0;
   async signIn(_input: { email: string; password: string }) {
-    void _input;
+    this.email = _input.email;
     await delay();
   }
   async signUp(_input: { email: string; password: string }) {
-    void _input;
+    this.email = _input.email;
     await delay();
   }
   async getSettings(): Promise<LearnerSettings | null> {
@@ -161,6 +178,10 @@ export class FakeLearningClient implements LearningClient {
   async completeRoleplay(_sessionId: string): Promise<Feedback> {
     void _sessionId;
     this.completed = true;
+    return this.getFeedback(_sessionId);
+  }
+  async getFeedback(_sessionId: string): Promise<Feedback> {
+    void _sessionId;
     await delay();
     return {
       taskSuccess: "full",
@@ -235,6 +256,35 @@ export class FakeLearningClient implements LearningClient {
 }
 
 export class HttpLearningClient implements LearningClient {
+  private pendingRetry:
+    { fingerprint: string; key: string; body: string } | undefined;
+  async getAccountEmail(): Promise<string | null> {
+    return (await this.getAccountProfile()).email;
+  }
+  async getAccountProfile() {
+    const token = this.authSession
+      ? await this.authSession.token()
+      : this.token;
+    const response = await fetch(`${this.supabase.url}/auth/v1/user`, {
+      headers: {
+        apikey: this.supabase.anonKey,
+        authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) throw new ApiRequestError(response.status);
+    const user = (await response.json()) as {
+      email?: string;
+      user_metadata?: Record<string, unknown> | null;
+    };
+    const firstName = [
+      user.user_metadata?.first_name,
+      user.user_metadata?.given_name,
+    ].find(
+      (value): value is string =>
+        typeof value === "string" && value.trim().length > 0,
+    );
+    return { email: user.email ?? null, firstName: firstName?.trim() ?? null };
+  }
   async getActiveSession(): Promise<ActiveSession | null> {
     if (!this.supabase.url || !this.supabase.anonKey) return null;
     const token = this.authSession
@@ -282,6 +332,8 @@ export class HttpLearningClient implements LearningClient {
   async signOut() {
     await this.authSession?.signOut();
     this.token = "";
+    this.pendingRetry = undefined;
+    this.pendingStart = undefined;
   }
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (this.authSession) this.token = await this.authSession.token();
@@ -541,6 +593,11 @@ export class HttpLearningClient implements LearningClient {
       "publish_feedback",
     ])
       await this.command(_sessionId, command);
+    const feedback = await this.getFeedback(_sessionId);
+    await this.command(_sessionId, "begin_retry");
+    return feedback;
+  }
+  async getFeedback(_sessionId: string): Promise<Feedback> {
     const value = await this.waitForFeedback<{
       taskSuccess: Feedback["taskSuccess"];
       strength: { title: string };
@@ -565,29 +622,38 @@ export class HttpLearningClient implements LearningClient {
       })),
       retryPrompt: value.retryTask.prompt,
     };
-    await this.command(_sessionId, "begin_retry");
     return feedback;
   }
-  async submitRetry(_sessionId: string, _transcript: string) {
-    const value = await this.request<{ producedTarget: boolean }>(
-      `/v1/scenario-sessions/${_sessionId}/retry-attempts`,
-      {
-        method: "POST",
-        headers: { "idempotency-key": `retry-${_sessionId}-${Date.now()}` },
+  async submitRetry(_sessionId: string, _transcript: string, speechMs: number) {
+    const fingerprint = JSON.stringify([_sessionId, _transcript, speechMs]);
+    if (this.pendingRetry?.fingerprint !== fingerprint) {
+      this.pendingRetry = {
+        fingerprint,
+        key: `retry-${_sessionId}-${Date.now()}`,
         body: JSON.stringify({
           utterance: {
             role: "learner",
             modality: "speech",
             transcript: _transcript,
-            speechMs: 3000,
+            speechMs,
             isFinal: true,
             occurredAt: new Date().toISOString(),
             sourceTrust: "client_relayed",
           },
         }),
+      };
+    }
+    const value = await this.request<{ producedTarget: boolean }>(
+      `/v1/scenario-sessions/${_sessionId}/retry-attempts`,
+      {
+        method: "POST",
+        headers: { "idempotency-key": this.pendingRetry.key },
+        body: this.pendingRetry.body,
       },
     );
-    if (value.producedTarget) await this.command(_sessionId, "complete");
+    if (value.producedTarget)
+      await this.command(_sessionId, "complete", `complete-${_sessionId}`);
+    this.pendingRetry = undefined;
     return value.producedTarget;
   }
   async rateFeedback(

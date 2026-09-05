@@ -56,16 +56,14 @@ describe("signup response handling", () => {
   it("keeps the confirmation message for a real signup awaiting confirmation", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(
-            JSON.stringify({
-              id: "new-user",
-              identities: [{ id: "email-identity", provider: "email" }],
-            }),
-          ),
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            id: "new-user",
+            identities: [{ id: "email-identity", provider: "email" }],
+          }),
         ),
+      ),
     );
     await expect(client().signUp(credentials)).rejects.toThrow(
       "email_confirmation_required",
