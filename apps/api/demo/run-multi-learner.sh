@@ -3,7 +3,7 @@
 set -euo pipefail
 
 API_BASE_URL="${API_BASE_URL:-http://127.0.0.1:8080}"
-SUPABASE_URL="${SUPABASE_URL:-http://127.0.0.1:54321}"
+SUPABASE_URL="${SUPABASE_URL:-http://127.0.0.1:54331}"
 SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-}"
 SUPABASE_SERVICE_ROLE_KEY="${SUPABASE_SERVICE_ROLE_KEY:-}"
 RUN_ID="${RUN_ID:-$(date -u +%Y%m%d%H%M%S)}"
@@ -19,7 +19,7 @@ Usage: ./apps/api/demo/run-multi-learner.sh [options]
 
 Options:
   --api-base-url URL       API URL (default: http://127.0.0.1:8080)
-  --supabase-url URL       Supabase URL (default: http://127.0.0.1:54321)
+  --supabase-url URL       Supabase URL (default: http://127.0.0.1:54331)
   --anon-key KEY           Supabase anon key (prefer SUPABASE_ANON_KEY)
   --service-role-key KEY   Optional admin key for confirmed cloud demo users
   --run-id ID              Identifier embedded in synthetic email addresses

@@ -9,4 +9,3 @@ docs
 supabase
 *.log
 .env*
-!.env.example

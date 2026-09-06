@@ -37,6 +37,7 @@ export interface LearningClient {
   getMission(): Promise<Mission>;
   getRecommendations(): Promise<ScenarioRecommendation[]>;
   createSession(scenarioKey: string): Promise<string>;
+  abandonSession(sessionId: string): Promise<void>;
   initializeRealtime(
     sessionId: string,
     sdpOffer: string,
@@ -162,6 +163,10 @@ export class FakeLearningClient implements LearningClient {
     void _scenarioKey;
     await delay();
     return "session-1";
+  }
+  async abandonSession(_sessionId: string) {
+    void _sessionId;
+    await delay();
   }
   async initializeRealtime(_sessionId: string, sdpOffer: string) {
     void _sessionId;
@@ -533,6 +538,9 @@ export class HttpLearningClient implements LearningClient {
     await this.command(pending.id, "start_roleplay", `${pending.key}-start`);
     this.pendingStart = undefined;
     return pending.id;
+  }
+  async abandonSession(sessionId: string) {
+    await this.command(sessionId, "abandon", `abandon-${sessionId}`);
   }
   private async command(
     sessionId: string,

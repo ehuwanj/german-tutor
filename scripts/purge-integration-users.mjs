@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-const envFile = resolve(process.cwd(), process.env.CLOUD_TEST_ENV_FILE ?? ".env");
+const envFile = resolve(process.cwd(), process.env.CLOUD_TEST_ENV_FILE ?? ".env.cloud");
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const supabaseUrl = required("SUPABASE_URL").replace(/\/$/u, "");

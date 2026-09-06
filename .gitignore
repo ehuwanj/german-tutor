@@ -1,7 +1,7 @@
 node_modules/
 .env
 .env.*
-!.env.example
+# Track only the canonical template; local cloud credentials stay ignored.
 !.env.cloud.example
 .expo/
 dist/

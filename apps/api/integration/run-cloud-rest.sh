@@ -2,19 +2,7 @@
 
 set -euo pipefail
 
-ENV_FILE="${CLOUD_TEST_ENV_FILE:-.env.cloud}"
-
-if [[ ! -f "$ENV_FILE" ]]; then
-  printf 'Environment file not found: %s\n' "$ENV_FILE" >&2
-  exit 2
-fi
-
-set -a
-# shellcheck disable=SC1090
-source "$ENV_FILE"
-set +a
-
-export RUN_CLOUD_REST_INTEGRATION=true
-export CLOUD_TEST_ENV_FILE="$ENV_FILE"
-
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+cd "$ROOT"
+# The suite reads only the repository's .env.cloud and validates it itself.
 npm run test:integration:cloud --workspace=@ai-tutor/api

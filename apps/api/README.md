@@ -190,9 +190,9 @@ A sourceable template with the repository's cloud defaults is available at [`.en
 Copy the template to an ignored local file, replace all placeholders, and source it in Git Bash. The template uses `export`, so variables are inherited by the demo script:
 
 ```bash
-cp .env.cloud.example .env.demo-cloud
-# Edit .env.demo-cloud without committing it.
-source .env.demo-cloud
+cp .env.cloud.example .env.cloud
+# Edit .env.cloud without committing it.
+source .env.cloud
 bash ./apps/api/demo/run-multi-learner.sh
 ```
 
@@ -267,16 +267,15 @@ Run it from Git Bash with the ignored `.env.cloud` file already used by the demo
 ./apps/api/integration/run-cloud-rest.sh
 ```
 
-The launcher sources `.env.cloud`, sets the explicit cloud-write test flag, and runs the API workspace's dedicated Vitest configuration. The equivalent command, when the variables are already exported, is:
+Both the launcher and npm command load the repository root `.env.cloud` automatically and use only its values. From any supported shell:
 
 ```bash
-export RUN_CLOUD_REST_INTEGRATION=true
-npm run test:integration:cloud
+npm run test:integration --workspace=@ai-tutor/api
 ```
 
 Required environment values are `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. The admin key is used only by Supabase Auth REST to create and delete confirmed synthetic learners. Every created user ID is registered for cleanup immediately after Auth creation, and the suite's `afterAll` cleanup deletes every integration user even when a scenario assertion fails. Any cleanup failure fails the suite. Supabase's cascading deletion removes the associated integration data. Database persistence is verified before cleanup through subsequent application REST responses such as feedback, review, progress, and mission selection.
 
-Normal API tests use `vitest.config.ts`, whose include pattern is limited to `test/**/*.test.ts`. Cloud tests use the separate `vitest.cloud.config.ts`, whose include pattern is limited to `integration/**/*.test.ts`. Consequently, ordinary `npm test` and CI do not even discover or import the cloud suite, regardless of environment variables. The dedicated suite additionally requires `RUN_CLOUD_REST_INTEGRATION=true`; without it, all cloud tests are skipped as a second safety guard.
+Normal API tests use `vitest.config.ts`, whose include pattern is limited to `test/**/*.test.ts`. Cloud tests use the separate `vitest.cloud.config.ts`, whose include pattern is limited to `integration/**/*.test.ts`. Consequently, ordinary `npm test` and CI do not even discover or import the cloud suite, regardless of environment variables. The dedicated suite requires `CONFIRM_CLOUD_WRITE=true` and valid cloud configuration; missing values fail the run instead of skipping tests.
 
 The catalog assertion ensures the three fixture keys remain authored, but adding another catalog scenario does not automatically add an LLM test. Extend `scenarioCases` explicitly when another scenario needs live coverage. A full run makes one real session-analysis call and one real retry-assessment call per configured fixture and therefore creates temporary cloud data and consumes provider quota.
 
@@ -388,3 +387,15 @@ npm run typecheck --workspace=@ai-tutor/api
 The liveness endpoint is `/health/live`; readiness is `/health/ready`. OpenAPI is exposed at `/openapi.json` only outside production or when `EXPOSE_OPENAPI=true`.
 
 The Dockerfile builds the workspace dependencies and produces the runtime image used by Cloud Run. Deployment details are in [`deploy/README.md`](../../deploy/README.md).
+
+### Shared cloud environment
+
+`.env.cloud` is the single local configuration file for API startup, Supabase access,
+and API/mobile live integration tests. Copy `.env.cloud.example` and fill the
+required values. `.env` and `.env.example` are no longer used. API startup loads
+this file when present without overriding injected process variables. Cloud Run
+continues to receive runtime values and secrets through its environment and
+Secret Manager; `.env.cloud` stays excluded from Git and Docker build contexts.
+Do not pass the whole file as a Cloud Run YAML env file: it is dotenv syntax and
+also contains client/test-only values. Configure the server variables from it
+using the existing deployment manifest and Secret Manager bindings.

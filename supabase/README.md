@@ -14,6 +14,14 @@ This directory is the database and local Supabase infrastructure authority. It c
 
 `.temp/` and `.branches/` are Supabase CLI working state, not authored architecture.
 
+The local API listens on `http://127.0.0.1:54331`; PostgreSQL remains on
+`54322`. Port `54321` conflicts with an existing PostgreSQL listener on the
+Windows development host. That conflict resets HTTP requests and causes the
+CLI's REST readiness check to time out even when PostgREST is healthy inside
+Docker. Keep local clients aligned with `[api].port` in `config.toml`.
+`npm run test:storage` reads local credentials from `supabase status`; it does
+not use cloud credentials. A normal `supabase start` must pass health checks.
+
 ## Change workflow
 
 ```text

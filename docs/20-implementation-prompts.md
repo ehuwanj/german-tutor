@@ -70,7 +70,7 @@ Tasks:
 3. Create package boundaries for domain, contracts, application, data-supabase, providers-openai, and observability. Empty packages must have a documented purpose and valid exports.
 4. Configure strict shared TypeScript settings and workspace scripts for build, typecheck, test, lint/format check, content validation, and docs validation.
 5. Add CI using immutable installs. Ensure secrets are not required for unit tests.
-6. Add .env.example entries with descriptions but no real values.
+6. Add .env.cloud.example entries with descriptions but no real values.
 
 Tests/verification:
 - clean workspace install from the committed lockfile

@@ -43,6 +43,30 @@ Before writing any learning logic, prompt, or schema, also read:
 - Use structured outputs with validation for AI-generated assessments.
 - Log prompt/model version for evaluation reproducibility, but never log secrets.
 
+## Required live integration gates before builds and deployment
+
+- Before building an API release image or launching/deploying the API on Google Cloud Run, run `npm run test:integration --workspace=@ai-tutor/api` from the repository root and require a passing result.
+- Before building any mobile Android APK, including debug and release APKs, run `npm run test:integration --workspace=@ai-tutor/mobile` from the repository root and require a passing result. This applies to Expo, Android Studio/Gradle, EAS, and `android:release` build paths.
+- Both commands automatically load the repository root `.env.cloud` and connect to the running cloud API and Supabase. Configure `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `CONFIRM_CLOUD_WRITE=true` in that file. Live integration configuration comes only from `.env.cloud`, not shell overrides or `.env.cloud.example`. Never print credentials or include `.env.cloud` in build artifacts.
+- Mocked tests and ordinary `npm test` do not satisfy these gates. Missing configuration, skipped tests, an unavailable cloud service, failed assertions, or failed test-data cleanup must block the build/deployment until resolved. Do not silently bypass the gate.
+- Run the applicable gate during the current build/deployment task. Rerun it if relevant code or target configuration changes after it passes. Report the command and result with the build/deployment outcome.
+- The pre-build API gate exercises the currently deployed API; it does not verify unpublished local server changes. Also run the relevant local tests for those changes, and rerun the API live integration suite after deployment to verify the new running version.
+
+## Environment configuration
+
+- `.env.cloud` is the private local configuration file. Keep it ignored by Git. `.env.cloud.example` is the canonical version-controlled template: every assignment must have an empty value, including model names, URLs, flags, and non-secret defaults. Explain supported settings in comments.
+- Before clearing a populated template value, copy it into `.env.cloud` only when that variable is missing; never overwrite an existing configured value. Remove duplicate assignments and remove unused variables only after checking runtime, build, test, and demo consumers. Verify retained values without printing secrets.
+- Live integration suites must read only the repository root `.env.cloud`. Do not add shell overrides, fallback files, or automatic template loading. API runtime configuration remains separate: Cloud Run uses injected environment variables and Secret Manager, without packaging the local file.
+
+## Test execution and reporting
+
+- Run commands from the repository root using Node.js 24 and npm 11. For a full test request, run `npm test`, `npm run validate`, `npm run eval:fast`, and both live suites via `npm run test:integration`. If the API live suite fails and stops the combined command, run the mobile live suite separately so both results are available.
+- Ordinary mobile tests include mocked screen workflows under `apps/mobile/test/screens/`; live mobile integration uses the real HTTP client against Cloud Run and Supabase. Do not replace live dependencies with mocks to make a failing integration pass.
+- Check test summaries for skipped suites. Database, SQL/RLS, storage, optional provider, and device tests have additional prerequisites; run applicable suites when their dependencies are available and report unavailable or skipped coverage explicitly. Never use the cloud database as a substitute for an isolated local test database or run a reset against cloud data.
+- Live tests create isolated learners and must clean them up even after failure. Preserve assertion failures and distinguish application defects, environment failures, and variable AI assessments. Do not weaken assertions or repeatedly rerun unchanged tests until they happen to pass.
+- Synthetic speech fixtures verify REST workflows, not microphone capture or WebRTC. Report native device verification separately. A test-only request does not authorize deploying the API or building an APK.
+- Report commands, passed/failed/skipped counts, and material blockers. Preserve unrelated workspace changes; avoid broad formatting changes just to make validation green.
+
 ## Definition of done for the first vertical slice
 
 1. User completes onboarding and baseline speaking sample.

@@ -21,7 +21,8 @@
     "register:iphone": "eas device:create",
     "e2e:maestro": "maestro test .maestro",
     "test": "vitest run --passWithNoTests",
-    "test:integration:cloud": "cross-env RUN_MOBILE_CLOUD_INTEGRATION=true vitest run --config vitest.cloud.config.ts --maxWorkers=1",
+    "test:integration": "vitest run --config vitest.cloud.config.ts --maxWorkers=1",
+    "test:integration:cloud": "npm run test:integration",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -47,6 +48,8 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
-    "@types/react": "19.2.18"
+    "@types/react": "19.2.18",
+    "@types/react-test-renderer": "^19.1.0",
+    "react-test-renderer": "19.2.3"
   }
 }

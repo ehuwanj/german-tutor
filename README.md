@@ -35,18 +35,18 @@ npm test
 npm run typecheck
 ```
 
-Ordinary `npm test` runs deterministic workspace tests and does not contact cloud services. To exercise the deployed REST learning loop, copy [`.env.cloud.example`](.env.cloud.example) to the ignored `.env.cloud`, configure it as described in [apps/api/README.md](apps/api/README.md), then use Git Bash:
+Ordinary `npm test` runs deterministic workspace tests and does not contact cloud services. To exercise the deployed REST learning loop, copy [`.env.cloud.example`](.env.cloud.example) to the ignored `.env.cloud`, configure it as described in [apps/api/README.md](apps/api/README.md), then run the live suites:
 
 ```bash
 # Creates isolated users, calls the real analysis LLM, and cleans up test data.
-./apps/api/integration/run-cloud-rest.sh
+npm run test:integration
 
-# Reuses demo.scenario@emate.ai and retains its learning data for inspection.
+# Optional Git Bash demo: reuses demo.scenario@emate.ai and retains its learning data for inspection.
 source .env.cloud
 ./apps/api/demo/run-persistent-scenario.sh
 ```
 
-Neither command tests realtime audio. A voice claim requires a native development build on a physical device, microphone permission, a real Supabase session, a successful WebRTC call, several real spoken turns, feedback, a spoken retry, and verification of the resulting server-side evidence. That acceptance run is still outstanding.
+The live integration suites do not test realtime audio. A voice claim requires a native development build on a physical device, microphone permission, a real Supabase session, a successful WebRTC call, several real spoken turns, feedback, a spoken retry, and verification of the resulting server-side evidence. That acceptance run is still outstanding.
 
 ## Product principles
 

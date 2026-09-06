@@ -23,6 +23,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { launchSession } from "../src/session-launch";
+import type { ActiveSession } from "../src/learning-client";
 import { learningClient } from "../src/learning-client";
 import { VoiceSample } from "../src/voice-sample";
 import { SpokenRetryView } from "../src/spoken-retry-view";
@@ -253,6 +255,9 @@ export default function HomeScreen() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [selectedScenario, setSelectedScenario] =
     useState<ScenarioRecommendation | null>(null);
+  const [launchConflict, setLaunchConflict] = useState<ActiveSession | null>(
+    null,
+  );
   const realtime = useRef<RealtimeTransport | null>(null);
   const navigationVersion = useRef(0);
   const [voiceConnected, setVoiceConnected] = useState(false);
@@ -313,6 +318,7 @@ export default function HomeScreen() {
         setVoiceConnected(false);
         setMicrophoneEnabled(false);
       }
+      setLaunchConflict(null);
       setRoute(next);
     },
     [route],
@@ -480,44 +486,59 @@ export default function HomeScreen() {
         setVoiceError(voiceErrorMessage(error));
       }
     });
-  const startSession = () => {
+  const startSession = (
+    intent: "new" | "resume" = "new",
+    replaceSessionId?: string,
+  ) => {
     if (busy.isPending) return;
     const navigation = navigationVersion.current;
     setVoiceError("");
     busy.mutate(async () => {
       try {
-        const active = await learningClient.getActiveSession?.();
-        if (navigation !== navigationVersion.current) return;
-        if (active?.state === "retry_active") {
-          setSessionId(active.id);
-          setSessionScenarioKey(active.scenarioKey);
-          const savedFeedback = await learningClient.getFeedback(active.id);
+        const chosenKey =
+          selectedScenario?.scenarioKey ??
+          mission.data?.scenarioKey ??
+          "housing.viewing_apartment";
+        if (!scenarioBriefings[chosenKey])
+          throw new Error("scenario_unavailable");
+        const result = await launchSession(
+          learningClient,
+          chosenKey,
+          intent,
+          replaceSessionId,
+          () => navigation === navigationVersion.current,
+        );
+        if (!result || navigation !== navigationVersion.current) return;
+        if (result.kind === "conflict") {
+          setLaunchConflict(result.active);
+          return;
+        }
+        if (result.kind === "retry") {
+          const savedFeedback = await learningClient.getFeedback(
+            result.active.id,
+          );
           if (navigation !== navigationVersion.current) return;
+          setSessionId(result.active.id);
+          setSessionScenarioKey(result.active.scenarioKey);
           setFeedback(savedFeedback);
           go("retry");
           return;
         }
-        const key =
-          active?.scenarioKey ??
-          selectedScenario?.scenarioKey ??
-          mission.data?.scenarioKey ??
-          "housing.viewing_apartment";
-        if (!scenarioBriefings[key]) throw new Error("scenario_unavailable");
-        const id = active?.id ?? (await learningClient.createSession(key));
-        if (navigation !== navigationVersion.current) return;
+        const { id, scenarioKey: key, spokenTurns } = result;
         setSessionScenarioKey(key);
         setSessionId(id);
+        setFeedback(null);
         dispatch({
           type: "RESET",
           minSpokenTurns:
             scenarioBriefings[key]!.completionConditions
               .minMeaningfulSpokenTurns,
         });
-        if (active)
-          dispatch({
-            type: "SERVER_TURN_COUNT",
-            meaningfulSpokenTurns: active.meaningfulSpokenTurns,
-          });
+        dispatch({
+          type: "SERVER_TURN_COUNT",
+          meaningfulSpokenTurns: spokenTurns,
+        });
+        void queryClient.invalidateQueries({ queryKey: ["active-session"] });
         go("session");
         if (usingHttpApi) await openVoice(id, key);
       } catch (error) {
@@ -919,7 +940,11 @@ export default function HomeScreen() {
                 <Text style={styles.heroSmall}>Heute reichen 8 Minuten.</Text>
                 {activeSession.data && (
                   <Card>
-                    <Text style={styles.cardTitle}>Deine Übung fortsetzen</Text>
+                    <Text style={styles.cardTitle}>
+                      {activeSession.data.state === "retry_active"
+                        ? "Offene Wiederholung"
+                        : "Offenes Gespräch"}
+                    </Text>
                     <Text style={styles.muted}>
                       {activeSession.data.state === "retry_active"
                         ? "Deine Wiederholung wartet auf dich."
@@ -933,7 +958,7 @@ export default function HomeScreen() {
                           : "Gespräch fortsetzen"
                       }
                       disabled={busy.isPending}
-                      onPress={startSession}
+                      onPress={() => startSession("resume")}
                     />
                   </Card>
                 )}
@@ -956,7 +981,10 @@ export default function HomeScreen() {
                   <Button
                     testID="open-mission"
                     title="Sprechen starten"
-                    onPress={() => go("briefing")}
+                    onPress={() => {
+                      setSelectedScenario(null);
+                      go("briefing");
+                    }}
                   />
                 </Card>
                 <Text style={styles.sectionTitle}>Diese Woche</Text>
@@ -1266,16 +1294,49 @@ export default function HomeScreen() {
                   {voiceError}
                 </Text>
               ) : null}
-              <Button
-                testID="start-session"
-                title={
-                  busy.isPending
-                    ? "Gespräch wird gestartet …"
-                    : "Rollenspiel starten"
-                }
-                disabled={busy.isPending}
-                onPress={startSession}
-              />
+              {launchConflict && (
+                <Card>
+                  <Text style={styles.cardTitle}>
+                    Du hast noch eine offene Übung
+                  </Text>
+                  <Text style={styles.cardText}>
+                    {launchConflict.state === "retry_active"
+                      ? "Dein letztes Gespräch ist beendet. Offen ist noch die Wiederholung aus dem Feedback."
+                      : "Ein früheres Rollenspiel ist noch nicht beendet."}{" "}
+                    Für ein neues Rollenspiel musst du die offene Übung
+                    abbrechen. Sie wird nicht als abgeschlossen gewertet.
+                  </Text>
+                  <Button
+                    testID="continue-existing"
+                    title={
+                      launchConflict.state === "retry_active"
+                        ? "Zur offenen Wiederholung"
+                        : "Offenes Gespräch fortsetzen"
+                    }
+                    disabled={busy.isPending}
+                    onPress={() => startSession("resume")}
+                  />
+                  <Button
+                    testID="replace-session"
+                    secondary
+                    title="Offene Übung abbrechen und neues Rollenspiel starten"
+                    disabled={busy.isPending}
+                    onPress={() => startSession("new", launchConflict.id)}
+                  />
+                </Card>
+              )}
+              {!launchConflict && (
+                <Button
+                  testID="start-session"
+                  title={
+                    busy.isPending
+                      ? "Gespräch wird gestartet …"
+                      : "Rollenspiel starten"
+                  }
+                  disabled={busy.isPending}
+                  onPress={startSession}
+                />
+              )}
             </>
           )}
 

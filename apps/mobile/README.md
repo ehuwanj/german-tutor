@@ -66,6 +66,58 @@ npm run typecheck --workspace=@ai-tutor/mobile
 
 The native realtime transport requires a development build/device; it is not available in Expo Go. Maestro flows can be run with `npm run e2e:maestro --workspace=@ai-tutor/mobile` after a compatible app build is installed. The device suite covers the complete fake-provider learning loop, interruption recovery, and the speaking gate/session controls.
 
+## Unit screen tests and live integration tests
+
+Run `npm test --workspace=@ai-tutor/mobile` from the repository
+root. The mocked screen tests live in `test/screens/` and require no
+credentials, staging writes, emulator, or microphone.
+
+The suite renders the actual `HomeScreen` with React Query and the session reducer.
+Native host components and client boundaries are replaced for deterministic tests;
+the learning loop uses a fresh `FakeLearningClient` for each test. Assertions check
+visible outcomes, enabled controls, navigation, and client arguments.
+
+| Screen | Verified workflow |
+| --- | --- |
+| Welcome | Start onboarding or open authentication. |
+| Auth | Validate credentials, sign in/sign up, recover errors, route returning users by baseline state, restore login. |
+| Onboarding | Select goal, level, language, persist profile and baseline checkpoint. |
+| Baseline | Continue to Today; HTTP continuation sends zero unverified speech seconds; repeat from settings. |
+| Today | Show mission and reason, open briefing, resume saved retry. |
+| Practice | Select another scenario; handle empty results and retry loading errors. |
+| Briefing | Display roles and launch the selected scenario. |
+| Session | Enforce authored speech-turn gate, hints, captions, pause/resume, interruption recovery, completion. |
+| Feedback | Display correction and strength; submit each rating; open targeted retry. |
+| Retry | Keep unsuccessful retry open, advance successful retry to review, restore pending retry. |
+| Review | Empty state, speech/text modality arguments, refresh queue after submission. |
+| Progress | Evidence-backed improvement/focus output and cautious empty-state copy. |
+| Settings | Load account/profile, recover account lookup, save edits, repeat baseline, sign out and clear cached account. |
+
+`VoiceSample` and `SpokenRetryView` are boundary stubs in this suite: it verifies
+their parent callbacks and session props, not microphone capture. Simulated speech
+does not verify server metering, learning evidence, or physical audio. Keep running
+the existing voice-controller unit tests, Maestro device flows, and separately
+live integration suite for those layers.
+
+Run `npm run test:integration --workspace=@ai-tutor/mobile` to connect the actual
+`HttpLearningClient` to the running Google Cloud API and Supabase. The
+`test:integration:cloud` command is an alias. Neither command runs mocked tests
+or starts a local API. Both load the repository root `.env.cloud` automatically,
+independent of the shell's working directory. This file is required and is the
+sole source of live-test configuration; shell variables cannot override it.
+The version-controlled `.env.cloud.example` is only a template and is never loaded.
+
+Configure `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`, and `CONFIRM_CLOUD_WRITE=true`. Missing configuration
+fails the run instead of skipping it. The suite checks API health, signs in a
+temporary learner, and verifies onboarding, baseline, mission/catalog, session
+state, asynchronous feedback, retry, review, progress, settings and sign-out.
+It advances only that temporary learner's generated review due dates to exercise
+review immediately. Cleanup deletes the test account and its cascading data even
+after a test failure. It uses real configured analysis services and may incur cost.
+Speech transcripts are synthetic fixtures; physical microphone/WebRTC verification
+still requires a device. Screen rendering assertions remain in unit tests.
+
 ## Standalone Android release APK
 
 From the repository root, run `npm run android:release --workspace=@ai-tutor/mobile`.

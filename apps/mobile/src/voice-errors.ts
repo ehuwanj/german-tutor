@@ -1,5 +1,7 @@
 export function voiceErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
+  if (message === "session_no_longer_active")
+    return "Diese Übung ist nicht mehr offen. Bitte wähle ein neues Rollenspiel.";
   if (message === "retry_no_speech")
     return "Es wurde keine Sprache erkannt. Bitte nimm deine Antwort noch einmal auf.";
   if (message === "retry_interrupted")

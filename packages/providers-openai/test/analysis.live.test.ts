@@ -7,7 +7,7 @@ import { OpenAiPedagogyAnalysisProvider } from "../src/index.js";
 const enabled = process.env.RUN_LIVE_OPENAI_TESTS === "1";
 if (enabled) {
   try {
-    process.loadEnvFile(resolve(process.cwd(), "..", "..", ".env"));
+    process.loadEnvFile(resolve(process.cwd(), "..", "..", ".env.cloud"));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }

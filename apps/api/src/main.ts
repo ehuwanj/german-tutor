@@ -33,7 +33,7 @@ const repositoryRoot = resolve(import.meta.dirname, "..", "..", "..");
 const contentRoot = resolve(repositoryRoot, "content");
 
 try {
-  process.loadEnvFile(resolve(repositoryRoot, ".env"));
+  process.loadEnvFile(resolve(repositoryRoot, ".env.cloud"));
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 }
