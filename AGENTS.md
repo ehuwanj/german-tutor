@@ -42,6 +42,18 @@ Before writing any learning logic, prompt, or schema, also read:
 - Add tests for learning rules and state transitions before UI polish.
 - Use structured outputs with validation for AI-generated assessments.
 - Log prompt/model version for evaluation reproducibility, but never log secrets.
+- Every function change requires reviewing test coverage. See "Test coverage on every function change".
+
+## Test coverage on every function change
+
+This is mandatory and applies to every change that adds, removes, or modifies a function, method, or its signature/behavior — including refactors that preserve intent.
+
+- For each changed function, explicitly determine whether unit tests and integration tests need to be added or adapted to cover the new or changed behavior. Do not assume existing tests still cover it.
+- New functions must have unit tests covering their behavior, edge cases, and error paths. New or changed behavior that crosses process/service boundaries (API, DB/Supabase, AI provider, mobile HTTP client) must also be covered by the relevant integration suite.
+- Changed signatures, return shapes, or side effects require updating every affected test — including callers' tests — so assertions reflect the new contract. Deleted functions require removing or repointing their now-dead tests.
+- When a change touches learning rules, state transitions, mastery/memory writes, or metering/completion classification, the corresponding tests are required, not optional. A behavior change without a matching test change is a defect.
+- If you deliberately decide a change needs no test update, state which function changed and why existing coverage is sufficient. Silence is not an acceptable answer.
+- Report, per changed function, which tests were added or adapted (or why none were needed) alongside the change. Run the applicable suites (`npm test` and, when boundaries are crossed, the live suites via `npm run test:integration`) and report results. Never weaken assertions or delete tests merely to make a change pass.
 
 ## Required live integration gates before builds and deployment
 

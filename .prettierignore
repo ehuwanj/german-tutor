@@ -4,6 +4,7 @@ dist
 **/.cxx/
 package-lock.json
 packages/contracts/openapi.json
+apps/mobile/expo-env.d.ts
 supabase/.temp/
 *.sql
 .claude
