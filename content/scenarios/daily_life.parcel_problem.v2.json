@@ -1,0 +1,132 @@
+{
+  "scenarioKey": "daily_life.parcel_problem",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Ein Paket- oder Lieferproblem klären",
+  "localizedTitles": {
+    "de-DE": "Ein Paket- oder Lieferproblem klären",
+    "zh-CN": "处理包裹或配送问题"
+  },
+  "domain": "daily_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Customer resolving a fictional delivery problem without real tracking data",
+  "tutorRole": "Parcel-service employee checking delivery information",
+  "setting": "A parcel shop or delivery-service call using fictional details.",
+  "objectives": [
+    {
+      "key": "explain_delivery_problem",
+      "required": true,
+      "description": "Learner explains the delivery problem",
+      "localizedText": {
+        "zh-CN": "说明物流状态与实际情况的矛盾"
+      },
+      "checks": [
+        {
+          "checkKey": "explain_delivery_problem_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner clearly explains the fictional delivery status and what actually happened."
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_location",
+      "required": true,
+      "description": "Learner asks targeted location questions",
+      "localizedText": {
+        "zh-CN": "有针对性地询问包裹位置"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_location_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "wo",
+              "nachbar",
+              "filiale",
+              "abholstation",
+              "zugestellt",
+              "abgegeben"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_resolution",
+      "required": true,
+      "description": "Learner confirms the resolution",
+      "localizedText": {
+        "zh-CN": "确认查询、领取或重新配送的下一步"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_resolution_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner agrees and restates a concrete next action and timing."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner explains the delivery problem",
+    "Learner asks targeted location questions",
+    "Learner confirms the resolution"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "domain.daily_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.daily_life.parcel_problem.1",
+    "vocab.daily_life.parcel_problem.2",
+    "vocab.daily_life.parcel_problem.3",
+    "vocab.daily_life.parcel_problem.4",
+    "vocab.daily_life.parcel_problem.5",
+    "vocab.daily_life.parcel_problem.6"
+  ],
+  "opening": {
+    "de": "Guten Tag. Was ist mit Ihrer Sendung passiert?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the delivery note is ambiguous and the learner must distinguish two possible locations"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "explain_delivery_problem",
+      "ask_location",
+      "confirm_resolution"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.confirm_details"
+  ]
+}

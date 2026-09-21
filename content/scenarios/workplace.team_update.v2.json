@@ -1,0 +1,132 @@
+{
+  "scenarioKey": "workplace.team_update",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Ein Update im Teammeeting geben",
+  "localizedTitles": {
+    "de-DE": "Ein Update im Teammeeting geben",
+    "zh-CN": "在每日站会或团队会议中汇报进展"
+  },
+  "domain": "workplace",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Team member giving a fictional work update",
+  "tutorRole": "Meeting facilitator asking concise follow-up questions",
+  "setting": "A daily stand-up or weekly team meeting about a fictional project.",
+  "objectives": [
+    {
+      "key": "report_progress",
+      "required": true,
+      "description": "Learner reports progress clearly",
+      "localizedText": {
+        "zh-CN": "说明已完成和正在进行的工作"
+      },
+      "checks": [
+        {
+          "checkKey": "report_progress_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner distinguishes completed work from current work in a structured update."
+          }
+        }
+      ]
+    },
+    {
+      "key": "name_blocker",
+      "required": true,
+      "description": "Learner identifies a blocker or support need",
+      "localizedText": {
+        "zh-CN": "说明一个阻碍、风险或需要的支持"
+      },
+      "checks": [
+        {
+          "checkKey": "name_blocker_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "problem",
+              "blockiert",
+              "warte auf",
+              "brauche",
+              "risiko",
+              "verzöger"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "commit_next_step",
+      "required": true,
+      "description": "Learner commits to a next step",
+      "localizedText": {
+        "zh-CN": "说明下一步和预计完成时间"
+      },
+      "checks": [
+        {
+          "checkKey": "commit_next_step_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner states a concrete next action and realistic fictional timing."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner reports progress clearly",
+    "Learner identifies a blocker or support need",
+    "Learner commits to a next step"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.give_status_update",
+    "fluency.longer_answer",
+    "communication.confirm_details",
+    "domain.workplace"
+  ],
+  "targetExpressionKeys": [
+    "vocab.workplace.team_update.1",
+    "vocab.workplace.team_update.2",
+    "vocab.workplace.team_update.3",
+    "vocab.workplace.team_update.4",
+    "vocab.workplace.team_update.5",
+    "vocab.workplace.team_update.6"
+  ],
+  "opening": {
+    "de": "Dann bist du dran. Was ist seit dem letzten Meeting passiert?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the facilitator questions the priority and asks for a revised plan"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "report_progress",
+      "name_blocker",
+      "commit_next_step"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.give_status_update",
+    "fluency.longer_answer",
+    "communication.confirm_details"
+  ]
+}

@@ -11,6 +11,7 @@ const config = {
   PORT: 8080,
   LOG_LEVEL: "silent" as const,
   EXPOSE_OPENAPI: false,
+  OPENAI_REALTIME_MAX_OUTPUT_TOKENS: 1024,
 };
 
 describe("Step 9 REST closure", () => {

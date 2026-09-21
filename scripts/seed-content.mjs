@@ -106,7 +106,10 @@ try {
     vocabularyRows.rows.map((row) => [row.key, row.id]),
   );
 
-  for (const { name, value: scenario } of scenarios) {
+  const latestVersions = new Map();
+for (const { value } of scenarios) latestVersions.set(value.scenarioKey, Math.max(latestVersions.get(value.scenarioKey) ?? 0, value.version));
+
+for (const { name, value: scenario } of scenarios) {
     const hash = contentHash(scenario);
     const existing = await client.query(
       'select content_hash from scenario_definitions where scenario_key=$1 and version=$2',
@@ -123,7 +126,7 @@ try {
         if (!id) throw new Error(`${name} references unknown key ${key}`);
         return id;
       });
-    const isActive = activateAll || activeKeys.has(scenario.scenarioKey);
+    const isActive = scenario.version === latestVersions.get(scenario.scenarioKey) && (activateAll || activeKeys.has(scenario.scenarioKey));
     const values = [
       scenario.scenarioKey,
       scenario.version,

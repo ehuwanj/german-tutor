@@ -128,6 +128,20 @@ flowchart TB
 - **`packages/providers-openai`** — OpenAI Realtime and structured-analysis transport details.
 - **`content`** — immutable versioned Scenarios, skills, expressions, and prompt templates.
 
+### LLM usage per exercise step
+
+LLM work is split by step: live voice always goes to OpenAI Realtime, while post-session analysis and retry grading go through the configured analysis provider. In the staging `.env.cloud`, `AI_ANALYSIS_PROVIDER=openai-compatible` points that provider at DeepSeek (`https://api.deepseek.com`). Mid-session turn counting, utterance classification, hints, and review scheduling are deterministic rules and never call an LLM.
+
+| Exercise step | LLM? | Provider / model |
+| --- | --- | --- |
+| Scenario start (`POST /scenario-sessions`) | No | — |
+| Live roleplay dialogue (`/realtime-call`, `/utterances`) | Yes | OpenAI Realtime `gpt-realtime-2.1` (requires `OPENAI_API_KEY`) |
+| Session end / analysis enqueue (`begin_analysis`) | No | — |
+| Post-session feedback (`GET /feedback`) | Yes | Analysis provider; staging: DeepSeek `deepseek-v4-pro` via `POST /chat/completions` |
+| Retry grading (`POST /retry-attempts`) | Yes | Analysis provider; staging: DeepSeek `deepseek-v4-flash` via `POST /chat/completions` |
+
+Fallback paths: without `AI_ANALYSIS_PROVIDER` the API uses `FakePedagogyAnalysisProvider`, and without `OPENAI_API_KEY` the realtime path uses `FakeRealtimeVoiceProvider` — the full loop then runs deterministically offline. See `apps/api/src/main.ts` and `packages/providers-openai/src/compatible-analysis.ts`.
+
 ### Target voice and learning flow — not yet verified end to end
 
 The diagram below is the intended production architecture, not a statement that the current mobile flow works. Cloud Run initializes realtime calls but does not proxy ongoing audio. The provider key, tutor instructions, model, voice, and output limits stay on the server.
@@ -281,6 +295,8 @@ ai-tutor/                              (working repo name; product name undecide
 - Push: Expo Notifications
 - Jobs: Google Cloud Tasks for retryable per-item work and Cloud Scheduler for periodic sweeps (see ADR 006); Supabase `pg_cron`/`pgmq` are not the primary job system
 - Data access: Kysely over a bounded Supabase pooler connection; Supabase migrations are the schema source of truth
+
+See the [database table guide](supabase/README.md#database-table-guide) for all 33 application tables, their purposes, foreign keys, logical relationships, and a diagram of the learning-data flow.
 - Analytics: event-based product + learning analytics
 
 This is the implementation default for Phase 1. OpenAI Realtime is the initial voice provider, but vendor event formats and SDK types must remain inside adapters so ElevenLabs can be benchmarked or substituted without changing learning-domain code.

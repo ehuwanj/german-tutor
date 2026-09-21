@@ -1,0 +1,129 @@
+{
+  "scenarioKey": "social_life.first_meeting",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Jemanden zum ersten Mal treffen",
+  "localizedTitles": {
+    "de-DE": "Jemanden zum ersten Mal treffen",
+    "zh-CN": "第一次认识某人"
+  },
+  "domain": "social_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Person meeting another guest at a social event",
+  "tutorRole": "Friendly new acquaintance",
+  "setting": "A neighborhood event, class, or informal gathering.",
+  "objectives": [
+    {
+      "key": "introduce_self",
+      "required": true,
+      "description": "Learner introduces themselves naturally",
+      "localizedText": {
+        "zh-CN": "自然地介绍自己并提供合适的基本信息"
+      },
+      "checks": [
+        {
+          "checkKey": "introduce_self_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives a brief, non-sensitive introduction appropriate to the setting."
+          }
+        }
+      ]
+    },
+    {
+      "key": "discover_common_ground",
+      "required": true,
+      "description": "Learner asks questions that could reveal common ground",
+      "localizedText": {
+        "zh-CN": "通过问题寻找共同话题"
+      },
+      "checks": [
+        {
+          "checkKey": "discover_common_ground_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "wie kennst du",
+              "wohnst du",
+              "machst du auch",
+              "interessierst du dich",
+              "bist du zum ersten mal"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "build_connection",
+      "required": true,
+      "description": "Learner builds a connection",
+      "localizedText": {
+        "zh-CN": "围绕共同点继续交流并自然结束或交换后续安排"
+      },
+      "checks": [
+        {
+          "checkKey": "build_connection_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner develops one shared topic and closes or suggests a natural next social step."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner introduces themselves naturally",
+    "Learner asks questions that could reveal common ground",
+    "Learner builds a connection"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.introduce_self",
+    "communication.keep_conversation",
+    "domain.social_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.social_life.first_meeting.1",
+    "vocab.social_life.first_meeting.2",
+    "vocab.social_life.first_meeting.3",
+    "vocab.social_life.first_meeting.4",
+    "vocab.social_life.first_meeting.5",
+    "vocab.social_life.first_meeting.6"
+  ],
+  "opening": {
+    "de": "Hallo, ich glaube, wir kennen uns noch nicht. Ich bin Alex."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the acquaintance gives an unexpected answer and asks the learner to explain one interest"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "introduce_self",
+      "discover_common_ground",
+      "build_connection"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.introduce_self",
+    "communication.keep_conversation"
+  ]
+}

@@ -6,6 +6,7 @@ export type AppRoute =
   | "today"
   | "practice"
   | "briefing"
+  | "vocabulary"
   | "session"
   | "feedback"
   | "retry"

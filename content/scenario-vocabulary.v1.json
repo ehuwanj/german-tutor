@@ -1,0 +1,322 @@
+{
+  "daily_life.small_talk_strangers": [
+    "vocab.daily_life.small_talk_strangers.1",
+    "vocab.daily_life.small_talk_strangers.2",
+    "vocab.daily_life.small_talk_strangers.3",
+    "vocab.daily_life.small_talk_strangers.4",
+    "vocab.daily_life.small_talk_strangers.5",
+    "vocab.daily_life.small_talk_strangers.6"
+  ],
+  "daily_life.appointment_by_phone": [
+    "vocab.daily_life.appointment_by_phone.1",
+    "vocab.daily_life.appointment_by_phone.2",
+    "vocab.daily_life.appointment_by_phone.3",
+    "vocab.daily_life.appointment_by_phone.4",
+    "vocab.daily_life.appointment_by_phone.5",
+    "vocab.daily_life.appointment_by_phone.6"
+  ],
+  "daily_life.ordering_food": [
+    "vocab.daily_life.ordering_food.1",
+    "vocab.daily_life.ordering_food.2",
+    "vocab.daily_life.ordering_food.3",
+    "vocab.daily_life.ordering_food.4",
+    "vocab.daily_life.ordering_food.5",
+    "vocab.daily_life.ordering_food.6"
+  ],
+  "daily_life.shop_help": [
+    "vocab.daily_life.shop_help.1",
+    "vocab.daily_life.shop_help.2",
+    "vocab.daily_life.shop_help.3",
+    "vocab.daily_life.shop_help.4",
+    "vocab.daily_life.shop_help.5",
+    "vocab.daily_life.shop_help.6"
+  ],
+  "daily_life.parcel_problem": [
+    "vocab.daily_life.parcel_problem.1",
+    "vocab.daily_life.parcel_problem.2",
+    "vocab.daily_life.parcel_problem.3",
+    "vocab.daily_life.parcel_problem.4",
+    "vocab.daily_life.parcel_problem.5",
+    "vocab.daily_life.parcel_problem.6"
+  ],
+  "housing.viewing_apartment": [
+    "vocab.housing.viewing_apartment.1",
+    "vocab.housing.viewing_apartment.2",
+    "vocab.housing.viewing_apartment.3",
+    "expr.wie_hoch_ist_die_warmmiete",
+    "expr.ab_wann_waere_verfuegbar",
+    "vocab.housing.viewing_apartment.6"
+  ],
+  "housing.talking_to_landlord": [
+    "vocab.housing.talking_to_landlord.1",
+    "vocab.housing.talking_to_landlord.2",
+    "vocab.housing.talking_to_landlord.3",
+    "vocab.housing.talking_to_landlord.4",
+    "vocab.housing.talking_to_landlord.5",
+    "vocab.housing.talking_to_landlord.6"
+  ],
+  "housing.report_repair": [
+    "vocab.housing.report_repair.1",
+    "vocab.housing.report_repair.2",
+    "vocab.housing.report_repair.3",
+    "vocab.housing.report_repair.4",
+    "vocab.housing.report_repair.5",
+    "vocab.housing.report_repair.6"
+  ],
+  "housing.rent_and_utilities": [
+    "vocab.housing.rent_and_utilities.1",
+    "vocab.housing.rent_and_utilities.2",
+    "vocab.housing.rent_and_utilities.3",
+    "vocab.housing.rent_and_utilities.4",
+    "vocab.housing.rent_and_utilities.5",
+    "vocab.housing.rent_and_utilities.6"
+  ],
+  "housing.property_management": [
+    "vocab.housing.property_management.1",
+    "vocab.housing.property_management.2",
+    "vocab.housing.property_management.3",
+    "vocab.housing.property_management.4",
+    "vocab.housing.property_management.5",
+    "vocab.housing.property_management.6"
+  ],
+  "healthcare.doctor_appointment": [
+    "vocab.healthcare.doctor_appointment.1",
+    "vocab.healthcare.doctor_appointment.2",
+    "vocab.healthcare.doctor_appointment.3",
+    "vocab.healthcare.doctor_appointment.4",
+    "vocab.healthcare.doctor_appointment.5",
+    "vocab.healthcare.doctor_appointment.6"
+  ],
+  "healthcare.describe_symptoms": [
+    "vocab.healthcare.describe_symptoms.1",
+    "vocab.healthcare.describe_symptoms.2",
+    "vocab.healthcare.describe_symptoms.3",
+    "vocab.healthcare.describe_symptoms.4",
+    "vocab.healthcare.describe_symptoms.5",
+    "vocab.healthcare.describe_symptoms.6"
+  ],
+  "healthcare.understand_advice": [
+    "vocab.healthcare.understand_advice.1",
+    "vocab.healthcare.understand_advice.2",
+    "vocab.healthcare.understand_advice.3",
+    "vocab.healthcare.understand_advice.4",
+    "vocab.healthcare.understand_advice.5",
+    "vocab.healthcare.understand_advice.6"
+  ],
+  "healthcare.pharmacy_medicine": [
+    "vocab.healthcare.pharmacy_medicine.1",
+    "vocab.healthcare.pharmacy_medicine.2",
+    "vocab.healthcare.pharmacy_medicine.3",
+    "vocab.healthcare.pharmacy_medicine.4",
+    "vocab.healthcare.pharmacy_medicine.5",
+    "vocab.healthcare.pharmacy_medicine.6"
+  ],
+  "healthcare.family_member_doctor": [
+    "vocab.healthcare.family_member_doctor.1",
+    "vocab.healthcare.family_member_doctor.2",
+    "vocab.healthcare.family_member_doctor.3",
+    "vocab.healthcare.family_member_doctor.4",
+    "vocab.healthcare.family_member_doctor.5",
+    "vocab.healthcare.family_member_doctor.6"
+  ],
+  "administration.address_registration": [
+    "vocab.administration.address_registration.1",
+    "vocab.administration.address_registration.2",
+    "vocab.administration.address_registration.3",
+    "vocab.administration.address_registration.4",
+    "vocab.administration.address_registration.5",
+    "vocab.administration.address_registration.6"
+  ],
+  "administration.immigration_office": [
+    "vocab.administration.immigration_office.1",
+    "vocab.administration.immigration_office.2",
+    "vocab.administration.immigration_office.3",
+    "vocab.administration.immigration_office.4",
+    "vocab.administration.immigration_office.5",
+    "vocab.administration.immigration_office.6"
+  ],
+  "administration.required_documents": [
+    "vocab.administration.required_documents.1",
+    "vocab.administration.required_documents.2",
+    "vocab.administration.required_documents.3",
+    "vocab.administration.required_documents.4",
+    "vocab.administration.required_documents.5",
+    "vocab.administration.required_documents.6"
+  ],
+  "administration.application_status": [
+    "vocab.administration.application_status.1",
+    "vocab.administration.application_status.2",
+    "vocab.administration.application_status.3",
+    "vocab.administration.application_status.4",
+    "vocab.administration.application_status.5",
+    "vocab.administration.application_status.6"
+  ],
+  "administration.tax_question": [
+    "vocab.administration.tax_question.1",
+    "vocab.administration.tax_question.2",
+    "vocab.administration.tax_question.3",
+    "vocab.administration.tax_question.4",
+    "vocab.administration.tax_question.5",
+    "vocab.administration.tax_question.6"
+  ],
+  "workplace.colleague_small_talk": [
+    "vocab.workplace.colleague_small_talk.1",
+    "vocab.workplace.colleague_small_talk.2",
+    "vocab.daily_life.shop_help.1",
+    "vocab.workplace.colleague_small_talk.4",
+    "vocab.workplace.colleague_small_talk.5",
+    "vocab.workplace.colleague_small_talk.6"
+  ],
+  "workplace.team_update": [
+    "vocab.workplace.team_update.1",
+    "vocab.workplace.team_update.2",
+    "vocab.workplace.team_update.3",
+    "vocab.workplace.team_update.4",
+    "vocab.workplace.team_update.5",
+    "vocab.workplace.team_update.6"
+  ],
+  "workplace.ask_clarification": [
+    "vocab.workplace.ask_clarification.1",
+    "vocab.workplace.ask_clarification.2",
+    "vocab.workplace.ask_clarification.3",
+    "vocab.workplace.ask_clarification.4",
+    "vocab.workplace.ask_clarification.5",
+    "vocab.workplace.ask_clarification.6"
+  ],
+  "workplace.express_opinion": [
+    "vocab.workplace.express_opinion.1",
+    "vocab.workplace.express_opinion.2",
+    "vocab.workplace.express_opinion.3",
+    "vocab.workplace.express_opinion.4",
+    "vocab.workplace.express_opinion.5",
+    "vocab.workplace.express_opinion.6"
+  ],
+  "workplace.disagree_politely": [
+    "vocab.workplace.disagree_politely.1",
+    "vocab.workplace.disagree_politely.2",
+    "vocab.workplace.disagree_politely.3",
+    "vocab.workplace.disagree_politely.4",
+    "vocab.workplace.disagree_politely.5",
+    "vocab.workplace.disagree_politely.6"
+  ],
+  "career.interview_introduction": [
+    "vocab.career.interview_introduction.1",
+    "vocab.career.interview_introduction.2",
+    "vocab.career.interview_introduction.3",
+    "vocab.career.interview_introduction.4",
+    "vocab.career.interview_introduction.5",
+    "vocab.career.interview_introduction.6"
+  ],
+  "career.work_experience": [
+    "vocab.career.work_experience.1",
+    "vocab.career.work_experience.2",
+    "vocab.career.work_experience.3",
+    "vocab.career.work_experience.4",
+    "vocab.career.work_experience.5",
+    "vocab.career.work_experience.6"
+  ],
+  "career.common_interview_questions": [
+    "vocab.career.common_interview_questions.1",
+    "vocab.career.common_interview_questions.2",
+    "vocab.career.common_interview_questions.3",
+    "vocab.career.common_interview_questions.4",
+    "vocab.career.common_interview_questions.5",
+    "vocab.career.common_interview_questions.6"
+  ],
+  "career.salary_conditions": [
+    "vocab.career.salary_conditions.1",
+    "vocab.career.salary_conditions.2",
+    "vocab.career.salary_conditions.3",
+    "vocab.career.salary_conditions.4",
+    "vocab.career.salary_conditions.5",
+    "vocab.career.salary_conditions.6"
+  ],
+  "career.performance_development": [
+    "vocab.career.performance_development.1",
+    "vocab.career.performance_development.2",
+    "vocab.career.performance_development.3",
+    "vocab.career.performance_development.4",
+    "vocab.career.performance_development.5",
+    "vocab.career.performance_development.6"
+  ],
+  "social_life.first_meeting": [
+    "vocab.social_life.first_meeting.1",
+    "vocab.social_life.first_meeting.2",
+    "vocab.social_life.first_meeting.3",
+    "vocab.social_life.first_meeting.4",
+    "vocab.social_life.first_meeting.5",
+    "vocab.social_life.first_meeting.6"
+  ],
+  "social_life.weekend_talk": [
+    "vocab.social_life.weekend_talk.1",
+    "vocab.social_life.weekend_talk.2",
+    "vocab.social_life.weekend_talk.3",
+    "vocab.social_life.weekend_talk.4",
+    "vocab.social_life.weekend_talk.5",
+    "vocab.social_life.weekend_talk.6"
+  ],
+  "social_life.join_group": [
+    "vocab.social_life.join_group.1",
+    "vocab.social_life.join_group.2",
+    "vocab.social_life.join_group.3",
+    "vocab.social_life.join_group.4",
+    "vocab.social_life.join_group.5",
+    "vocab.social_life.join_group.6"
+  ],
+  "social_life.invitations": [
+    "vocab.social_life.invitations.1",
+    "vocab.social_life.invitations.2",
+    "vocab.social_life.invitations.3",
+    "vocab.social_life.invitations.4",
+    "vocab.social_life.invitations.5",
+    "vocab.social_life.invitations.6"
+  ],
+  "social_life.keep_talking": [
+    "vocab.social_life.keep_talking.1",
+    "vocab.social_life.keep_talking.2",
+    "vocab.social_life.keep_talking.3",
+    "vocab.social_life.keep_talking.4",
+    "vocab.social_life.keep_talking.5",
+    "vocab.social_life.keep_talking.6"
+  ],
+  "family_children.school_staff": [
+    "vocab.family_children.school_staff.1",
+    "vocab.family_children.school_staff.2",
+    "vocab.family_children.school_staff.3",
+    "vocab.family_children.school_staff.4",
+    "vocab.family_children.school_staff.5",
+    "vocab.family_children.school_staff.6"
+  ],
+  "family_children.development_performance": [
+    "vocab.family_children.development_performance.1",
+    "vocab.family_children.development_performance.2",
+    "vocab.family_children.development_performance.3",
+    "vocab.family_children.development_performance.4",
+    "vocab.family_children.development_performance.5",
+    "vocab.family_children.development_performance.6"
+  ],
+  "family_children.call_in_sick": [
+    "vocab.family_children.call_in_sick.1",
+    "vocab.family_children.call_in_sick.2",
+    "vocab.family_children.call_in_sick.3",
+    "vocab.family_children.call_in_sick.4",
+    "vocab.family_children.call_in_sick.5",
+    "vocab.family_children.call_in_sick.6"
+  ],
+  "family_children.other_parents": [
+    "vocab.family_children.other_parents.1",
+    "vocab.family_children.other_parents.2",
+    "vocab.family_children.other_parents.3",
+    "vocab.family_children.other_parents.4",
+    "vocab.family_children.other_parents.5",
+    "vocab.family_children.other_parents.6"
+  ],
+  "family_children.parent_teacher_meeting": [
+    "vocab.family_children.parent_teacher_meeting.1",
+    "vocab.family_children.parent_teacher_meeting.2",
+    "vocab.family_children.parent_teacher_meeting.3",
+    "vocab.family_children.parent_teacher_meeting.4",
+    "vocab.family_children.parent_teacher_meeting.5",
+    "vocab.family_children.parent_teacher_meeting.6"
+  ]
+}

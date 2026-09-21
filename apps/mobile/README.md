@@ -43,12 +43,84 @@ The mobile app is not authoritative for mastery, objective completion, speaking-
 
 ## Learning-session workflow
 
-```text
-sign in -> onboarding -> baseline speech -> Daily Mission
-  -> create Scenario session -> briefing -> realtime roleplay
-  -> server confirms meaningful turns -> finish roleplay
-  -> focused feedback -> spoken retry -> review/progress
+Use the installed app with an internet connection and allow microphone access
+when prompted. The diagram follows the learner journey; German labels match the
+screens and controls in the app.
+
+```mermaid
+flowchart TD
+    Open["Open VMate"] --> Login{"Saved login available?"}
+    Login -->|No| Auth["Anmelden: sign in or create an account"]
+    Login -->|Yes| Restore["Restore login and saved step"]
+    Auth --> Profile{"Learning profile ready?"}
+    Restore --> Profile
+    Profile -->|No| Onboarding["Dein Lernziel: choose goal, level and language"]
+    Onboarding --> Baseline["Sprechprobe: check microphone and listen to your recording"]
+    Profile -->|Setup unfinished| Baseline
+    Profile -->|Yes| Today["Heute: see your Daily Mission"]
+    Baseline --> Today
+
+    Today -->|Sprechen starten| Briefing["Vorbereitung: read your role and the task"]
+    Today -->|Choose another scenario| Practice["Üben: browse scenarios"]
+    Practice --> Briefing
+    Briefing --> Vocabulary["Wörter & Sätze: self-check key words, then sentence patterns"]
+    Vocabulary --> Start["Start the roleplay"]
+    Start --> Talk["Speak German with your AI conversation partner"]
+    Talk --> Turns{"Enough server-confirmed spoken turns?"}
+    Turns -->|No: keep speaking| Talk
+    Turns -->|Yes: Szene beenden| Feedback["Dein Feedback: read strengths and focused corrections"]
+    Feedback -->|Jetzt im Kontext anwenden| Retry["Noch einmal anwenden: speak a revised answer"]
+    Retry --> Check["Stop recording, check transcript, tap Antwort prüfen"]
+    Check --> Result{"Retry accepted?"}
+    Result -->|No: try again| Retry
+    Result -->|Yes| Review["Review: practise items that are due"]
+    Review -->|Navigation| Progress["Fortschritt: view your learning progress"]
+    Progress -->|Start| Today
+
+    Today -->|Gespräch fortsetzen| Talk
+    Today -->|Wiederholung fortsetzen| Retry
+    Today -->|Navigation| Review
+    Today -->|Navigation| Progress
+    Today -->|Settings control| Settings["Einstellungen: edit profile and preferences"]
+    Settings -->|Repeat microphone check| Baseline
+    Settings -->|Abmelden| Auth
 ```
+
+For a first session, sign in, complete your learning profile, and try the
+**Sprechprobe**. This currently records and plays back a local microphone sample;
+it is not a graded speaking assessment. Repeating it from **Einstellungen**
+returns to Settings. Returning learners can continue their saved setup or open
+**Heute** after login restoration.
+
+From **Heute**, choose **Sprechen starten** for the recommended task, or use
+**Üben** to select another scenario. Read **Vorbereitung**, then start the
+vocabulary preparation: first speak and reveal the topic words, then formulate
+and compare the sentence patterns. This is an ungraded self-check and does not
+count as Scenario speech. Return to **Vorbereitung**, start the conversation,
+speak aloud, and listen to the AI's replies. **Szene beenden** becomes
+available once the server has confirmed the scenario's required spoken turns;
+typing does not replace those turns, and the turn minimum alone does not prove
+that every task objective was achieved.
+
+After the conversation, read **Dein Feedback** and select **Jetzt im Kontext
+anwenden**. In the retry, use **Antwort sprechen**, stop the recording, review the
+transcript, and select **Antwort prüfen**. An unsuccessful retry stays open for
+another attempt; an accepted retry leads to **Review**. **Review** and
+**Fortschritt** are also available from navigation, so you can revisit practice
+items and progress without starting a new roleplay.
+
+| During a conversation | How to use it |
+| --- | --- |
+| Microphone controls | Connect the microphone if needed; use **Sprechen** to enable it and **Mikrofon pausieren** to mute it. |
+| **Hinweis** | Request progressively more help with what to say. |
+| **Untertitel an/aus** | Show or hide conversation transcripts. |
+| **Pause / Fortsetzen** | Pause or resume microphone input. |
+| **Start** or the header brand | Return home; leaving the voice screen closes the microphone. Resume an unfinished conversation or retry from **Heute**. |
+| **Erneut versuchen** | Reconnect after a voice connection error. |
+
+If another exercise is still open when starting a different scenario, the app
+offers to resume it or explicitly abandon it before starting the new one. An
+abandoned exercise is not counted as completed.
 
 `FakeLearningClient` supports deterministic UI development without a server. Set `EXPO_PUBLIC_USE_HTTP_API=true` to use `HttpLearningClient`, together with `EXPO_PUBLIC_API_URL` and a development `EXPO_PUBLIC_API_TOKEN`. The token mechanism is currently development-oriented; production sign-in should provide the Supabase session token directly and must not bake a reusable token into an app bundle.
 

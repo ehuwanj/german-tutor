@@ -1,0 +1,16 @@
+.git
+.github
+.claude
+.expo
+.android-signing
+.env*
+*.log
+node_modules
+**/node_modules
+**/dist
+apps/mobile/android/.cxx
+apps/mobile/android/app/.cxx
+apps/mobile/android/app/build
+dist
+docs
+supabase

@@ -6,6 +6,30 @@ afterEach(() => {
 });
 
 describe("deterministic fake learning loop", () => {
+  it("loads the scenario vocabulary through the authenticated application API", async () => {
+    const payload = {
+      scenarioKey: "housing.viewing_apartment",
+      scenarioVersion: 2,
+      items: [],
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(payload)));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new HttpLearningClient(
+      "https://api.example.test",
+      "learner-token",
+    );
+    await expect(
+      client.getScenarioVocabulary(payload.scenarioKey),
+    ).resolves.toEqual(payload);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "https://api.example.test/v1/scenarios/housing.viewing_apartment/vocabulary",
+    );
+    expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
+      authorization: "Bearer learner-token",
+    });
+  });
   it.each([
     [{ first_name: "  Anna Maria  " }, "Anna Maria"],
     [{ given_name: "Léa" }, "Léa"],

@@ -28,9 +28,11 @@ import type { ActiveSession } from "../src/learning-client";
 import { learningClient } from "../src/learning-client";
 import { VoiceSample } from "../src/voice-sample";
 import { SpokenRetryView } from "../src/spoken-retry-view";
+import { VocabularyPractice } from "../src/vocabulary-practice";
 import { scenarioBriefings } from "../src/scenario-briefings";
 import { RealtimeSpeechTracker } from "../src/realtime-speech";
 import { voiceErrorMessage } from "../src/voice-errors";
+import { realtimeResponseProblem } from "../src/realtime-response";
 import { authErrorMessage } from "../src/auth-errors";
 import { initialSessionState, sessionReducer } from "../src/session-machine";
 import type { AppRoute, Feedback, ScenarioRecommendation } from "../src/types";
@@ -278,6 +280,7 @@ export default function HomeScreen() {
 
   const [session, dispatch] = useReducer(sessionReducer, initialSessionState);
   const queryClient = useQueryClient();
+  const [preparedScenario, setPreparedScenario] = useState<string | null>(null);
   const mission = useQuery({
     queryKey: ["mission"],
     queryFn: () => learningClient.getMission(),
@@ -432,6 +435,12 @@ export default function HomeScreen() {
         },
         onEvent: (event) => {
           if (navigation !== navigationVersion.current) return;
+          if (event.type === "response.created") setVoiceError("");
+          const responseProblem = realtimeResponseProblem(event);
+          if (responseProblem)
+            setVoiceError(voiceErrorMessage(new Error(responseProblem)));
+          // response.done ends generation, not playback. Keep the connection
+          // and buffered audio alive until output_audio_buffer.stopped.
           if (event.type === "input_audio_buffer.speech_started")
             dispatch({ type: "START_LISTENING" });
           const utterance = speech.receive(event);
@@ -538,6 +547,7 @@ export default function HomeScreen() {
           type: "SERVER_TURN_COUNT",
           meaningfulSpokenTurns: spokenTurns,
         });
+        if (intent === "new") setPreparedScenario(null);
         void queryClient.invalidateQueries({ queryKey: ["active-session"] });
         go("session");
         if (usingHttpApi) await openVoice(id, key);
@@ -583,6 +593,7 @@ export default function HomeScreen() {
         today: "Heute",
         practice: "Üben",
         briefing: "Vorbereitung",
+        vocabulary: "Wörter & Sätze",
         session: briefing?.titleDe ?? "Rollenspiel",
         feedback: "Dein Feedback",
         retry: "Noch einmal anwenden",
@@ -1243,6 +1254,17 @@ export default function HomeScreen() {
             </>
           )}
 
+          {route === "vocabulary" && briefing && (
+            <VocabularyPractice
+              key={briefing.scenarioKey}
+              scenarioKey={briefing.scenarioKey}
+              language={learnerLanguage}
+              onComplete={() => {
+                setPreparedScenario(briefing.scenarioKey);
+                go("briefing");
+              }}
+            />
+          )}
           {route === "briefing" && (
             <>
               <Text style={styles.meta}>
@@ -1327,14 +1349,24 @@ export default function HomeScreen() {
               )}
               {!launchConflict && (
                 <Button
-                  testID="start-session"
+                  testID={
+                    preparedScenario === briefing?.scenarioKey
+                      ? "start-session"
+                      : "prepare-vocabulary"
+                  }
                   title={
                     busy.isPending
                       ? "Gespräch wird gestartet …"
-                      : "Rollenspiel starten"
+                      : preparedScenario === briefing?.scenarioKey
+                        ? "Rollenspiel starten"
+                        : "Wörter & Sätze üben"
                   }
                   disabled={busy.isPending}
-                  onPress={startSession}
+                  onPress={() => {
+                    if (preparedScenario === briefing?.scenarioKey)
+                      startSession();
+                    else go("vocabulary");
+                  }}
                 />
               )}
             </>

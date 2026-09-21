@@ -1,0 +1,128 @@
+{
+  "scenarioKey": "workplace.colleague_small_talk",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Small Talk mit Kolleginnen und Kollegen",
+  "localizedTitles": {
+    "de-DE": "Small Talk mit Kolleginnen und Kollegen",
+    "zh-CN": "与同事寒暄"
+  },
+  "domain": "workplace",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 6,
+  "learnerRole": "Employee chatting briefly before work or during a break",
+  "tutorRole": "Friendly colleague who shares and asks follow-up questions",
+  "setting": "An office kitchen or break area on a normal workday.",
+  "objectives": [
+    {
+      "key": "share_personal_update",
+      "required": true,
+      "description": "Learner shares an appropriate update",
+      "localizedText": {
+        "zh-CN": "用两三个相关句子分享一个轻松话题"
+      },
+      "checks": [
+        {
+          "checkKey": "share_personal_update_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives a multi-sentence, non-sensitive update appropriate for workplace small talk."
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_reciprocal",
+      "required": true,
+      "description": "Learner asks a reciprocal question",
+      "localizedText": {
+        "zh-CN": "反问同事并表现出兴趣"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_reciprocal_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "und du",
+              "und bei dir",
+              "wie war dein",
+              "was hast du"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "react_and_continue",
+      "required": true,
+      "description": "Learner sustains the exchange",
+      "localizedText": {
+        "zh-CN": "对同事的回答作出回应并继续一次对话"
+      },
+      "checks": [
+        {
+          "checkKey": "react_and_continue_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner reacts specifically to the colleague answer and adds a follow-up or related comment."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner shares an appropriate update",
+    "Learner asks a reciprocal question",
+    "Learner sustains the exchange"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.keep_conversation",
+    "communication.smalltalk.weekend",
+    "domain.workplace"
+  ],
+  "targetExpressionKeys": [
+    "vocab.workplace.colleague_small_talk.1",
+    "vocab.workplace.colleague_small_talk.2",
+    "vocab.daily_life.shop_help.1",
+    "vocab.workplace.colleague_small_talk.4",
+    "vocab.workplace.colleague_small_talk.5",
+    "vocab.workplace.colleague_small_talk.6"
+  ],
+  "opening": {
+    "de": "Guten Morgen! Wie war dein Wochenende?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the colleague uses colloquial phrasing and introduces an unexpected but appropriate topic"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "share_personal_update",
+      "ask_reciprocal",
+      "react_and_continue"
+    ],
+    "maxDurationSeconds": 600,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.keep_conversation",
+    "communication.smalltalk.weekend"
+  ]
+}

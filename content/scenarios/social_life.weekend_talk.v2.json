@@ -1,0 +1,132 @@
+{
+  "scenarioKey": "social_life.weekend_talk",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Über das Wochenende sprechen",
+  "localizedTitles": {
+    "de-DE": "Über das Wochenende sprechen",
+    "zh-CN": "聊周末"
+  },
+  "domain": "social_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Person chatting about a fictional or generic weekend",
+  "tutorRole": "Friend or acquaintance sharing their weekend too",
+  "setting": "A casual conversation on Monday.",
+  "objectives": [
+    {
+      "key": "tell_weekend_story",
+      "required": true,
+      "description": "Learner tells a coherent weekend story",
+      "localizedText": {
+        "zh-CN": "按顺序讲述一两件周末发生的事"
+      },
+      "checks": [
+        {
+          "checkKey": "tell_weekend_story_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner tells a coherent short weekend story with connected clauses."
+          }
+        }
+      ]
+    },
+    {
+      "key": "add_evaluation",
+      "required": true,
+      "description": "Learner adds an evaluation",
+      "localizedText": {
+        "zh-CN": "表达感受或评价并说明原因"
+      },
+      "checks": [
+        {
+          "checkKey": "add_evaluation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "war schön",
+              "hat spaß gemacht",
+              "anstrengend",
+              "weil",
+              "leider",
+              "zum glück"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "exchange_followups",
+      "required": true,
+      "description": "Learner makes the exchange reciprocal",
+      "localizedText": {
+        "zh-CN": "询问对方周末并回应对方的回答"
+      },
+      "checks": [
+        {
+          "checkKey": "exchange_followups_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks reciprocally and reacts specifically to the answer."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner tells a coherent weekend story",
+    "Learner adds an evaluation",
+    "Learner makes the exchange reciprocal"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.smalltalk.weekend",
+    "communication.keep_conversation",
+    "fluency.longer_answer",
+    "domain.social_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.social_life.weekend_talk.1",
+    "vocab.social_life.weekend_talk.2",
+    "vocab.social_life.weekend_talk.3",
+    "vocab.social_life.weekend_talk.4",
+    "vocab.social_life.weekend_talk.5",
+    "vocab.social_life.weekend_talk.6"
+  ],
+  "opening": {
+    "de": "Na, wie war dein Wochenende?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the listener asks about sequence, motivation, and one surprising detail"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "tell_weekend_story",
+      "add_evaluation",
+      "exchange_followups"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.smalltalk.weekend",
+    "communication.keep_conversation",
+    "fluency.longer_answer"
+  ]
+}

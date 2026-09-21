@@ -1,5 +1,12 @@
 export function voiceErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
+  if (message === "voice_response_limit")
+    return "Die Antwort wurde vorzeitig beendet. Bitte frage deinen Gesprächspartner, ob er den Satz vollständig wiederholen kann.";
+  if (
+    message === "voice_response_incomplete" ||
+    message === "voice_response_failed"
+  )
+    return "Die Antwort konnte nicht vollständig erzeugt werden. Bitte versuche es noch einmal.";
   if (message === "session_no_longer_active")
     return "Diese Übung ist nicht mehr offen. Bitte wähle ein neues Rollenspiel.";
   if (message === "retry_no_speech")

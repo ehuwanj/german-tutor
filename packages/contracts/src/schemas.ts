@@ -570,6 +570,7 @@ export const PHASE_D_ENDPOINTS = Object.freeze([
   ["post", "/v1/baseline-sessions"],
   ["get", "/v1/daily-missions/today"],
   ["get", "/v1/scenarios/recommendations"],
+  ["get", "/v1/scenarios/{scenarioKey}/vocabulary"],
   ["post", "/v1/scenario-sessions"],
   ["get", "/v1/scenario-sessions/{sessionId}"],
   ["post", "/v1/scenario-sessions/{sessionId}/commands/{command}"],
@@ -606,6 +607,7 @@ export const CONTRACT_SCHEMA_NAMES = Object.freeze([
   "BaselineSessionRequest",
   "DailyMissionResponse",
   "ScenarioRecommendationsResponse",
+  "ScenarioVocabularyResponse",
   "SessionCommandRequest",
   "SubmitUtteranceRequest",
   "SubmitUtteranceResponse",
@@ -616,6 +618,31 @@ export const CONTRACT_SCHEMA_NAMES = Object.freeze([
   "ProgressSummaryResponse",
   "EntitlementsResponse",
 ] as const);
+export const ScenarioVocabularyResponseSchema = z
+  .object({
+    scenarioKey: z.string(),
+    scenarioVersion: z.number().int().positive(),
+    items: z.array(
+      z.object({
+        id: z.string().uuid(),
+        key: z.string(),
+        lemma: z.string().min(1),
+        itemType: z.enum([
+          "word",
+          "expression",
+          "collocation",
+          "sentence_frame",
+          "discourse_marker",
+        ]),
+        cefrLevel: z.string().nullable(),
+        localizedGlosses: z.record(z.string(), z.string()),
+      }),
+    ),
+  })
+  .meta({ id: "ScenarioVocabularyResponse" });
+export type ScenarioVocabulary = z.infer<
+  typeof ScenarioVocabularyResponseSchema
+>;
 export type SessionAnalysis = z.infer<typeof SessionAnalysisSchema>;
 export type RetryAssessment = z.infer<typeof RetryAssessmentSchema>;
 export type BaselineAssessment = z.infer<typeof BaselineAssessmentSchema>;

@@ -1,0 +1,134 @@
+{
+  "scenarioKey": "workplace.ask_clarification",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Bei der Arbeit um Klärung bitten",
+  "localizedTitles": {
+    "de-DE": "Bei der Arbeit um Klärung bitten",
+    "zh-CN": "在工作中请求澄清"
+  },
+  "domain": "workplace",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Employee clarifying a fictional task or instruction",
+  "tutorRole": "Colleague assigning work with one intentionally ambiguous detail",
+  "setting": "A workplace conversation about a new fictional task.",
+  "objectives": [
+    {
+      "key": "signal_uncertainty",
+      "required": true,
+      "description": "Learner signals the ambiguity",
+      "localizedText": {
+        "zh-CN": "明确指出自己不确定的部分"
+      },
+      "checks": [
+        {
+          "checkKey": "signal_uncertainty_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "nicht ganz klar",
+              "was genau",
+              "wie meinst du",
+              "welche",
+              "beziehst du dich"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_specific_questions",
+      "required": true,
+      "description": "Learner resolves key task details",
+      "localizedText": {
+        "zh-CN": "用具体问题确认范围、负责人或期限"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_specific_questions_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks targeted questions that resolve scope, ownership, and timing rather than asking only for repetition."
+          }
+        }
+      ]
+    },
+    {
+      "key": "summarize_task",
+      "required": true,
+      "description": "Learner summarizes the clarified task",
+      "localizedText": {
+        "zh-CN": "用自己的话复述任务并确认理解"
+      },
+      "checks": [
+        {
+          "checkKey": "summarize_task_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "richtig verstanden",
+              "das heißt",
+              "also soll ich",
+              "zusammengefasst"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner signals the ambiguity",
+    "Learner resolves key task details",
+    "Learner summarizes the clarified task"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "domain.workplace"
+  ],
+  "targetExpressionKeys": [
+    "vocab.workplace.ask_clarification.1",
+    "vocab.workplace.ask_clarification.2",
+    "vocab.workplace.ask_clarification.3",
+    "vocab.workplace.ask_clarification.4",
+    "vocab.workplace.ask_clarification.5",
+    "vocab.workplace.ask_clarification.6"
+  ],
+  "opening": {
+    "de": "Kannst du bitte die Auswertung vorbereiten und sie wie letztes Mal abstimmen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; two assumptions are ambiguous and one initial answer is incomplete"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "signal_uncertainty",
+      "ask_specific_questions",
+      "summarize_task"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.confirm_details"
+  ]
+}

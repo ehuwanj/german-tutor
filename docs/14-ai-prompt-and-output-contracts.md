@@ -328,7 +328,7 @@ A quoted `originalDe` that would violate this is replaced by the model with a ne
 
 | Call | Model class | Max output tokens | Timeout | Retries |
 |---|---|---|---|---|
-| `realtime-roleplay` | realtime speech-to-speech | 300 per turn | session-level | none; reconnect instead |
+| `realtime-roleplay` | realtime speech-to-speech | 1024 per turn (p1.1; includes audio headroom) | session-level | none; reconnect instead |
 | `session-analysis` | strong structured-output text model | 2,500 | 60 s | 2, exponential backoff |
 | `retry-assessment` | small fast model | 400 | 15 s | 1 |
 | `baseline-assessment` | strong structured-output text model | 1,500 | 60 s | 2 |

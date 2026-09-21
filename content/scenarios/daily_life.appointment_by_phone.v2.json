@@ -1,0 +1,133 @@
+{
+  "scenarioKey": "daily_life.appointment_by_phone",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Einen Termin telefonisch vereinbaren",
+  "localizedTitles": {
+    "de-DE": "Einen Termin telefonisch vereinbaren",
+    "zh-CN": "电话预约"
+  },
+  "domain": "daily_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Caller arranging a fictional service appointment",
+  "tutorRole": "Receptionist checking availability",
+  "setting": "A phone call to a local service provider in Germany.",
+  "objectives": [
+    {
+      "key": "state_purpose",
+      "required": true,
+      "description": "Learner requests an appointment",
+      "localizedText": {
+        "zh-CN": "说明来电目的并提出预约请求"
+      },
+      "checks": [
+        {
+          "checkKey": "state_purpose_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "termin vereinbaren",
+              "einen termin",
+              "möchte gern",
+              "brauche einen termin"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "negotiate_slot",
+      "required": true,
+      "description": "Learner negotiates a suitable slot",
+      "localizedText": {
+        "zh-CN": "讨论并选择合适的日期和时间"
+      },
+      "checks": [
+        {
+          "checkKey": "negotiate_slot_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner responds to availability, rejects an unsuitable slot if needed, and agrees a workable time."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_slot",
+      "required": true,
+      "description": "Learner confirms the appointment details",
+      "localizedText": {
+        "zh-CN": "结束前确认日期、时间和地点"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_slot_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "richtig verstanden",
+              "also am",
+              "dann bis",
+              "noch einmal bestätigen"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner requests an appointment",
+    "Learner negotiates a suitable slot",
+    "Learner confirms the appointment details"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.polite_request",
+    "communication.confirm_details",
+    "domain.daily_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.daily_life.appointment_by_phone.1",
+    "vocab.daily_life.appointment_by_phone.2",
+    "vocab.daily_life.appointment_by_phone.3",
+    "vocab.daily_life.appointment_by_phone.4",
+    "vocab.daily_life.appointment_by_phone.5",
+    "vocab.daily_life.appointment_by_phone.6"
+  ],
+  "opening": {
+    "de": "Guten Tag, Servicezentrum König. Was kann ich für Sie tun?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the first two options are unsuitable and one time is initially misunderstood"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "state_purpose",
+      "negotiate_slot",
+      "confirm_slot"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.polite_request",
+    "communication.confirm_details"
+  ]
+}

@@ -84,8 +84,8 @@ export function buildRealtimeSessionConfig(
     type: "realtime",
     model: input.model,
     instructions: input.instructions,
-    // The tutor must speak less than the learner (docs/02 §8). This is the
-    // supported field for it, and it doubles as the main cost lever.
+    // A hard generation ceiling, not a sentence boundary. Leave audio token
+    // headroom; the versioned prompt controls conversational brevity.
     max_output_tokens: input.maxOutputTokens,
     audio: {
       input: {

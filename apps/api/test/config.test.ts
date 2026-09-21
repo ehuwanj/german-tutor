@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 
 describe("API configuration", () => {
+  it("gives speech headroom while preserving explicit deployment limits", () => {
+    expect(loadConfig({}).OPENAI_REALTIME_MAX_OUTPUT_TOKENS).toBe(1024);
+    expect(
+      loadConfig({ OPENAI_REALTIME_MAX_OUTPUT_TOKENS: "2048" })
+        .OPENAI_REALTIME_MAX_OUTPUT_TOKENS,
+    ).toBe(2048);
+    for (const value of ["0", "4097", "invalid"])
+      expect(() =>
+        loadConfig({ OPENAI_REALTIME_MAX_OUTPUT_TOKENS: value }),
+      ).toThrow();
+  });
   it("treats an empty optional realtime prompt override as absent", () => {
     expect(
       loadConfig({ OPENAI_REALTIME_INSTRUCTIONS: "" })

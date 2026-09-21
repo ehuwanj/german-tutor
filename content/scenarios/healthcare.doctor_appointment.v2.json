@@ -1,0 +1,135 @@
+{
+  "scenarioKey": "healthcare.doctor_appointment",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Einen Arzttermin vereinbaren",
+  "localizedTitles": {
+    "de-DE": "Einen Arzttermin vereinbaren",
+    "zh-CN": "预约医生"
+  },
+  "domain": "healthcare",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Patient arranging a fictional appointment",
+  "tutorRole": "Medical receptionist triaging availability without diagnosing",
+  "setting": "A phone call to a medical practice using invented information.",
+  "objectives": [
+    {
+      "key": "request_appointment",
+      "required": true,
+      "description": "Learner requests an appointment",
+      "localizedText": {
+        "zh-CN": "说明需要预约并简要说明就诊原因"
+      },
+      "checks": [
+        {
+          "checkKey": "request_appointment_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "termin",
+              "möchte kommen",
+              "brauche",
+              "beschwerden"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "answer_urgency",
+      "required": true,
+      "description": "Learner answers basic triage questions",
+      "localizedText": {
+        "zh-CN": "回答症状持续时间和紧急程度的基本问题"
+      },
+      "checks": [
+        {
+          "checkKey": "answer_urgency_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives only fictional, non-identifying information about duration and urgency."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_appointment",
+      "required": true,
+      "description": "Learner confirms appointment details",
+      "localizedText": {
+        "zh-CN": "确认日期、时间和需要携带的材料"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_appointment_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "richtig verstanden",
+              "also am",
+              "mitbringen",
+              "versichertenkarte"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner requests an appointment",
+    "Learner answers basic triage questions",
+    "Learner confirms appointment details"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.polite_request",
+    "communication.describe_problem",
+    "communication.confirm_details",
+    "domain.healthcare"
+  ],
+  "targetExpressionKeys": [
+    "vocab.healthcare.doctor_appointment.1",
+    "vocab.healthcare.doctor_appointment.2",
+    "vocab.healthcare.doctor_appointment.3",
+    "vocab.healthcare.doctor_appointment.4",
+    "vocab.healthcare.doctor_appointment.5",
+    "vocab.healthcare.doctor_appointment.6"
+  ],
+  "opening": {
+    "de": "Praxis am Markt, guten Tag. Wie kann ich Ihnen helfen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; no same-day slot is available and the receptionist offers an alternative service"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "request_appointment",
+      "answer_urgency",
+      "confirm_appointment"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.polite_request",
+    "communication.describe_problem",
+    "communication.confirm_details"
+  ]
+}

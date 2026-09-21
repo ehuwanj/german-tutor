@@ -1,3 +1,4 @@
+import { readScenarioVocabulary } from "./scenario-vocabulary.js";
 import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import {
@@ -111,7 +112,7 @@ const app = buildApp({
           apiKey: config.OPENAI_API_KEY,
           model: config.OPENAI_REALTIME_MODEL ?? "gpt-realtime-2.1",
           voice: config.OPENAI_REALTIME_VOICE ?? "marin",
-          maxOutputTokens: config.OPENAI_REALTIME_MAX_OUTPUT_TOKENS ?? 300,
+          maxOutputTokens: config.OPENAI_REALTIME_MAX_OUTPUT_TOKENS,
           // Regional endpoints require an OpenAI project with matching geography
           // restrictions. Use one only when deployment config explicitly opts in.
           ...(config.OPENAI_REALTIME_BASE_URL
@@ -123,6 +124,7 @@ const app = buildApp({
   ...(database
     ? {
         store: new DatabaseLifecycleStore(database),
+        scenarioVocabulary: (key) => readScenarioVocabulary(database, key),
         readiness: async () => {
           await database
             .selectFrom("learner_profiles")

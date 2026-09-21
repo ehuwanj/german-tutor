@@ -27,6 +27,7 @@ import {
   RetryAttemptRequestSchema,
   ReviewResultRequestSchema,
   ScenarioRecommendationsResponseSchema,
+  ScenarioVocabularyResponseSchema,
   ScenarioSessionResponseSchema,
   SessionAnalysisSchema,
   SessionCommandRequestSchema,
@@ -76,6 +77,17 @@ export function generateOpenApiDocument(): Record<string, unknown> {
     201: { description, ...json(schema) },
     400: errorResponse,
     401: errorResponse,
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/v1/scenarios/{scenarioKey}/vocabulary",
+    summary: "Authored vocabulary for the active Scenario version",
+    request: { params: z.object({ scenarioKey: z.string() }) },
+    responses: ok(
+      "Scenario vocabulary in practice order",
+      ScenarioVocabularyResponseSchema,
+    ),
   });
 
   const accepted = (description: string) => ({

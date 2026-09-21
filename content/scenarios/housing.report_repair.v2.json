@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "housing.report_repair",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Einen Reparatur- oder Wartungsfall melden",
+  "localizedTitles": {
+    "de-DE": "Einen Reparatur- oder Wartungsfall melden",
+    "zh-CN": "报告维修或维护问题"
+  },
+  "domain": "housing",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Tenant reporting a fictional defect",
+  "tutorRole": "Landlord or maintenance coordinator arranging repair",
+  "setting": "A phone call about a defect in a rented apartment.",
+  "objectives": [
+    {
+      "key": "describe_defect",
+      "required": true,
+      "description": "Learner describes the defect precisely",
+      "localizedText": {
+        "zh-CN": "描述故障、发生位置和严重程度"
+      },
+      "checks": [
+        {
+          "checkKey": "describe_defect_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner describes what is broken, where it is, and how it affects use of the apartment."
+          }
+        }
+      ]
+    },
+    {
+      "key": "give_timeline",
+      "required": true,
+      "description": "Learner gives a timeline",
+      "localizedText": {
+        "zh-CN": "说明故障从何时开始以及已经尝试过什么"
+      },
+      "checks": [
+        {
+          "checkKey": "give_timeline_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "seit",
+              "gestern",
+              "tagen",
+              "schon versucht",
+              "angefangen"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "arrange_access",
+      "required": true,
+      "description": "Learner arranges repair access",
+      "localizedText": {
+        "zh-CN": "商定维修时间并确认进入房屋的安排"
+      },
+      "checks": [
+        {
+          "checkKey": "arrange_access_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner agrees a repair window and confirms how access to the apartment will work."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner describes the defect precisely",
+    "Learner gives a timeline",
+    "Learner arranges repair access"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.explain_timeline",
+    "communication.confirm_details",
+    "domain.housing"
+  ],
+  "targetExpressionKeys": [
+    "vocab.housing.report_repair.1",
+    "vocab.housing.report_repair.2",
+    "vocab.housing.report_repair.3",
+    "vocab.housing.report_repair.4",
+    "vocab.housing.report_repair.5",
+    "vocab.housing.report_repair.6"
+  ],
+  "opening": {
+    "de": "Hausservice Weber, guten Tag. Was ist kaputt?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the first repair window is unsuitable and the urgency must be justified"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "describe_defect",
+      "give_timeline",
+      "arrange_access"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.explain_timeline",
+    "communication.confirm_details"
+  ]
+}

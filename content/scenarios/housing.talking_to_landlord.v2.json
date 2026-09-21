@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "housing.talking_to_landlord",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Mit dem Vermieter sprechen",
+  "localizedTitles": {
+    "de-DE": "Mit dem Vermieter sprechen",
+    "zh-CN": "与房东沟通"
+  },
+  "domain": "housing",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Tenant raising a fictional housing concern",
+  "tutorRole": "Landlord discussing the concern and responsibilities",
+  "setting": "A scheduled conversation between tenant and landlord.",
+  "objectives": [
+    {
+      "key": "raise_concern",
+      "required": true,
+      "description": "Learner raises the concern clearly",
+      "localizedText": {
+        "zh-CN": "清楚说明住房方面的问题及其影响"
+      },
+      "checks": [
+        {
+          "checkKey": "raise_concern_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner explains a specific fictional housing concern and its practical impact."
+          }
+        }
+      ]
+    },
+    {
+      "key": "respond_to_position",
+      "required": true,
+      "description": "Learner responds to the landlord position",
+      "localizedText": {
+        "zh-CN": "回应房东的解释或不同看法"
+      },
+      "checks": [
+        {
+          "checkKey": "respond_to_position_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner responds appropriately to the landlord position, asking for clarification or respectfully challenging it."
+          }
+        }
+      ]
+    },
+    {
+      "key": "agree_action",
+      "required": true,
+      "description": "Learner agrees a concrete action",
+      "localizedText": {
+        "zh-CN": "协商并确认下一步行动"
+      },
+      "checks": [
+        {
+          "checkKey": "agree_action_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "vereinbaren",
+              "könnten sie",
+              "bis wann",
+              "nächste schritt",
+              "also machen wir"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner raises the concern clearly",
+    "Learner responds to the landlord position",
+    "Learner agrees a concrete action"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.negotiate_solution",
+    "communication.polite_request",
+    "domain.housing"
+  ],
+  "targetExpressionKeys": [
+    "vocab.housing.talking_to_landlord.1",
+    "vocab.housing.talking_to_landlord.2",
+    "vocab.housing.talking_to_landlord.3",
+    "vocab.housing.talking_to_landlord.4",
+    "vocab.housing.talking_to_landlord.5",
+    "vocab.housing.talking_to_landlord.6"
+  ],
+  "opening": {
+    "de": "Guten Tag. Sie wollten etwas mit mir besprechen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the landlord initially sees the issue as the tenant responsibility"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "raise_concern",
+      "respond_to_position",
+      "agree_action"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.negotiate_solution",
+    "communication.polite_request"
+  ]
+}

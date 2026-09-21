@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "family_children.school_staff",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Mit Kita- oder Schulpersonal sprechen",
+  "localizedTitles": {
+    "de-DE": "Mit Kita- oder Schulpersonal sprechen",
+    "zh-CN": "与幼儿园或学校工作人员沟通"
+  },
+  "domain": "family_children",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Parent asking staff about a fictional routine issue",
+  "tutorRole": "Teacher or educator explaining expectations",
+  "setting": "A fictional school or daycare conversation with no real child data.",
+  "objectives": [
+    {
+      "key": "raise_topic",
+      "required": true,
+      "description": "Learner raises the topic clearly",
+      "localizedText": {
+        "zh-CN": "清楚说明要沟通的日常事项"
+      },
+      "checks": [
+        {
+          "checkKey": "raise_topic_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner explains a fictional routine question or concern without real identifying details."
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_expectation",
+      "required": true,
+      "description": "Learner clarifies expectations",
+      "localizedText": {
+        "zh-CN": "询问学校或幼儿园的规定和期望"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_expectation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "was sollen wir",
+              "wie ist die regel",
+              "müssen wir",
+              "brauchen sie",
+              "wie machen wir"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "agree_action",
+      "required": true,
+      "description": "Learner agrees next actions",
+      "localizedText": {
+        "zh-CN": "商定家长和工作人员各自的下一步"
+      },
+      "checks": [
+        {
+          "checkKey": "agree_action_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner confirms what each side will do and when to follow up."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner raises the topic clearly",
+    "Learner clarifies expectations",
+    "Learner agrees next actions"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.confirm_details",
+    "domain.family_children"
+  ],
+  "targetExpressionKeys": [
+    "vocab.family_children.school_staff.1",
+    "vocab.family_children.school_staff.2",
+    "vocab.family_children.school_staff.3",
+    "vocab.family_children.school_staff.4",
+    "vocab.family_children.school_staff.5",
+    "vocab.family_children.school_staff.6"
+  ],
+  "opening": {
+    "de": "Guten Morgen. Sie wollten kurz etwas besprechen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the staff member explains a policy exception and asks the parent to choose between two follow-up routes"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "raise_topic",
+      "ask_expectation",
+      "agree_action"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.ask_clarification",
+    "communication.confirm_details"
+  ]
+}

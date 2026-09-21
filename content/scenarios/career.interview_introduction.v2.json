@@ -1,0 +1,129 @@
+{
+  "scenarioKey": "career.interview_introduction",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Sich im Vorstellungsgespräch vorstellen",
+  "localizedTitles": {
+    "de-DE": "Sich im Vorstellungsgespräch vorstellen",
+    "zh-CN": "在求职面试中自我介绍"
+  },
+  "domain": "career",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Candidate introducing a fictional professional profile",
+  "tutorRole": "Interviewer opening a structured interview",
+  "setting": "A fictional job interview; no real employer or personal identifiers are required.",
+  "objectives": [
+    {
+      "key": "give_overview",
+      "required": true,
+      "description": "Learner gives a structured overview",
+      "localizedText": {
+        "zh-CN": "用有条理的方式概述职业背景"
+      },
+      "checks": [
+        {
+          "checkKey": "give_overview_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives a concise fictional professional overview with a clear beginning and sequence."
+          }
+        }
+      ]
+    },
+    {
+      "key": "connect_to_role",
+      "required": true,
+      "description": "Learner connects experience to the role",
+      "localizedText": {
+        "zh-CN": "说明关键能力与应聘岗位的关系"
+      },
+      "checks": [
+        {
+          "checkKey": "connect_to_role_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner connects at least one skill or experience to the fictional role."
+          }
+        }
+      ]
+    },
+    {
+      "key": "state_motivation",
+      "required": true,
+      "description": "Learner explains motivation",
+      "localizedText": {
+        "zh-CN": "说明为什么对该岗位感兴趣"
+      },
+      "checks": [
+        {
+          "checkKey": "state_motivation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "interessiere mich",
+              "motiviert",
+              "möchte",
+              "reizt mich",
+              "passt zu"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner gives a structured overview",
+    "Learner connects experience to the role",
+    "Learner explains motivation"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.introduce_self",
+    "fluency.longer_answer",
+    "domain.career"
+  ],
+  "targetExpressionKeys": [
+    "vocab.career.interview_introduction.1",
+    "vocab.career.interview_introduction.2",
+    "vocab.career.interview_introduction.3",
+    "vocab.career.interview_introduction.4",
+    "vocab.career.interview_introduction.5",
+    "vocab.career.interview_introduction.6"
+  ],
+  "opening": {
+    "de": "Willkommen. Erzählen Sie uns bitte kurz etwas über sich."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the interviewer interrupts with a specific follow-up and asks for a shorter summary"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "give_overview",
+      "connect_to_role",
+      "state_motivation"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.introduce_self",
+    "fluency.longer_answer"
+  ]
+}

@@ -3,7 +3,7 @@
     "name": "VMate – dein Deutschcoach",
     "slug": "vmate",
     "scheme": "vmate",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "plugins": ["expo-router", "expo-secure-store", "expo-audio"],
