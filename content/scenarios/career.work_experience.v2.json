@@ -1,0 +1,123 @@
+{
+  "scenarioKey": "career.work_experience",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Berufserfahrung erklären",
+  "localizedTitles": {
+    "de-DE": "Berufserfahrung erklären",
+    "zh-CN": "说明工作经验"
+  },
+  "domain": "career",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 9,
+  "learnerRole": "Candidate describing fictional work experience",
+  "tutorRole": "Interviewer probing responsibilities and outcomes",
+  "setting": "A fictional interview focused on past experience.",
+  "objectives": [
+    {
+      "key": "describe_responsibility",
+      "required": true,
+      "description": "Learner explains responsibilities",
+      "localizedText": {
+        "zh-CN": "说明一个岗位中的职责和工作环境"
+      },
+      "checks": [
+        {
+          "checkKey": "describe_responsibility_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner clearly describes a fictional role, responsibilities, and context."
+          }
+        }
+      ]
+    },
+    {
+      "key": "give_example",
+      "required": true,
+      "description": "Learner provides evidence through an example",
+      "localizedText": {
+        "zh-CN": "用具体例子说明自己如何处理一项任务或问题"
+      },
+      "checks": [
+        {
+          "checkKey": "give_example_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives a structured example covering situation, action, and result."
+          }
+        }
+      ]
+    },
+    {
+      "key": "reflect_learning",
+      "required": true,
+      "description": "Learner reflects on the experience",
+      "localizedText": {
+        "zh-CN": "说明从这段经历中学到了什么"
+      },
+      "checks": [
+        {
+          "checkKey": "reflect_learning_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner reflects on a skill or lesson gained and its relevance now."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner explains responsibilities",
+    "Learner provides evidence through an example",
+    "Learner reflects on the experience"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.describe_experience",
+    "fluency.longer_answer",
+    "domain.career"
+  ],
+  "targetExpressionKeys": [
+    "vocab.career.work_experience.1",
+    "vocab.career.work_experience.2",
+    "vocab.career.work_experience.3",
+    "vocab.career.work_experience.4",
+    "vocab.career.work_experience.5",
+    "vocab.career.work_experience.6"
+  ],
+  "opening": {
+    "de": "Welche Erfahrung aus Ihrer bisherigen Laufbahn ist für diese Stelle besonders relevant?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the interviewer asks for measurable impact and probes the learner exact contribution"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "describe_responsibility",
+      "give_example",
+      "reflect_learning"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_experience",
+    "fluency.longer_answer"
+  ]
+}

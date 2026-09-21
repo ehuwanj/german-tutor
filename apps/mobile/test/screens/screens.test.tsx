@@ -39,7 +39,23 @@ async function onboard() {
 async function start() {
   await onboard();
   await app.tapId("open-mission");
+  await prepareVocabulary();
   await app.tapId("start-session");
+}
+async function prepareVocabulary() {
+  await app.tapId("prepare-vocabulary");
+  app.title("Wörter & Sätze");
+  for (let item = 0; item < 3; item++) {
+    await app.tapId("vocabulary-reveal");
+    await app.tapId("vocabulary-known");
+  }
+  await app.tapId("vocabulary-sentences");
+  for (let item = 0; item < 3; item++) {
+    await app.tapId("vocabulary-reveal");
+    await app.tapId("vocabulary-known");
+  }
+  await app.tapId("vocabulary-complete");
+  app.title("Vorbereitung");
 }
 async function speak() {
   await app.tapId("record-turn");
@@ -108,6 +124,7 @@ describe("mobile screen workflows", () => {
     await app.press(card);
     app.title("Vorbereitung");
     app.visible(scenarioBriefings["workplace.ask_clarification"]!.learnerRole);
+    await prepareVocabulary();
     await app.tapId("start-session");
     expect(learningClient.createSession).toHaveBeenCalledWith(
       "workplace.ask_clarification",

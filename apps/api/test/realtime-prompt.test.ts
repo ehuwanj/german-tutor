@@ -12,6 +12,8 @@ describe("Realtime prompt renderer", () => {
     expect(prompt).toContain("Landlord or agent showing the apartment");
     expect(prompt).toContain("Willkommen");
     expect(prompt).not.toContain("{{");
+    expect(prompt).toContain("at most 35 words per turn");
+    expect(prompt).toContain("finish your sentence before yielding the turn");
   });
 
   it("refuses an unknown scenario instead of inventing instructions", () => {

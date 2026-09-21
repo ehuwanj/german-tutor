@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "social_life.join_group",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Sich an einem Gruppengespräch beteiligen",
+  "localizedTitles": {
+    "de-DE": "Sich an einem Gruppengespräch beteiligen",
+    "zh-CN": "加入多人对话"
+  },
+  "domain": "social_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "New participant joining an ongoing conversation",
+  "tutorRole": "Two-person group represented by one conversational voice",
+  "setting": "An informal group discussing weekend plans or a local event.",
+  "objectives": [
+    {
+      "key": "enter_conversation",
+      "required": true,
+      "description": "Learner enters the group naturally",
+      "localizedText": {
+        "zh-CN": "用与当前话题相关的话自然加入"
+      },
+      "checks": [
+        {
+          "checkKey": "enter_conversation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner enters without abruptly changing topic and references what was already said."
+          }
+        }
+      ]
+    },
+    {
+      "key": "contribute_view",
+      "required": true,
+      "description": "Learner contributes a relevant view",
+      "localizedText": {
+        "zh-CN": "提出自己的想法或相关经验"
+      },
+      "checks": [
+        {
+          "checkKey": "contribute_view_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "ich finde",
+              "ich würde",
+              "bei mir",
+              "meiner meinung",
+              "vielleicht könnten"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "include_others",
+      "required": true,
+      "description": "Learner participates collaboratively",
+      "localizedText": {
+        "zh-CN": "回应一位参与者并邀请另一位表达"
+      },
+      "checks": [
+        {
+          "checkKey": "include_others_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner responds to one contribution and helps circulate the conversation."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner enters the group naturally",
+    "Learner contributes a relevant view",
+    "Learner participates collaboratively"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.keep_conversation",
+    "communication.express_opinion",
+    "communication.ask_clarification",
+    "domain.social_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.social_life.join_group.1",
+    "vocab.social_life.join_group.2",
+    "vocab.social_life.join_group.3",
+    "vocab.social_life.join_group.4",
+    "vocab.social_life.join_group.5",
+    "vocab.social_life.join_group.6"
+  ],
+  "opening": {
+    "de": "Wir überlegen gerade, was man am Samstag zusammen machen könnte."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; speakers hold different views and the learner must find an appropriate moment to enter"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "enter_conversation",
+      "contribute_view",
+      "include_others"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.keep_conversation",
+    "communication.express_opinion",
+    "communication.ask_clarification"
+  ]
+}

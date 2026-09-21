@@ -1,0 +1,128 @@
+{
+  "scenarioKey": "daily_life.ordering_food",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Im Café oder Restaurant bestellen",
+  "localizedTitles": {
+    "de-DE": "Im Café oder Restaurant bestellen",
+    "zh-CN": "在咖啡馆或餐厅点餐"
+  },
+  "domain": "daily_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Guest ordering a meal and drink",
+  "tutorRole": "Server taking the order and answering questions",
+  "setting": "A café or casual restaurant in Germany.",
+  "objectives": [
+    {
+      "key": "ask_menu_question",
+      "required": true,
+      "description": "Learner asks a useful menu question",
+      "localizedText": {
+        "zh-CN": "询问一道菜、配料或份量"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_menu_question_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks a specific question needed to choose an item."
+          }
+        }
+      ]
+    },
+    {
+      "key": "place_order",
+      "required": true,
+      "description": "Learner orders food and a drink",
+      "localizedText": {
+        "zh-CN": "清楚而礼貌地点餐和饮料"
+      },
+      "checks": [
+        {
+          "checkKey": "place_order_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "ich hätte gern",
+              "ich nehme",
+              "für mich bitte",
+              "möchte ich"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "handle_followup",
+      "required": true,
+      "description": "Learner handles a follow-up choice",
+      "localizedText": {
+        "zh-CN": "回应配菜、熟度或替换选项并确认订单"
+      },
+      "checks": [
+        {
+          "checkKey": "handle_followup_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner handles at least one follow-up choice and confirms the resulting order."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner asks a useful menu question",
+    "Learner orders food and a drink",
+    "Learner handles a follow-up choice"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.polite_request",
+    "communication.ask_clarification",
+    "domain.daily_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.daily_life.ordering_food.1",
+    "vocab.daily_life.ordering_food.2",
+    "vocab.daily_life.ordering_food.3",
+    "vocab.daily_life.ordering_food.4",
+    "vocab.daily_life.ordering_food.5",
+    "vocab.daily_life.ordering_food.6"
+  ],
+  "opening": {
+    "de": "Guten Tag. Haben Sie schon gewählt?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; one item is unavailable and the learner must choose between two alternatives"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "ask_menu_question",
+      "place_order",
+      "handle_followup"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.polite_request",
+    "communication.ask_clarification"
+  ]
+}

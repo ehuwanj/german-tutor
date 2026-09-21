@@ -1,0 +1,129 @@
+{
+  "scenarioKey": "administration.address_registration",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Den Wohnsitz beim Bürgeramt anmelden",
+  "localizedTitles": {
+    "de-DE": "Den Wohnsitz beim Bürgeramt anmelden",
+    "zh-CN": "在市民服务处登记住址"
+  },
+  "domain": "administration",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Resident completing a fictional address registration",
+  "tutorRole": "Citizen-office clerk checking required steps",
+  "setting": "A fictional Bürgeramt appointment without real addresses or document numbers.",
+  "objectives": [
+    {
+      "key": "state_request",
+      "required": true,
+      "description": "Learner states the administrative request",
+      "localizedText": {
+        "zh-CN": "说明要办理住址登记以及虚构的搬家日期"
+      },
+      "checks": [
+        {
+          "checkKey": "state_request_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner states the registration request and an invented move-in date."
+          }
+        }
+      ]
+    },
+    {
+      "key": "clarify_documents",
+      "required": true,
+      "description": "Learner clarifies required documents",
+      "localizedText": {
+        "zh-CN": "确认所需材料是否齐全"
+      },
+      "checks": [
+        {
+          "checkKey": "clarify_documents_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "welche unterlagen",
+              "brauche ich",
+              "wohnungsgeberbestätigung",
+              "personalausweis",
+              "fehlt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_completion",
+      "required": true,
+      "description": "Learner confirms the outcome",
+      "localizedText": {
+        "zh-CN": "确认办理结果和后续事项"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_completion_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner confirms whether registration is complete and what, if anything, must happen next."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner states the administrative request",
+    "Learner clarifies required documents",
+    "Learner confirms the outcome"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.confirm_details",
+    "communication.ask_clarification",
+    "domain.administration"
+  ],
+  "targetExpressionKeys": [
+    "vocab.administration.address_registration.1",
+    "vocab.administration.address_registration.2",
+    "vocab.administration.address_registration.3",
+    "vocab.administration.address_registration.4",
+    "vocab.administration.address_registration.5",
+    "vocab.administration.address_registration.6"
+  ],
+  "opening": {
+    "de": "Guten Tag. Sie möchten Ihren Wohnsitz anmelden?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; one document is incomplete and the clerk explains two ways to provide it"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "state_request",
+      "clarify_documents",
+      "confirm_completion"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.confirm_details",
+    "communication.ask_clarification"
+  ]
+}

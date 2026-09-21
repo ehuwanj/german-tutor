@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "healthcare.family_member_doctor",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Ein Familienmitglied zum Arzt begleiten",
+  "localizedTitles": {
+    "de-DE": "Ein Familienmitglied zum Arzt begleiten",
+    "zh-CN": "陪孩子或家人看医生"
+  },
+  "domain": "healthcare",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 9,
+  "learnerRole": "Adult accompanying a fictional family member",
+  "tutorRole": "Doctor balancing questions to the patient and accompanying adult",
+  "setting": "A fictional consultation with no real child or family health data.",
+  "objectives": [
+    {
+      "key": "explain_observations",
+      "required": true,
+      "description": "Learner reports observations clearly",
+      "localizedText": {
+        "zh-CN": "说明自己观察到的情况，并区分事实和推测"
+      },
+      "checks": [
+        {
+          "checkKey": "explain_observations_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner reports fictional observations about the family member without claiming certainty about a diagnosis."
+          }
+        }
+      ]
+    },
+    {
+      "key": "support_answers",
+      "required": true,
+      "description": "Learner supports the consultation appropriately",
+      "localizedText": {
+        "zh-CN": "补充时间线，同时让家人本人有表达空间"
+      },
+      "checks": [
+        {
+          "checkKey": "support_answers_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner adds useful timeline information without dominating or contradicting the fictional patient."
+          }
+        }
+      ]
+    },
+    {
+      "key": "confirm_plan",
+      "required": true,
+      "description": "Learner confirms the care plan",
+      "localizedText": {
+        "zh-CN": "确认照护建议、用药或复诊安排"
+      },
+      "checks": [
+        {
+          "checkKey": "confirm_plan_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "was sollen wir",
+              "wie oft",
+              "wann wieder",
+              "worauf achten",
+              "richtig verstanden"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner reports observations clearly",
+    "Learner supports the consultation appropriately",
+    "Learner confirms the care plan"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.explain_timeline",
+    "communication.ask_clarification",
+    "domain.healthcare"
+  ],
+  "targetExpressionKeys": [
+    "vocab.healthcare.family_member_doctor.1",
+    "vocab.healthcare.family_member_doctor.2",
+    "vocab.healthcare.family_member_doctor.3",
+    "vocab.healthcare.family_member_doctor.4",
+    "vocab.healthcare.family_member_doctor.5",
+    "vocab.healthcare.family_member_doctor.6"
+  ],
+  "opening": {
+    "de": "Guten Tag. Was ist heute passiert, und wer möchte zuerst erzählen?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the patient gives one vague answer and the learner must clarify without speaking over them"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "explain_observations",
+      "support_answers",
+      "confirm_plan"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.explain_timeline",
+    "communication.ask_clarification"
+  ]
+}

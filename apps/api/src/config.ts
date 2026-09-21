@@ -31,7 +31,7 @@ const environmentSchema = z
       .int()
       .min(1)
       .max(4096)
-      .optional(),
+      .default(1024),
     OPENAI_ANALYSIS_MODEL: z.string().optional(),
     OPENAI_RETRY_MODEL: z.string().optional(),
     OPENAI_ANALYSIS_BASE_URL: z.string().url().optional(),

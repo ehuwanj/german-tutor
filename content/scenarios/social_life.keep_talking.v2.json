@@ -1,0 +1,129 @@
+{
+  "scenarioKey": "social_life.keep_talking",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Ein Gespräch trotz Unsicherheit weiterführen",
+  "localizedTitles": {
+    "de-DE": "Ein Gespräch trotz Unsicherheit weiterführen",
+    "zh-CN": "不知道说什么时继续对话"
+  },
+  "domain": "social_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 7,
+  "learnerRole": "Person practising conversation-repair strategies",
+  "tutorRole": "Patient acquaintance who gives realistic conversational cues",
+  "setting": "A casual conversation where the initial topic runs out.",
+  "objectives": [
+    {
+      "key": "use_time_gaining",
+      "required": true,
+      "description": "Learner gains time naturally",
+      "localizedText": {
+        "zh-CN": "使用自然的填充语争取思考时间"
+      },
+      "checks": [
+        {
+          "checkKey": "use_time_gaining_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "gute frage",
+              "lass mich überlegen",
+              "wie soll ich sagen",
+              "also",
+              "ehrlich gesagt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "pick_up_detail",
+      "required": true,
+      "description": "Learner picks up a conversational thread",
+      "localizedText": {
+        "zh-CN": "抓住对方刚才提到的一个细节继续追问"
+      },
+      "checks": [
+        {
+          "checkKey": "pick_up_detail_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner uses a detail from the partner previous turn to create a relevant follow-up."
+          }
+        }
+      ]
+    },
+    {
+      "key": "shift_topic",
+      "required": true,
+      "description": "Learner shifts topic smoothly",
+      "localizedText": {
+        "zh-CN": "当前话题结束时自然转到相关话题"
+      },
+      "checks": [
+        {
+          "checkKey": "shift_topic_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner makes a connected topic shift rather than stopping or introducing an unrelated subject."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner gains time naturally",
+    "Learner picks up a conversational thread",
+    "Learner shifts topic smoothly"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.keep_conversation",
+    "communication.ask_clarification",
+    "domain.social_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.social_life.keep_talking.1",
+    "vocab.social_life.keep_talking.2",
+    "vocab.social_life.keep_talking.3",
+    "vocab.social_life.keep_talking.4",
+    "vocab.social_life.keep_talking.5",
+    "vocab.social_life.keep_talking.6"
+  ],
+  "opening": {
+    "de": "Und sonst so? Was beschäftigt dich gerade?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the partner gives one short answer and one unfamiliar reference that needs clarification"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "use_time_gaining",
+      "pick_up_detail",
+      "shift_topic"
+    ],
+    "maxDurationSeconds": 700,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.keep_conversation",
+    "communication.ask_clarification"
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "scenarioKey": "daily_life.small_talk_strangers",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Small Talk mit Fremden",
+  "localizedTitles": {
+    "de-DE": "Small Talk mit Fremden",
+    "zh-CN": "和陌生人寒暄"
+  },
+  "domain": "daily_life",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 6,
+  "learnerRole": "Person waiting beside a stranger in an everyday public setting",
+  "tutorRole": "Friendly stranger open to a brief conversation",
+  "setting": "A bus stop, queue, or shared waiting area in Germany.",
+  "objectives": [
+    {
+      "key": "open_naturally",
+      "required": true,
+      "description": "Learner opens the exchange naturally",
+      "localizedText": {
+        "zh-CN": "自然回应并开启寒暄"
+      },
+      "checks": [
+        {
+          "checkKey": "open_naturally_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner responds naturally and adds a relevant comment rather than only saying yes or no."
+          }
+        }
+      ]
+    },
+    {
+      "key": "ask_followup",
+      "required": true,
+      "description": "Learner asks a contextual follow-up question",
+      "localizedText": {
+        "zh-CN": "提出一个合适的后续问题"
+      },
+      "checks": [
+        {
+          "checkKey": "ask_followup_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "und sie",
+              "wie finden sie",
+              "sind sie auch",
+              "kommen sie oft",
+              "was meinen sie"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "close_politely",
+      "required": true,
+      "description": "Learner closes the exchange politely",
+      "localizedText": {
+        "zh-CN": "在合适的时候礼貌结束对话"
+      },
+      "checks": [
+        {
+          "checkKey": "close_politely_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner closes the brief conversation politely and naturally when the situation changes."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner opens the exchange naturally",
+    "Learner asks a contextual follow-up question",
+    "Learner closes the exchange politely"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.keep_conversation",
+    "communication.ask_clarification",
+    "domain.daily_life"
+  ],
+  "targetExpressionKeys": [
+    "vocab.daily_life.small_talk_strangers.1",
+    "vocab.daily_life.small_talk_strangers.2",
+    "vocab.daily_life.small_talk_strangers.3",
+    "vocab.daily_life.small_talk_strangers.4",
+    "vocab.daily_life.small_talk_strangers.5",
+    "vocab.daily_life.small_talk_strangers.6"
+  ],
+  "opening": {
+    "de": "Ganz schön voll heute, oder?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the stranger gives short answers at first and changes the topic once"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "open_naturally",
+      "ask_followup",
+      "close_politely"
+    ],
+    "maxDurationSeconds": 600,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.keep_conversation",
+    "communication.ask_clarification"
+  ]
+}

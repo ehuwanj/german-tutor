@@ -1203,6 +1203,71 @@
         ],
         "type": "object"
       },
+      "ScenarioVocabularyResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "cefrLevel": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "itemType": {
+                  "enum": [
+                    "word",
+                    "expression",
+                    "collocation",
+                    "sentence_frame",
+                    "discourse_marker"
+                  ],
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "lemma": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "localizedGlosses": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "lemma",
+                "itemType",
+                "cefrLevel",
+                "localizedGlosses"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "scenarioKey": {
+            "type": "string"
+          },
+          "scenarioVersion": {
+            "exclusiveMinimum": true,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenarioKey",
+          "scenarioVersion",
+          "items"
+        ],
+        "type": "object"
+      },
       "SessionAnalysis": {
         "properties": {
           "audioQualityObserved": {
@@ -2692,6 +2757,53 @@
           }
         },
         "summary": "Submit a finalized utterance for server-side classification"
+      }
+    },
+    "/v1/scenarios/{scenarioKey}/vocabulary": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scenarioKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioVocabularyResponse"
+                }
+              }
+            },
+            "description": "Scenario vocabulary in practice order"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Normalized API error"
+          }
+        },
+        "summary": "Authored vocabulary for the active Scenario version"
       }
     },
     "/v1/scenarios/recommendations": {

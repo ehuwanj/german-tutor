@@ -1,0 +1,130 @@
+{
+  "scenarioKey": "workplace.express_opinion",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Im Meeting eine Meinung vertreten",
+  "localizedTitles": {
+    "de-DE": "Im Meeting eine Meinung vertreten",
+    "zh-CN": "在会议中表达观点"
+  },
+  "domain": "workplace",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Team member giving an opinion about a fictional work decision",
+  "tutorRole": "Meeting colleague inviting and testing the opinion",
+  "setting": "A team meeting choosing between two fictional approaches.",
+  "objectives": [
+    {
+      "key": "state_position",
+      "required": true,
+      "description": "Learner states a clear position",
+      "localizedText": {
+        "zh-CN": "明确表达自己的立场"
+      },
+      "checks": [
+        {
+          "checkKey": "state_position_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "ich denke",
+              "meiner meinung nach",
+              "aus meiner sicht",
+              "ich würde"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "give_reasons",
+      "required": true,
+      "description": "Learner supports the opinion",
+      "localizedText": {
+        "zh-CN": "用至少两个相关理由支持观点"
+      },
+      "checks": [
+        {
+          "checkKey": "give_reasons_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner supports the opinion with at least two relevant reasons or one reason plus a concrete example."
+          }
+        }
+      ]
+    },
+    {
+      "key": "respond_to_question",
+      "required": true,
+      "description": "Learner handles a challenge",
+      "localizedText": {
+        "zh-CN": "回应质疑并根据新信息补充或调整观点"
+      },
+      "checks": [
+        {
+          "checkKey": "respond_to_question_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner responds directly to a challenge and maintains, qualifies, or revises the position coherently."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner states a clear position",
+    "Learner supports the opinion",
+    "Learner handles a challenge"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.express_opinion",
+    "communication.compare_options",
+    "fluency.longer_answer",
+    "domain.workplace"
+  ],
+  "targetExpressionKeys": [
+    "vocab.workplace.express_opinion.1",
+    "vocab.workplace.express_opinion.2",
+    "vocab.workplace.express_opinion.3",
+    "vocab.workplace.express_opinion.4",
+    "vocab.workplace.express_opinion.5",
+    "vocab.workplace.express_opinion.6"
+  ],
+  "opening": {
+    "de": "Wie siehst du das? Welche Lösung wäre aus deiner Sicht besser?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; a colleague presents a strong counterargument and asks about tradeoffs"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "state_position",
+      "give_reasons",
+      "respond_to_question"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.express_opinion",
+    "communication.compare_options",
+    "fluency.longer_answer"
+  ]
+}

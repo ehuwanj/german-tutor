@@ -18,7 +18,7 @@ export function createRealtimePromptRenderer(contentRoot: string) {
   const promptPath = resolve(
     contentRoot,
     "prompts",
-    "realtime-roleplay.p1.0.md",
+    "realtime-roleplay.p1.1.md",
   );
   const template = stripFrontmatter(readFileSync(promptPath, "utf8"));
   const scenarios = new Map<string, ScenarioPromptData>();

@@ -1,5 +1,8 @@
 import { AuthSession, type ResumeRoute } from "./auth-session";
 import { sessionStorage } from "./session-storage";
+import type { ScenarioVocabulary } from "./vocabulary-types";
+import vocabularyPacks from "../../../content/scenario-vocabulary.v1.json";
+import vocabularyCatalog from "../../../content/expressions/expressions.v1.json";
 import type {
   Feedback,
   Mission,
@@ -10,6 +13,7 @@ import type {
 } from "./types";
 
 export interface LearningClient {
+  getScenarioVocabulary(scenarioKey: string): Promise<ScenarioVocabulary>;
   getAccountProfile(): Promise<{
     email: string | null;
     firstName: string | null;
@@ -76,6 +80,21 @@ export interface ActiveSession {
 const delay = async () => Promise.resolve();
 
 export class FakeLearningClient implements LearningClient {
+  async getScenarioVocabulary(
+    scenarioKey: string,
+  ): Promise<ScenarioVocabulary> {
+    const keys = (vocabularyPacks as Record<string, string[]>)[scenarioKey];
+    if (!keys) throw new Error("scenario_not_found");
+    return {
+      scenarioKey,
+      scenarioVersion: 2,
+      items: keys.map((key) => {
+        const item = vocabularyCatalog.find((value) => value.key === key);
+        if (!item) throw new Error("vocabulary_not_found");
+        return { ...item, id: key, cefrLevel: item.cefrLevel ?? null };
+      }),
+    };
+  }
   private email: string | null = null;
   async getAccountEmail() {
     return this.email;
@@ -261,6 +280,16 @@ export class FakeLearningClient implements LearningClient {
 }
 
 export class HttpLearningClient implements LearningClient {
+  async getScenarioVocabulary(
+    scenarioKey: string,
+  ): Promise<ScenarioVocabulary> {
+    const result = await this.request<ScenarioVocabulary>(
+      `/v1/scenarios/${encodeURIComponent(scenarioKey)}/vocabulary`,
+    );
+    if (result.scenarioKey !== scenarioKey || !Array.isArray(result.items))
+      throw new Error("invalid_vocabulary_response");
+    return result;
+  }
   private pendingRetry:
     { fingerprint: string; key: string; body: string } | undefined;
   async getAccountEmail(): Promise<string | null> {

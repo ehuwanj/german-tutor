@@ -82,6 +82,11 @@ Golden cases: `Europe/Berlin` DST spring-forward and fall-back days, `Asia/Shang
 - Does it avoid requiring obscure factual knowledge?
 - Does it avoid inviting real personal data — especially in the doctor, Behörde, and Kita Scenarios (`docs/18` §3.1)?
 - Is the German natural spoken register, not textbook prose?
+- Does the current Scenario version link at least three topic words/collocations
+  and three useful sentence patterns? Each item needs an English fallback gloss
+  and a gloss for the launch learner language. The preparation screen presents
+  words first and sentence patterns second; this self-check creates no mastery
+  evidence and does not count toward the Scenario's spoken-turn minimum.
 
 ### 3.3 Seeder
 

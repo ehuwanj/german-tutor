@@ -11,6 +11,26 @@ name: Speaking gate and session controls
 - tapOn:
     id: open-mission
 - tapOn:
+    id: prepare-vocabulary
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: vocabulary-reveal
+      - tapOn:
+          id: vocabulary-known
+- tapOn:
+    id: vocabulary-sentences
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: vocabulary-reveal
+      - tapOn:
+          id: vocabulary-known
+- tapOn:
+    id: vocabulary-complete
+- tapOn:
     id: start-session
 
 # Supporting controls must not create speaking evidence.

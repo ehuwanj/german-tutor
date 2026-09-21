@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "family_children.development_performance",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Entwicklung oder schulische Leistung besprechen",
+  "localizedTitles": {
+    "de-DE": "Entwicklung oder schulische Leistung besprechen",
+    "zh-CN": "讨论孩子的发展或学习表现"
+  },
+  "domain": "family_children",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 10,
+  "learnerRole": "Parent discussing a fictional child profile",
+  "tutorRole": "Teacher describing balanced fictional observations",
+  "setting": "A fictional school or daycare meeting; no real child health or performance data.",
+  "objectives": [
+    {
+      "key": "understand_observation",
+      "required": true,
+      "description": "Learner clarifies the observation",
+      "localizedText": {
+        "zh-CN": "听取并核实老师的具体观察"
+      },
+      "checks": [
+        {
+          "checkKey": "understand_observation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks for examples and distinguishes observed behavior from a broad label."
+          }
+        }
+      ]
+    },
+    {
+      "key": "share_context",
+      "required": true,
+      "description": "Learner shares complementary context",
+      "localizedText": {
+        "zh-CN": "补充家庭中观察到的虚构情况"
+      },
+      "checks": [
+        {
+          "checkKey": "share_context_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner adds relevant fictional context without dismissing the teacher perspective."
+          }
+        }
+      ]
+    },
+    {
+      "key": "agree_support",
+      "required": true,
+      "description": "Learner agrees a support plan",
+      "localizedText": {
+        "zh-CN": "共同制定一项具体支持措施和复查时间"
+      },
+      "checks": [
+        {
+          "checkKey": "agree_support_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "vereinbaren",
+              "unterstützen",
+              "üben",
+              "beobachten",
+              "noch einmal sprechen"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner clarifies the observation",
+    "Learner shares complementary context",
+    "Learner agrees a support plan"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.express_opinion",
+    "communication.negotiate_solution",
+    "domain.family_children"
+  ],
+  "targetExpressionKeys": [
+    "vocab.family_children.development_performance.1",
+    "vocab.family_children.development_performance.2",
+    "vocab.family_children.development_performance.3",
+    "vocab.family_children.development_performance.4",
+    "vocab.family_children.development_performance.5",
+    "vocab.family_children.development_performance.6"
+  ],
+  "opening": {
+    "de": "Ich würde gern mit Ihnen besprechen, was in letzter Zeit gut läuft und wo wir noch unterstützen können."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; home and school observations differ and a neutral joint plan must be developed"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "understand_observation",
+      "share_context",
+      "agree_support"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.express_opinion",
+    "communication.negotiate_solution"
+  ]
+}

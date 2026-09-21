@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "career.performance_development",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Ein Leistungs- oder Entwicklungsgespräch führen",
+  "localizedTitles": {
+    "de-DE": "Ein Leistungs- oder Entwicklungsgespräch führen",
+    "zh-CN": "进行绩效或职业发展对话"
+  },
+  "domain": "career",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 10,
+  "learnerRole": "Employee discussing fictional performance and development goals",
+  "tutorRole": "Manager giving balanced feedback and discussing opportunities",
+  "setting": "A fictional annual development conversation.",
+  "objectives": [
+    {
+      "key": "reflect_performance",
+      "required": true,
+      "description": "Learner reflects on performance",
+      "localizedText": {
+        "zh-CN": "总结做得好的方面和一个需要改进的方面"
+      },
+      "checks": [
+        {
+          "checkKey": "reflect_performance_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner gives a balanced reflection supported by fictional work examples."
+          }
+        }
+      ]
+    },
+    {
+      "key": "respond_feedback",
+      "required": true,
+      "description": "Learner engages with feedback",
+      "localizedText": {
+        "zh-CN": "回应经理的反馈并提出澄清问题"
+      },
+      "checks": [
+        {
+          "checkKey": "respond_feedback_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner responds constructively to feedback and clarifies one point rather than only agreeing."
+          }
+        }
+      ]
+    },
+    {
+      "key": "propose_goal",
+      "required": true,
+      "description": "Learner proposes a development goal",
+      "localizedText": {
+        "zh-CN": "提出具体的发展目标和所需支持"
+      },
+      "checks": [
+        {
+          "checkKey": "propose_goal_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "ziel",
+              "entwickeln",
+              "weiterbildung",
+              "unterstützung",
+              "möchte lernen"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner reflects on performance",
+    "Learner engages with feedback",
+    "Learner proposes a development goal"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.describe_experience",
+    "communication.express_opinion",
+    "communication.discuss_conditions",
+    "domain.career"
+  ],
+  "targetExpressionKeys": [
+    "vocab.career.performance_development.1",
+    "vocab.career.performance_development.2",
+    "vocab.career.performance_development.3",
+    "vocab.career.performance_development.4",
+    "vocab.career.performance_development.5",
+    "vocab.career.performance_development.6"
+  ],
+  "opening": {
+    "de": "Wie blickst du selbst auf die letzten Monate zurück?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the manager priorities differ from the learner goal and a joint plan must be negotiated"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "reflect_performance",
+      "respond_feedback",
+      "propose_goal"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_experience",
+    "communication.express_opinion",
+    "communication.discuss_conditions"
+  ]
+}

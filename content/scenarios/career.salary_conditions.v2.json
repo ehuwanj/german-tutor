@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "career.salary_conditions",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Gehalt und Arbeitsbedingungen besprechen",
+  "localizedTitles": {
+    "de-DE": "Gehalt und Arbeitsbedingungen besprechen",
+    "zh-CN": "讨论薪资和工作条件"
+  },
+  "domain": "career",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 9,
+  "learnerRole": "Candidate discussing fictional offer conditions",
+  "tutorRole": "Recruiter explaining salary, hours, and benefits",
+  "setting": "A fictional late-stage recruitment conversation with no real financial data.",
+  "objectives": [
+    {
+      "key": "state_expectation",
+      "required": true,
+      "description": "Learner states an expectation",
+      "localizedText": {
+        "zh-CN": "礼貌说明虚构的薪资或条件期望"
+      },
+      "checks": [
+        {
+          "checkKey": "state_expectation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "meine vorstellung",
+              "erwarte",
+              "wichtig wäre",
+              "gehaltsvorstellung",
+              "arbeitszeit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "clarify_package",
+      "required": true,
+      "description": "Learner clarifies the overall package",
+      "localizedText": {
+        "zh-CN": "询问工作时间、休假、远程办公或福利细节"
+      },
+      "checks": [
+        {
+          "checkKey": "clarify_package_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks targeted questions about at least two relevant conditions."
+          }
+        }
+      ]
+    },
+    {
+      "key": "negotiate_response",
+      "required": true,
+      "description": "Learner negotiates conditions",
+      "localizedText": {
+        "zh-CN": "回应方案并提出优先事项或折中"
+      },
+      "checks": [
+        {
+          "checkKey": "negotiate_response_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner evaluates the offer, names a priority, and negotiates or agrees a next step professionally."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner states an expectation",
+    "Learner clarifies the overall package",
+    "Learner negotiates conditions"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.discuss_conditions",
+    "communication.negotiate_solution",
+    "communication.ask_clarification",
+    "domain.career"
+  ],
+  "targetExpressionKeys": [
+    "vocab.career.salary_conditions.1",
+    "vocab.career.salary_conditions.2",
+    "vocab.career.salary_conditions.3",
+    "vocab.career.salary_conditions.4",
+    "vocab.career.salary_conditions.5",
+    "vocab.career.salary_conditions.6"
+  ],
+  "opening": {
+    "de": "Lassen Sie uns noch über Ihre Erwartungen und die Rahmenbedingungen sprechen."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the salary is fixed but two non-salary conditions are negotiable"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "state_expectation",
+      "clarify_package",
+      "negotiate_response"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.discuss_conditions",
+    "communication.negotiate_solution",
+    "communication.ask_clarification"
+  ]
+}

@@ -104,6 +104,9 @@ const resolveIds = (name, keys, source) =>
     return id;
   });
 
+const latestVersions = new Map();
+for (const { value } of scenarios) latestVersions.set(value.scenarioKey, Math.max(latestVersions.get(value.scenarioKey) ?? 0, value.version));
+
 for (const { name, value: scenario } of scenarios) {
   const contentHash = hash(scenario);
   const filter = `scenario_key=eq.${encodeURIComponent(scenario.scenarioKey)}&version=eq.${scenario.version}`;
@@ -113,7 +116,7 @@ for (const { name, value: scenario } of scenarios) {
       `${name} changes published ${scenario.scenarioKey}@${scenario.version}; create a new version`,
     );
   }
-  const isActive = activateAll || activeKeys.has(scenario.scenarioKey);
+  const isActive = scenario.version === latestVersions.get(scenario.scenarioKey) && (activateAll || activeKeys.has(scenario.scenarioKey));
   if (existing[0]) {
     await request(`scenario_definitions?${filter}`, {
       method: 'PATCH',

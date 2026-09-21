@@ -3,10 +3,14 @@
     "name": "VMate – dein Deutschcoach",
     "slug": "vmate",
     "scheme": "vmate",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router", "expo-secure-store", "expo-audio"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-audio"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.vmate.tutor",
@@ -18,7 +22,10 @@
     },
     "android": {
       "package": "com.vmate.tutor",
-      "permissions": ["RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"]
+      "permissions": [
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "bundler": "metro",

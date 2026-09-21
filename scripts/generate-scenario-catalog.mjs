@@ -508,6 +508,8 @@ const scenarios = [
   },
 ];
 
+const vocabularyPacks = JSON.parse(fs.readFileSync('content/scenario-vocabulary.v1.json', 'utf8'));
+
 const outputDir = path.join(process.cwd(), 'content', 'scenarios');
 fs.mkdirSync(outputDir, { recursive: true });
 const checkOnly = process.argv.includes('--check');
@@ -558,15 +560,29 @@ for (const item of scenarios) {
     },
     feedbackFocusHints: item.skills,
   };
-  const file = path.join(outputDir, `${item.key}.v1.json`);
-  const expected = `${JSON.stringify(definition, null, 2)}\n`;
-  expectedFiles.add(path.basename(file));
-  if (checkOnly) {
-    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== expected) {
-      staleFiles.push(path.basename(file));
+  // Published v1 remains byte-for-byte stable; vocabulary ships in v2.
+  for (const version of [1, 2]) {
+    const current =
+      version === 1
+        ? definition
+        : {
+            ...definition,
+            version: 2,
+            targetExpressionKeys: vocabularyPacks[item.key],
+          };
+    if (version === 2 && !current.targetExpressionKeys?.length) {
+      throw new Error(`Missing vocabulary pack: ${item.key}`);
     }
-  } else {
-    fs.writeFileSync(file, expected, 'utf8');
+    const file = path.join(outputDir, `${item.key}.v${version}.json`);
+    const expected = `${JSON.stringify(current, null, 2)}\n`;
+    expectedFiles.add(path.basename(file));
+    if (checkOnly) {
+      if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== expected) {
+        staleFiles.push(path.basename(file));
+      }
+    } else {
+      fs.writeFileSync(file, expected, 'utf8');
+    }
   }
 }
 
@@ -577,7 +593,7 @@ if (checkOnly) {
   if (staleFiles.length > 0) {
     throw new Error(`Scenario catalog is stale: ${staleFiles.sort().join(', ')}`);
   }
-  console.log(`Verified ${scenarios.length} generated Scenario definitions.`);
+  console.log(`Verified ${scenarios.length} Scenarios across two generated versions.`);
 } else {
-  console.log(`Generated ${scenarios.length} Scenario definitions.`);
+  console.log(`Generated two versions for ${scenarios.length} Scenarios.`);
 }

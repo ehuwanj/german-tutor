@@ -1,0 +1,133 @@
+{
+  "scenarioKey": "family_children.parent_teacher_meeting",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "An einem Eltern-Lehrer-Gespräch teilnehmen",
+  "localizedTitles": {
+    "de-DE": "An einem Eltern-Lehrer-Gespräch teilnehmen",
+    "zh-CN": "参加家长会谈"
+  },
+  "domain": "family_children",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 10,
+  "learnerRole": "Parent in a fictional individual teacher meeting",
+  "tutorRole": "Teacher reviewing strengths, concerns, and next steps",
+  "setting": "A fictional parent-teacher conference without real child records.",
+  "objectives": [
+    {
+      "key": "discuss_strengths",
+      "required": true,
+      "description": "Learner discusses strengths collaboratively",
+      "localizedText": {
+        "zh-CN": "回应老师对优势的观察并补充例子"
+      },
+      "checks": [
+        {
+          "checkKey": "discuss_strengths_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner engages with a fictional strength and adds relevant home context."
+          }
+        }
+      ]
+    },
+    {
+      "key": "clarify_concern",
+      "required": true,
+      "description": "Learner clarifies the concern",
+      "localizedText": {
+        "zh-CN": "对需要改进的方面询问具体例子和期望"
+      },
+      "checks": [
+        {
+          "checkKey": "clarify_concern_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "beispiel",
+              "was genau",
+              "wie oft",
+              "was erwarten",
+              "woran merken"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "create_joint_plan",
+      "required": true,
+      "description": "Learner creates a joint plan",
+      "localizedText": {
+        "zh-CN": "与老师商定学校和家庭都能执行的计划"
+      },
+      "checks": [
+        {
+          "checkKey": "create_joint_plan_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner negotiates a concrete two-sided support plan and a follow-up point."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner discusses strengths collaboratively",
+    "Learner clarifies the concern",
+    "Learner creates a joint plan"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.express_opinion",
+    "communication.negotiate_solution",
+    "fluency.longer_answer",
+    "domain.family_children"
+  ],
+  "targetExpressionKeys": [
+    "vocab.family_children.parent_teacher_meeting.1",
+    "vocab.family_children.parent_teacher_meeting.2",
+    "vocab.family_children.parent_teacher_meeting.3",
+    "vocab.family_children.parent_teacher_meeting.4",
+    "vocab.family_children.parent_teacher_meeting.5",
+    "vocab.family_children.parent_teacher_meeting.6"
+  ],
+  "opening": {
+    "de": "Schön, dass Sie da sind. Ich würde gern mit den Stärken beginnen."
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the parent and teacher initially prioritize different concerns and must agree one shared focus"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "discuss_strengths",
+      "clarify_concern",
+      "create_joint_plan"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.express_opinion",
+    "communication.negotiate_solution",
+    "fluency.longer_answer"
+  ]
+}

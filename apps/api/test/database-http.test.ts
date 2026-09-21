@@ -21,6 +21,7 @@ databaseDescribe("database-backed HTTP idempotency", () => {
     PORT: 8080,
     LOG_LEVEL: "silent",
     EXPOSE_OPENAPI: false,
+    OPENAI_REALTIME_MAX_OUTPUT_TOKENS: 1024,
   };
   const auth: AuthVerifier = { verify: async () => ({ userId }) };
   const store = new DatabaseLifecycleStore(db);

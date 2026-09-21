@@ -1,0 +1,131 @@
+{
+  "scenarioKey": "housing.rent_and_utilities",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Miete, Nebenkosten und Abrechnung besprechen",
+  "localizedTitles": {
+    "de-DE": "Miete, Nebenkosten und Abrechnung besprechen",
+    "zh-CN": "讨论房租、水电和附加费用"
+  },
+  "domain": "housing",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 9,
+  "learnerRole": "Tenant asking about a fictional utility statement",
+  "tutorRole": "Landlord explaining charges and payment options",
+  "setting": "A conversation about a fictional annual utility statement.",
+  "objectives": [
+    {
+      "key": "identify_charge",
+      "required": true,
+      "description": "Learner identifies the disputed charge",
+      "localizedText": {
+        "zh-CN": "指出不明白或有疑问的费用项目"
+      },
+      "checks": [
+        {
+          "checkKey": "identify_charge_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "abrechnung",
+              "position",
+              "kosten",
+              "nachzahlung",
+              "verbrauch"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "request_explanation",
+      "required": true,
+      "description": "Learner obtains an explanation",
+      "localizedText": {
+        "zh-CN": "要求解释费用如何计算并核对信息"
+      },
+      "checks": [
+        {
+          "checkKey": "request_explanation_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner asks how at least one charge was calculated and checks their understanding."
+          }
+        }
+      ]
+    },
+    {
+      "key": "agree_payment_or_review",
+      "required": true,
+      "description": "Learner agrees a next step",
+      "localizedText": {
+        "zh-CN": "商定查看凭证、纠正账单或付款的下一步"
+      },
+      "checks": [
+        {
+          "checkKey": "agree_payment_or_review_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner agrees a concrete review, correction, or payment next step."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner identifies the disputed charge",
+    "Learner obtains an explanation",
+    "Learner agrees a next step"
+  ],
+  "minMeaningfulSpokenTurns": 6,
+  "targetSkillKeys": [
+    "communication.ask_clarification",
+    "communication.compare_options",
+    "communication.negotiate_solution",
+    "domain.housing"
+  ],
+  "targetExpressionKeys": [
+    "vocab.housing.rent_and_utilities.1",
+    "vocab.housing.rent_and_utilities.2",
+    "vocab.housing.rent_and_utilities.3",
+    "vocab.housing.rent_and_utilities.4",
+    "vocab.housing.rent_and_utilities.5",
+    "vocab.housing.rent_and_utilities.6"
+  ],
+  "opening": {
+    "de": "Guten Tag. Sie haben eine Frage zur Nebenkostenabrechnung?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; two charges use different allocation methods and the learner must compare them"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 6,
+    "requiredObjectiveKeys": [
+      "identify_charge",
+      "request_explanation",
+      "agree_payment_or_review"
+    ],
+    "maxDurationSeconds": 900,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.ask_clarification",
+    "communication.compare_options",
+    "communication.negotiate_solution"
+  ]
+}

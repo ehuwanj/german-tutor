@@ -24,6 +24,7 @@ import {
   RetryAttemptRequestSchema,
   ReviewResultRequestSchema,
   ScenarioRecommendationsResponseSchema,
+  ScenarioVocabularyResponseSchema,
   ScenarioSessionResponseSchema,
   SessionFeedbackResponseSchema,
   SessionUsageRequestSchema,
@@ -68,6 +69,7 @@ export interface BuildAppOptions {
   realtimeInstructions?: (scenarioKey: string) => string;
   pedagogicalClosure?: PedagogicalClosure;
   adaptiveLearning?: AdaptiveLearning;
+  scenarioVocabulary?: (scenarioKey: string) => Promise<unknown | null>;
 }
 export interface AdaptiveLearning {
   baseline(userId: string, speechSeconds: number): Promise<unknown>;
@@ -134,6 +136,7 @@ export function buildApp({
   realtimeInstructions,
   pedagogicalClosure,
   adaptiveLearning,
+  scenarioVocabulary,
 }: BuildAppOptions): FastifyInstance {
   if (realtimeProvider) store.realtime = realtimeProvider;
   const app = Fastify({
@@ -317,6 +320,19 @@ export function buildApp({
       reasonParams: {},
       targetKey: "housing.viewing_apartment",
     });
+  });
+  app.get("/v1/scenarios/:scenarioKey/vocabulary", async (request, reply) => {
+    await user(request);
+    const { scenarioKey } = z
+      .object({ scenarioKey: z.string().regex(/^[a-z_]+\.[a-z_]+$/u) })
+      .parse(request.params);
+    if (!scenarioVocabulary)
+      return reply
+        .code(503)
+        .send({ error: { code: "vocabulary_unavailable" } });
+    const result = await scenarioVocabulary(scenarioKey);
+    if (!result) throw new Error("not_found");
+    return ScenarioVocabularyResponseSchema.parse(result);
   });
   app.get("/v1/scenarios/recommendations", async (request) => {
     const userId = await user(request);

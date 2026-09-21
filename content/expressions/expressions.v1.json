@@ -8,7 +8,8 @@
       "housing"
     ],
     "localizedGlosses": {
-      "zh-CN": "包含取暖和杂费的总租金是多少？"
+      "zh-CN": "包含取暖和杂费的总租金是多少？",
+      "en-US": "How much is the rent including additional charges?"
     }
   },
   {
@@ -32,7 +33,8 @@
       "housing"
     ],
     "localizedGlosses": {
-      "zh-CN": "这套房什么时候可以入住？"
+      "zh-CN": "这套房什么时候可以入住？",
+      "en-US": "From when would the flat be available?"
     }
   },
   {
@@ -434,6 +436,3088 @@
     ],
     "localizedGlosses": {
       "zh-CN": "孩子在家需要补做什么？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.small_talk_strangers.1",
+    "lemma": "die Haltestelle",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "bus stop",
+      "zh-CN": "车站"
+    }
+  },
+  {
+    "key": "vocab.daily_life.small_talk_strangers.2",
+    "lemma": "die Verspätung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "delay",
+      "zh-CN": "晚点"
+    }
+  },
+  {
+    "key": "vocab.daily_life.small_talk_strangers.3",
+    "lemma": "warten auf",
+    "itemType": "collocation",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "wait for",
+      "zh-CN": "等待"
+    }
+  },
+  {
+    "key": "vocab.daily_life.small_talk_strangers.4",
+    "lemma": "Ganz schön voll heute, oder?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "It is quite crowded today, isn’t it?",
+      "zh-CN": "今天真挤，对吧？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.small_talk_strangers.5",
+    "lemma": "Kommen Sie oft hierher?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Do you come here often?",
+      "zh-CN": "您经常来这里吗？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.small_talk_strangers.6",
+    "lemma": "Dann wünsche ich Ihnen noch einen schönen Tag.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Have a lovely rest of your day.",
+      "zh-CN": "祝您今天愉快。"
+    }
+  },
+  {
+    "key": "vocab.daily_life.appointment_by_phone.1",
+    "lemma": "der Termin",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "appointment",
+      "zh-CN": "预约"
+    }
+  },
+  {
+    "key": "vocab.daily_life.appointment_by_phone.2",
+    "lemma": "verfügbar",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "available",
+      "zh-CN": "有空的"
+    }
+  },
+  {
+    "key": "vocab.daily_life.appointment_by_phone.3",
+    "lemma": "verschieben",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "reschedule",
+      "zh-CN": "改期"
+    }
+  },
+  {
+    "key": "vocab.daily_life.appointment_by_phone.4",
+    "lemma": "Ich möchte einen Termin vereinbaren.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to make an appointment.",
+      "zh-CN": "我想预约。"
+    }
+  },
+  {
+    "key": "vocab.daily_life.appointment_by_phone.5",
+    "lemma": "Am Dienstag kann ich leider nicht. Geht es auch am Mittwoch?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Unfortunately I cannot make Tuesday. Would Wednesday work?",
+      "zh-CN": "周二我不方便，周三可以吗？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.appointment_by_phone.6",
+    "lemma": "Also am Mittwoch um zehn Uhr, richtig?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "So Wednesday at ten, correct?",
+      "zh-CN": "那么是周三十点，对吗？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.ordering_food.1",
+    "lemma": "die Beilage",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "side dish",
+      "zh-CN": "配菜"
+    }
+  },
+  {
+    "key": "vocab.daily_life.ordering_food.2",
+    "lemma": "die Zutat",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "ingredient",
+      "zh-CN": "配料"
+    }
+  },
+  {
+    "key": "vocab.daily_life.ordering_food.3",
+    "lemma": "bestellen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "order",
+      "zh-CN": "点餐"
+    }
+  },
+  {
+    "key": "vocab.daily_life.ordering_food.4",
+    "lemma": "Welche Zutaten sind in diesem Gericht?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "What ingredients are in this dish?",
+      "zh-CN": "这道菜有哪些配料？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.ordering_food.5",
+    "lemma": "Ich hätte gern die Suppe und ein Wasser, bitte.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like the soup and a water, please.",
+      "zh-CN": "请给我汤和一杯水。"
+    }
+  },
+  {
+    "key": "vocab.daily_life.ordering_food.6",
+    "lemma": "Kann ich statt Pommes einen Salat bekommen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could I have salad instead of chips?",
+      "zh-CN": "我可以把薯条换成沙拉吗？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.shop_help.1",
+    "lemma": "die Abteilung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life",
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "department",
+      "zh-CN": "部门／专区"
+    }
+  },
+  {
+    "key": "vocab.daily_life.shop_help.2",
+    "lemma": "vorrätig",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "in stock",
+      "zh-CN": "有现货的"
+    }
+  },
+  {
+    "key": "vocab.daily_life.shop_help.3",
+    "lemma": "die Größe",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "size",
+      "zh-CN": "尺寸"
+    }
+  },
+  {
+    "key": "vocab.daily_life.shop_help.4",
+    "lemma": "Ich suche eine Jacke für regnerische Tage.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I am looking for a jacket for rainy days.",
+      "zh-CN": "我在找雨天穿的外套。"
+    }
+  },
+  {
+    "key": "vocab.daily_life.shop_help.5",
+    "lemma": "Haben Sie diese Größe noch vorrätig?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Do you still have this size in stock?",
+      "zh-CN": "这个尺寸还有货吗？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.shop_help.6",
+    "lemma": "Was ist der Unterschied zwischen diesen beiden Modellen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "What is the difference between these two models?",
+      "zh-CN": "这两个款式有什么区别？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.parcel_problem.1",
+    "lemma": "die Sendung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "shipment",
+      "zh-CN": "包裹"
+    }
+  },
+  {
+    "key": "vocab.daily_life.parcel_problem.2",
+    "lemma": "zugestellt",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "delivered",
+      "zh-CN": "已送达的"
+    }
+  },
+  {
+    "key": "vocab.daily_life.parcel_problem.3",
+    "lemma": "der Abholschein",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "collection notice",
+      "zh-CN": "取件通知单"
+    }
+  },
+  {
+    "key": "vocab.daily_life.parcel_problem.4",
+    "lemma": "Mein Paket wird als zugestellt angezeigt, aber ich habe es nicht erhalten.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "My parcel is marked delivered, but I have not received it.",
+      "zh-CN": "包裹显示已送达，但我没收到。"
+    }
+  },
+  {
+    "key": "vocab.daily_life.parcel_problem.5",
+    "lemma": "Wurde es vielleicht bei einem Nachbarn abgegeben?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Was it perhaps left with a neighbour?",
+      "zh-CN": "是不是交给邻居了？"
+    }
+  },
+  {
+    "key": "vocab.daily_life.parcel_problem.6",
+    "lemma": "Wann kann ich mit einer Rückmeldung rechnen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "daily_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "When can I expect an update?",
+      "zh-CN": "我什么时候能收到回复？"
+    }
+  },
+  {
+    "key": "vocab.housing.viewing_apartment.1",
+    "lemma": "die Warmmiete",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "rent including heating and additional charges",
+      "zh-CN": "包含取暖费和杂费的租金"
+    }
+  },
+  {
+    "key": "vocab.housing.viewing_apartment.2",
+    "lemma": "die Kaution",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "security deposit",
+      "zh-CN": "押金"
+    }
+  },
+  {
+    "key": "vocab.housing.viewing_apartment.3",
+    "lemma": "einziehen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "move in",
+      "zh-CN": "搬入"
+    }
+  },
+  {
+    "key": "vocab.housing.viewing_apartment.6",
+    "lemma": "Ich interessiere mich für die Wohnung. Welche Unterlagen brauchen Sie?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "I am interested in the flat. Which documents do you need?",
+      "zh-CN": "我对这套房感兴趣，您需要哪些材料？"
+    }
+  },
+  {
+    "key": "vocab.housing.talking_to_landlord.1",
+    "lemma": "der Vermieter",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "landlord",
+      "zh-CN": "房东"
+    }
+  },
+  {
+    "key": "vocab.housing.talking_to_landlord.2",
+    "lemma": "das Anliegen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "concern or request",
+      "zh-CN": "诉求"
+    }
+  },
+  {
+    "key": "vocab.housing.talking_to_landlord.3",
+    "lemma": "vereinbaren",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "agree or arrange",
+      "zh-CN": "商定"
+    }
+  },
+  {
+    "key": "vocab.housing.talking_to_landlord.4",
+    "lemma": "Ich möchte mit Ihnen ein Problem in der Wohnung besprechen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to discuss a problem in the flat with you.",
+      "zh-CN": "我想和您谈谈房子里的一个问题。"
+    }
+  },
+  {
+    "key": "vocab.housing.talking_to_landlord.5",
+    "lemma": "Seit gestern funktioniert die Lampe im Flur nicht mehr.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "The light in the hallway has not worked since yesterday.",
+      "zh-CN": "从昨天起走廊的灯就不亮了。"
+    }
+  },
+  {
+    "key": "vocab.housing.talking_to_landlord.6",
+    "lemma": "Können wir einen Termin für die Reparatur vereinbaren?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "Can we arrange a repair appointment?",
+      "zh-CN": "我们能约个维修时间吗？"
+    }
+  },
+  {
+    "key": "vocab.housing.report_repair.1",
+    "lemma": "die Heizung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "heating",
+      "zh-CN": "暖气"
+    }
+  },
+  {
+    "key": "vocab.housing.report_repair.2",
+    "lemma": "undicht",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "leaking",
+      "zh-CN": "漏水的"
+    }
+  },
+  {
+    "key": "vocab.housing.report_repair.3",
+    "lemma": "der Handwerker",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "tradesperson",
+      "zh-CN": "维修工"
+    }
+  },
+  {
+    "key": "vocab.housing.report_repair.4",
+    "lemma": "Die Heizung bleibt kalt, obwohl sie eingeschaltet ist.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "The heating stays cold although it is switched on.",
+      "zh-CN": "暖气开着却不热。"
+    }
+  },
+  {
+    "key": "vocab.housing.report_repair.5",
+    "lemma": "Das Problem besteht seit zwei Tagen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "The problem has existed for two days.",
+      "zh-CN": "这个问题已经持续两天了。"
+    }
+  },
+  {
+    "key": "vocab.housing.report_repair.6",
+    "lemma": "Wann kann jemand zur Reparatur kommen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "When can someone come to repair it?",
+      "zh-CN": "什么时候能有人来修理？"
+    }
+  },
+  {
+    "key": "vocab.housing.rent_and_utilities.1",
+    "lemma": "die Nebenkostenabrechnung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "annual service-charge statement",
+      "zh-CN": "年度杂费账单"
+    }
+  },
+  {
+    "key": "vocab.housing.rent_and_utilities.2",
+    "lemma": "die Nachzahlung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "additional payment",
+      "zh-CN": "补交款"
+    }
+  },
+  {
+    "key": "vocab.housing.rent_and_utilities.3",
+    "lemma": "der Verbrauch",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "consumption",
+      "zh-CN": "用量"
+    }
+  },
+  {
+    "key": "vocab.housing.rent_and_utilities.4",
+    "lemma": "Ich habe eine Frage zu meiner Nebenkostenabrechnung.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "I have a question about my service-charge statement.",
+      "zh-CN": "我对杂费账单有个问题。"
+    }
+  },
+  {
+    "key": "vocab.housing.rent_and_utilities.5",
+    "lemma": "Können Sie mir erklären, wie diese Nachzahlung berechnet wurde?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could you explain how this additional payment was calculated?",
+      "zh-CN": "您能解释一下补交款是怎么算的吗？"
+    }
+  },
+  {
+    "key": "vocab.housing.rent_and_utilities.6",
+    "lemma": "Bis wann muss ich den Betrag überweisen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "By when must I transfer the amount?",
+      "zh-CN": "我最晚什么时候必须转账？"
+    }
+  },
+  {
+    "key": "vocab.housing.property_management.1",
+    "lemma": "die Hausverwaltung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "property management",
+      "zh-CN": "物业管理"
+    }
+  },
+  {
+    "key": "vocab.housing.property_management.2",
+    "lemma": "zuständig",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "responsible",
+      "zh-CN": "负责的"
+    }
+  },
+  {
+    "key": "vocab.housing.property_management.3",
+    "lemma": "die Rückmeldung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "reply or update",
+      "zh-CN": "回复"
+    }
+  },
+  {
+    "key": "vocab.housing.property_management.4",
+    "lemma": "Ich möchte einen Schaden im Treppenhaus melden.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to report damage in the stairwell.",
+      "zh-CN": "我想报告楼梯间的一处损坏。"
+    }
+  },
+  {
+    "key": "vocab.housing.property_management.5",
+    "lemma": "Wer ist für die Reparatur zuständig?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "Who is responsible for the repair?",
+      "zh-CN": "谁负责维修？"
+    }
+  },
+  {
+    "key": "vocab.housing.property_management.6",
+    "lemma": "Können Sie mir den nächsten Schritt schriftlich bestätigen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "housing"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could you confirm the next step in writing?",
+      "zh-CN": "您能书面确认下一步吗？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.doctor_appointment.1",
+    "lemma": "die Sprechstunde",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "consultation hours",
+      "zh-CN": "门诊时间"
+    }
+  },
+  {
+    "key": "vocab.healthcare.doctor_appointment.2",
+    "lemma": "die Beschwerden",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "symptoms or discomfort",
+      "zh-CN": "不适症状"
+    }
+  },
+  {
+    "key": "vocab.healthcare.doctor_appointment.3",
+    "lemma": "dringend",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "urgent",
+      "zh-CN": "紧急的"
+    }
+  },
+  {
+    "key": "vocab.healthcare.doctor_appointment.4",
+    "lemma": "Ich brauche einen Termin wegen anhaltender Beschwerden.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "I need an appointment because of persistent symptoms.",
+      "zh-CN": "我因持续不适需要预约。"
+    }
+  },
+  {
+    "key": "vocab.healthcare.doctor_appointment.5",
+    "lemma": "Gibt es noch einen freien Termin diese Woche?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "Is there an available appointment this week?",
+      "zh-CN": "本周还有空余的预约时间吗？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.doctor_appointment.6",
+    "lemma": "Soll ich etwas zum Termin mitbringen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "Should I bring anything to the appointment?",
+      "zh-CN": "就诊时需要带什么吗？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.describe_symptoms.1",
+    "lemma": "der Schmerz",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "pain",
+      "zh-CN": "疼痛"
+    }
+  },
+  {
+    "key": "vocab.healthcare.describe_symptoms.2",
+    "lemma": "seit",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "since or for",
+      "zh-CN": "自从"
+    }
+  },
+  {
+    "key": "vocab.healthcare.describe_symptoms.3",
+    "lemma": "schwindelig",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "dizzy",
+      "zh-CN": "头晕的"
+    }
+  },
+  {
+    "key": "vocab.healthcare.describe_symptoms.4",
+    "lemma": "Ich habe seit gestern Schmerzen im Rücken.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "I have had back pain since yesterday.",
+      "zh-CN": "我从昨天起背痛。"
+    }
+  },
+  {
+    "key": "vocab.healthcare.describe_symptoms.5",
+    "lemma": "Beim Gehen werden die Schmerzen stärker.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "The pain gets worse when I walk.",
+      "zh-CN": "走路时疼痛加剧。"
+    }
+  },
+  {
+    "key": "vocab.healthcare.describe_symptoms.6",
+    "lemma": "Habe ich richtig verstanden, was ich als Nächstes tun soll?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "Have I understood correctly what I should do next?",
+      "zh-CN": "我正确理解接下来该做什么了吗？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.understand_advice.1",
+    "lemma": "die Einnahme",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "taking medication",
+      "zh-CN": "服药"
+    }
+  },
+  {
+    "key": "vocab.healthcare.understand_advice.2",
+    "lemma": "die Nebenwirkung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "side effect",
+      "zh-CN": "副作用"
+    }
+  },
+  {
+    "key": "vocab.healthcare.understand_advice.3",
+    "lemma": "die Kontrolle",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "follow-up check",
+      "zh-CN": "复查"
+    }
+  },
+  {
+    "key": "vocab.healthcare.understand_advice.4",
+    "lemma": "Wie oft soll ich das Medikament einnehmen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "How often should I take the medication?",
+      "zh-CN": "我应该多久服药一次？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.understand_advice.5",
+    "lemma": "Was soll ich tun, wenn es nicht besser wird?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "What should I do if it does not improve?",
+      "zh-CN": "如果没有好转该怎么办？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.understand_advice.6",
+    "lemma": "Ich wiederhole kurz, ob ich alles richtig verstanden habe.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "Let me repeat it briefly to check my understanding.",
+      "zh-CN": "我简短复述一下，确认理解正确。"
+    }
+  },
+  {
+    "key": "vocab.healthcare.pharmacy_medicine.1",
+    "lemma": "das Rezept",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "prescription",
+      "zh-CN": "处方"
+    }
+  },
+  {
+    "key": "vocab.healthcare.pharmacy_medicine.2",
+    "lemma": "rezeptfrei",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "available without prescription",
+      "zh-CN": "非处方的"
+    }
+  },
+  {
+    "key": "vocab.healthcare.pharmacy_medicine.3",
+    "lemma": "die Dosierung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "dosage",
+      "zh-CN": "剂量"
+    }
+  },
+  {
+    "key": "vocab.healthcare.pharmacy_medicine.4",
+    "lemma": "Ich suche etwas gegen Halsschmerzen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "I am looking for something for a sore throat.",
+      "zh-CN": "我想买缓解咽喉痛的药。"
+    }
+  },
+  {
+    "key": "vocab.healthcare.pharmacy_medicine.5",
+    "lemma": "Ist dieses Mittel rezeptfrei erhältlich?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "Is this medicine available without a prescription?",
+      "zh-CN": "这种药不需要处方就能购买吗？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.pharmacy_medicine.6",
+    "lemma": "Wie wende ich das Mittel richtig an?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "How do I use this medicine correctly?",
+      "zh-CN": "这种药应该怎么正确使用？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.family_member_doctor.1",
+    "lemma": "begleiten",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "accompany",
+      "zh-CN": "陪同"
+    }
+  },
+  {
+    "key": "vocab.healthcare.family_member_doctor.2",
+    "lemma": "die Unterstützung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "support",
+      "zh-CN": "支持"
+    }
+  },
+  {
+    "key": "vocab.healthcare.family_member_doctor.3",
+    "lemma": "übersetzen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "translate",
+      "zh-CN": "翻译"
+    }
+  },
+  {
+    "key": "vocab.healthcare.family_member_doctor.4",
+    "lemma": "Ich begleite heute ein Familienmitglied zum Termin.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "I am accompanying a family member to the appointment today.",
+      "zh-CN": "今天我陪家人来就诊。"
+    }
+  },
+  {
+    "key": "vocab.healthcare.family_member_doctor.5",
+    "lemma": "Darf ich bei der Erklärung unterstützen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "May I help with the explanation?",
+      "zh-CN": "我可以帮助解释吗？"
+    }
+  },
+  {
+    "key": "vocab.healthcare.family_member_doctor.6",
+    "lemma": "Könnten Sie die nächsten Schritte bitte noch einmal erklären?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "healthcare"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could you explain the next steps again, please?",
+      "zh-CN": "请您再解释一下接下来的步骤好吗？"
+    }
+  },
+  {
+    "key": "vocab.administration.address_registration.1",
+    "lemma": "die Anmeldung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "registration",
+      "zh-CN": "登记"
+    }
+  },
+  {
+    "key": "vocab.administration.address_registration.2",
+    "lemma": "die Wohnungsgeberbestätigung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "confirmation from the housing provider",
+      "zh-CN": "住房提供者证明"
+    }
+  },
+  {
+    "key": "vocab.administration.address_registration.3",
+    "lemma": "der Wohnsitz",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "residence",
+      "zh-CN": "住所"
+    }
+  },
+  {
+    "key": "vocab.administration.address_registration.4",
+    "lemma": "Ich möchte meinen neuen Wohnsitz anmelden.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to register my new residence.",
+      "zh-CN": "我想登记新的住址。"
+    }
+  },
+  {
+    "key": "vocab.administration.address_registration.5",
+    "lemma": "Welche Unterlagen benötigen Sie für die Anmeldung?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Which documents do you need for registration?",
+      "zh-CN": "登记需要哪些材料？"
+    }
+  },
+  {
+    "key": "vocab.administration.address_registration.6",
+    "lemma": "Fehlt noch etwas, oder ist die Anmeldung damit abgeschlossen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Is anything missing, or is registration complete?",
+      "zh-CN": "还缺什么吗，还是登记已经完成了？"
+    }
+  },
+  {
+    "key": "vocab.administration.immigration_office.1",
+    "lemma": "der Aufenthaltstitel",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "residence permit",
+      "zh-CN": "居留许可"
+    }
+  },
+  {
+    "key": "vocab.administration.immigration_office.2",
+    "lemma": "verlängern",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "extend or renew",
+      "zh-CN": "延期"
+    }
+  },
+  {
+    "key": "vocab.administration.immigration_office.3",
+    "lemma": "die Frist",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "deadline",
+      "zh-CN": "截止期限"
+    }
+  },
+  {
+    "key": "vocab.administration.immigration_office.4",
+    "lemma": "Ich möchte mich nach der Verlängerung meines Aufenthaltstitels erkundigen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to ask about renewing my residence permit.",
+      "zh-CN": "我想咨询延长居留许可。"
+    }
+  },
+  {
+    "key": "vocab.administration.immigration_office.5",
+    "lemma": "Welche Nachweise muss ich noch einreichen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Which supporting documents must I still submit?",
+      "zh-CN": "我还需要提交哪些证明？"
+    }
+  },
+  {
+    "key": "vocab.administration.immigration_office.6",
+    "lemma": "Bis wann muss ich die fehlenden Unterlagen nachreichen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "By when must I submit the missing documents?",
+      "zh-CN": "我最晚什么时候需要补交材料？"
+    }
+  },
+  {
+    "key": "vocab.administration.required_documents.1",
+    "lemma": "der Nachweis",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "supporting document or proof",
+      "zh-CN": "证明"
+    }
+  },
+  {
+    "key": "vocab.administration.required_documents.2",
+    "lemma": "die Kopie",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "copy",
+      "zh-CN": "复印件"
+    }
+  },
+  {
+    "key": "vocab.administration.required_documents.3",
+    "lemma": "nachreichen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "submit later",
+      "zh-CN": "补交"
+    }
+  },
+  {
+    "key": "vocab.administration.required_documents.4",
+    "lemma": "Können Sie mir sagen, welche Unterlagen noch fehlen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could you tell me which documents are still missing?",
+      "zh-CN": "您能告诉我还缺哪些材料吗？"
+    }
+  },
+  {
+    "key": "vocab.administration.required_documents.5",
+    "lemma": "Reicht eine Kopie, oder brauchen Sie das Original?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Is a copy enough, or do you need the original?",
+      "zh-CN": "复印件可以吗，还是需要原件？"
+    }
+  },
+  {
+    "key": "vocab.administration.required_documents.6",
+    "lemma": "Kann ich den Nachweis online nachreichen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Can I submit the document online later?",
+      "zh-CN": "我可以在线补交证明吗？"
+    }
+  },
+  {
+    "key": "vocab.administration.application_status.1",
+    "lemma": "der Antrag",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "application",
+      "zh-CN": "申请"
+    }
+  },
+  {
+    "key": "vocab.administration.application_status.2",
+    "lemma": "der Bearbeitungsstand",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "processing status",
+      "zh-CN": "办理进度"
+    }
+  },
+  {
+    "key": "vocab.administration.application_status.3",
+    "lemma": "das Aktenzeichen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "reference number",
+      "zh-CN": "档案编号"
+    }
+  },
+  {
+    "key": "vocab.administration.application_status.4",
+    "lemma": "Ich möchte nach dem Bearbeitungsstand meines Antrags fragen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to ask about my application status.",
+      "zh-CN": "我想询问申请的办理进度。"
+    }
+  },
+  {
+    "key": "vocab.administration.application_status.5",
+    "lemma": "Benötigen Sie noch weitere Informationen von mir?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Do you need any further information from me?",
+      "zh-CN": "您还需要我提供其他信息吗？"
+    }
+  },
+  {
+    "key": "vocab.administration.application_status.6",
+    "lemma": "Wann sollte ich mich wieder bei Ihnen melden?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "When should I contact you again?",
+      "zh-CN": "我应该什么时候再次联系您？"
+    }
+  },
+  {
+    "key": "vocab.administration.tax_question.1",
+    "lemma": "der Steuerbescheid",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "tax assessment notice",
+      "zh-CN": "税务核定通知书"
+    }
+  },
+  {
+    "key": "vocab.administration.tax_question.2",
+    "lemma": "die Angabe",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "information or entry",
+      "zh-CN": "填写的信息"
+    }
+  },
+  {
+    "key": "vocab.administration.tax_question.3",
+    "lemma": "das Finanzamt",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "tax office",
+      "zh-CN": "税务局"
+    }
+  },
+  {
+    "key": "vocab.administration.tax_question.4",
+    "lemma": "Ich habe eine Frage zu einer Angabe in diesem Formular.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "I have a question about an entry in this form.",
+      "zh-CN": "我对这张表格的一项填写内容有疑问。"
+    }
+  },
+  {
+    "key": "vocab.administration.tax_question.5",
+    "lemma": "Auf welchen Zeitraum bezieht sich diese Angabe?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Which period does this entry refer to?",
+      "zh-CN": "这一项指的是哪个时间段？"
+    }
+  },
+  {
+    "key": "vocab.administration.tax_question.6",
+    "lemma": "An wen kann ich mich mit dieser Frage wenden?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "administration"
+    ],
+    "localizedGlosses": {
+      "en-US": "Who can I contact with this question?",
+      "zh-CN": "这个问题我可以咨询谁？"
+    }
+  },
+  {
+    "key": "vocab.workplace.colleague_small_talk.1",
+    "lemma": "die Pause",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "break",
+      "zh-CN": "休息"
+    }
+  },
+  {
+    "key": "vocab.workplace.colleague_small_talk.2",
+    "lemma": "sich einleben",
+    "itemType": "collocation",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "settle in",
+      "zh-CN": "适应新环境"
+    }
+  },
+  {
+    "key": "vocab.workplace.colleague_small_talk.4",
+    "lemma": "Wie läuft es gerade in deiner Abteilung?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "How are things going in your department?",
+      "zh-CN": "你们部门最近怎么样？"
+    }
+  },
+  {
+    "key": "vocab.workplace.colleague_small_talk.5",
+    "lemma": "Hast du dich im neuen Team schon eingelebt?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "Have you settled into the new team yet?",
+      "zh-CN": "你已经适应新团队了吗？"
+    }
+  },
+  {
+    "key": "vocab.workplace.colleague_small_talk.6",
+    "lemma": "Ich muss jetzt zurück an die Arbeit. Wir sprechen später weiter.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "I need to get back to work now. Let us talk later.",
+      "zh-CN": "我得回去工作了，我们稍后再聊。"
+    }
+  },
+  {
+    "key": "vocab.workplace.team_update.1",
+    "lemma": "der Zwischenstand",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "progress update",
+      "zh-CN": "阶段进展"
+    }
+  },
+  {
+    "key": "vocab.workplace.team_update.2",
+    "lemma": "die Aufgabe",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "task",
+      "zh-CN": "任务"
+    }
+  },
+  {
+    "key": "vocab.workplace.team_update.3",
+    "lemma": "die Verzögerung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "delay",
+      "zh-CN": "延误"
+    }
+  },
+  {
+    "key": "vocab.workplace.team_update.4",
+    "lemma": "Die erste Aufgabe ist erledigt; am zweiten Teil arbeite ich noch.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "The first task is done; I am still working on the second part.",
+      "zh-CN": "第一项任务完成了，我还在处理第二部分。"
+    }
+  },
+  {
+    "key": "vocab.workplace.team_update.5",
+    "lemma": "Wir brauchen noch eine Rückmeldung, bevor wir weitermachen können.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "We still need feedback before we can continue.",
+      "zh-CN": "我们还需要回复才能继续。"
+    }
+  },
+  {
+    "key": "vocab.workplace.team_update.6",
+    "lemma": "Bis Freitag werde ich den Entwurf fertigstellen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "I will finish the draft by Friday.",
+      "zh-CN": "我会在周五前完成草稿。"
+    }
+  },
+  {
+    "key": "vocab.workplace.ask_clarification.1",
+    "lemma": "die Rückfrage",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "follow-up question",
+      "zh-CN": "追问"
+    }
+  },
+  {
+    "key": "vocab.workplace.ask_clarification.2",
+    "lemma": "die Priorität",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "priority",
+      "zh-CN": "优先级"
+    }
+  },
+  {
+    "key": "vocab.workplace.ask_clarification.3",
+    "lemma": "gemeint",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "meant or intended",
+      "zh-CN": "所指的"
+    }
+  },
+  {
+    "key": "vocab.workplace.ask_clarification.4",
+    "lemma": "Was genau meinen Sie mit diesem Punkt?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "What exactly do you mean by this point?",
+      "zh-CN": "这一点具体是什么意思？"
+    }
+  },
+  {
+    "key": "vocab.workplace.ask_clarification.5",
+    "lemma": "Könnten Sie das an einem Beispiel erklären?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could you explain that with an example?",
+      "zh-CN": "您能举例说明吗？"
+    }
+  },
+  {
+    "key": "vocab.workplace.ask_clarification.6",
+    "lemma": "Habe ich richtig verstanden, dass diese Aufgabe zuerst kommt?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "Have I understood correctly that this task comes first?",
+      "zh-CN": "我理解得对吗，这项任务要先做？"
+    }
+  },
+  {
+    "key": "vocab.workplace.express_opinion.1",
+    "lemma": "der Vorschlag",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "suggestion",
+      "zh-CN": "建议"
+    }
+  },
+  {
+    "key": "vocab.workplace.express_opinion.2",
+    "lemma": "der Vorteil",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "advantage",
+      "zh-CN": "优点"
+    }
+  },
+  {
+    "key": "vocab.workplace.express_opinion.3",
+    "lemma": "begründen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "give reasons",
+      "zh-CN": "说明理由"
+    }
+  },
+  {
+    "key": "vocab.workplace.express_opinion.4",
+    "lemma": "Aus meiner Sicht ist diese Lösung sinnvoll.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "In my view this solution makes sense.",
+      "zh-CN": "在我看来这个方案合理。"
+    }
+  },
+  {
+    "key": "vocab.workplace.express_opinion.5",
+    "lemma": "Ein wichtiger Vorteil ist, dass wir dadurch Zeit sparen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "An important advantage is that it saves us time.",
+      "zh-CN": "一个重要优点是这样能节省时间。"
+    }
+  },
+  {
+    "key": "vocab.workplace.express_opinion.6",
+    "lemma": "Wie sehen Sie diesen Vorschlag?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "What do you think of this suggestion?",
+      "zh-CN": "您怎么看这个建议？"
+    }
+  },
+  {
+    "key": "vocab.workplace.disagree_politely.1",
+    "lemma": "die Bedenken",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "concerns",
+      "zh-CN": "顾虑"
+    }
+  },
+  {
+    "key": "vocab.workplace.disagree_politely.2",
+    "lemma": "nachvollziehen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "understand someone’s reasoning",
+      "zh-CN": "理解他人的想法"
+    }
+  },
+  {
+    "key": "vocab.workplace.disagree_politely.3",
+    "lemma": "die Alternative",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "alternative",
+      "zh-CN": "替代方案"
+    }
+  },
+  {
+    "key": "vocab.workplace.disagree_politely.4",
+    "lemma": "Ich kann Ihren Punkt nachvollziehen, sehe aber ein Risiko.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "I understand your point, but I see a risk.",
+      "zh-CN": "我理解您的观点，但我看到一个风险。"
+    }
+  },
+  {
+    "key": "vocab.workplace.disagree_politely.5",
+    "lemma": "Meine Sorge ist, dass uns dafür die Zeit fehlt.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "My concern is that we do not have enough time for it.",
+      "zh-CN": "我担心我们没有足够的时间。"
+    }
+  },
+  {
+    "key": "vocab.workplace.disagree_politely.6",
+    "lemma": "Wie wäre es, wenn wir zuerst eine kleinere Lösung testen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "workplace"
+    ],
+    "localizedGlosses": {
+      "en-US": "What if we tested a smaller solution first?",
+      "zh-CN": "我们先测试一个较小的方案怎么样？"
+    }
+  },
+  {
+    "key": "vocab.career.interview_introduction.1",
+    "lemma": "die Berufserfahrung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "professional experience",
+      "zh-CN": "工作经验"
+    }
+  },
+  {
+    "key": "vocab.career.interview_introduction.2",
+    "lemma": "der Schwerpunkt",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "main focus",
+      "zh-CN": "重点"
+    }
+  },
+  {
+    "key": "vocab.career.interview_introduction.3",
+    "lemma": "die Stelle",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "position",
+      "zh-CN": "职位"
+    }
+  },
+  {
+    "key": "vocab.career.interview_introduction.4",
+    "lemma": "Ich habe mehrere Jahre Erfahrung im Kundenservice.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "I have several years of experience in customer service.",
+      "zh-CN": "我有多年的客服经验。"
+    }
+  },
+  {
+    "key": "vocab.career.interview_introduction.5",
+    "lemma": "Mein Schwerpunkt liegt auf der Zusammenarbeit mit Kunden.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "My main focus is working with customers.",
+      "zh-CN": "我的工作重点是与客户合作。"
+    }
+  },
+  {
+    "key": "vocab.career.interview_introduction.6",
+    "lemma": "An dieser Stelle reizt mich besonders die Arbeit im Team.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "What especially appeals to me about this position is the teamwork.",
+      "zh-CN": "这个职位最吸引我的是团队合作。"
+    }
+  },
+  {
+    "key": "vocab.career.work_experience.1",
+    "lemma": "die Verantwortung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "responsibility",
+      "zh-CN": "责任"
+    }
+  },
+  {
+    "key": "vocab.career.work_experience.2",
+    "lemma": "die Herausforderung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "challenge",
+      "zh-CN": "挑战"
+    }
+  },
+  {
+    "key": "vocab.career.work_experience.3",
+    "lemma": "das Ergebnis",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "result",
+      "zh-CN": "成果"
+    }
+  },
+  {
+    "key": "vocab.career.work_experience.4",
+    "lemma": "In meiner letzten Position war ich für die Planung verantwortlich.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "In my last position I was responsible for planning.",
+      "zh-CN": "我上一份工作负责规划。"
+    }
+  },
+  {
+    "key": "vocab.career.work_experience.5",
+    "lemma": "Eine besondere Herausforderung war die knappe Zeit.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "A particular challenge was the limited time.",
+      "zh-CN": "一个特别的挑战是时间紧迫。"
+    }
+  },
+  {
+    "key": "vocab.career.work_experience.6",
+    "lemma": "Durch diese Änderung konnten wir die Bearbeitungszeit verkürzen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "This change enabled us to reduce processing time.",
+      "zh-CN": "通过这项改变，我们缩短了处理时间。"
+    }
+  },
+  {
+    "key": "vocab.career.common_interview_questions.1",
+    "lemma": "die Stärke",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "strength",
+      "zh-CN": "优势"
+    }
+  },
+  {
+    "key": "vocab.career.common_interview_questions.2",
+    "lemma": "die Schwäche",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "weakness",
+      "zh-CN": "弱点"
+    }
+  },
+  {
+    "key": "vocab.career.common_interview_questions.3",
+    "lemma": "sich weiterentwickeln",
+    "itemType": "collocation",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "develop professionally",
+      "zh-CN": "继续成长"
+    }
+  },
+  {
+    "key": "vocab.career.common_interview_questions.4",
+    "lemma": "Eine meiner Stärken ist, dass ich auch unter Druck ruhig bleibe.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "One of my strengths is staying calm under pressure.",
+      "zh-CN": "我的一个优势是在压力下也能保持冷静。"
+    }
+  },
+  {
+    "key": "vocab.career.common_interview_questions.5",
+    "lemma": "Ich arbeite daran, Aufgaben früher abzugeben.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "I am working on delegating tasks earlier.",
+      "zh-CN": "我正在努力更早地分配任务。"
+    }
+  },
+  {
+    "key": "vocab.career.common_interview_questions.6",
+    "lemma": "Könnten Sie mir mehr über die Einarbeitung erzählen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could you tell me more about the onboarding process?",
+      "zh-CN": "您能多介绍一下入职培训吗？"
+    }
+  },
+  {
+    "key": "vocab.career.salary_conditions.1",
+    "lemma": "die Gehaltsvorstellung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "salary expectation",
+      "zh-CN": "期望薪资"
+    }
+  },
+  {
+    "key": "vocab.career.salary_conditions.2",
+    "lemma": "die Arbeitszeit",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "working hours",
+      "zh-CN": "工作时间"
+    }
+  },
+  {
+    "key": "vocab.career.salary_conditions.3",
+    "lemma": "verhandelbar",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "negotiable",
+      "zh-CN": "可协商的"
+    }
+  },
+  {
+    "key": "vocab.career.salary_conditions.4",
+    "lemma": "Meine Gehaltsvorstellung orientiert sich an meiner Erfahrung und der Verantwortung.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "My salary expectation reflects my experience and the responsibility.",
+      "zh-CN": "我的期望薪资基于经验和岗位责任。"
+    }
+  },
+  {
+    "key": "vocab.career.salary_conditions.5",
+    "lemma": "Wie sind die Arbeitszeiten in diesem Team geregelt?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "How are working hours arranged in this team?",
+      "zh-CN": "这个团队的工作时间如何安排？"
+    }
+  },
+  {
+    "key": "vocab.career.salary_conditions.6",
+    "lemma": "Wäre beim Gehalt noch etwas Spielraum?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "Would there be some room to negotiate the salary?",
+      "zh-CN": "薪资还有协商空间吗？"
+    }
+  },
+  {
+    "key": "vocab.career.performance_development.1",
+    "lemma": "die Weiterbildung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "further training",
+      "zh-CN": "进修"
+    }
+  },
+  {
+    "key": "vocab.career.performance_development.2",
+    "lemma": "die Zielvereinbarung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "agreed objectives",
+      "zh-CN": "目标约定"
+    }
+  },
+  {
+    "key": "vocab.career.performance_development.3",
+    "lemma": "die Leistung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "performance",
+      "zh-CN": "工作表现"
+    }
+  },
+  {
+    "key": "vocab.career.performance_development.4",
+    "lemma": "Ich würde gern besprechen, was im letzten Jahr gut gelaufen ist.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to discuss what went well last year.",
+      "zh-CN": "我想谈谈去年哪些方面做得好。"
+    }
+  },
+  {
+    "key": "vocab.career.performance_development.5",
+    "lemma": "In diesem Bereich möchte ich mich gezielt weiterentwickeln.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to develop specifically in this area.",
+      "zh-CN": "我想有针对性地提升这个领域的能力。"
+    }
+  },
+  {
+    "key": "vocab.career.performance_development.6",
+    "lemma": "Welche Schritte vereinbaren wir bis zum nächsten Gespräch?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "career"
+    ],
+    "localizedGlosses": {
+      "en-US": "Which steps shall we agree on before our next meeting?",
+      "zh-CN": "下次谈话前我们约定采取哪些步骤？"
+    }
+  },
+  {
+    "key": "vocab.social_life.first_meeting.1",
+    "lemma": "das Interesse",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "interest",
+      "zh-CN": "兴趣"
+    }
+  },
+  {
+    "key": "vocab.social_life.first_meeting.2",
+    "lemma": "kennenlernen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "get to know",
+      "zh-CN": "认识"
+    }
+  },
+  {
+    "key": "vocab.social_life.first_meeting.3",
+    "lemma": "gemeinsam",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "shared or together",
+      "zh-CN": "共同的"
+    }
+  },
+  {
+    "key": "vocab.social_life.first_meeting.4",
+    "lemma": "Hallo, ich bin neu hier. Wie heißt du?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Hello, I am new here. What is your name?",
+      "zh-CN": "你好，我是新来的。你叫什么名字？"
+    }
+  },
+  {
+    "key": "vocab.social_life.first_meeting.5",
+    "lemma": "Was machst du gern in deiner Freizeit?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "What do you enjoy doing in your free time?",
+      "zh-CN": "你空闲时喜欢做什么？"
+    }
+  },
+  {
+    "key": "vocab.social_life.first_meeting.6",
+    "lemma": "Das mache ich auch gern. Wie bist du dazu gekommen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I enjoy that too. How did you get into it?",
+      "zh-CN": "我也喜欢这个，你是怎么开始的？"
+    }
+  },
+  {
+    "key": "vocab.social_life.weekend_talk.1",
+    "lemma": "der Ausflug",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "day trip",
+      "zh-CN": "短途出游"
+    }
+  },
+  {
+    "key": "vocab.social_life.weekend_talk.2",
+    "lemma": "sich erholen",
+    "itemType": "collocation",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "relax or recover",
+      "zh-CN": "休息恢复"
+    }
+  },
+  {
+    "key": "vocab.social_life.weekend_talk.3",
+    "lemma": "vorhaben",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "plan to do",
+      "zh-CN": "打算"
+    }
+  },
+  {
+    "key": "vocab.social_life.weekend_talk.4",
+    "lemma": "Am Wochenende habe ich einen Ausflug gemacht.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I went on a day trip at the weekend.",
+      "zh-CN": "周末我去短途旅行了。"
+    }
+  },
+  {
+    "key": "vocab.social_life.weekend_talk.5",
+    "lemma": "Besonders schön fand ich die ruhige Umgebung.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I especially liked the peaceful surroundings.",
+      "zh-CN": "我特别喜欢那里安静的环境。"
+    }
+  },
+  {
+    "key": "vocab.social_life.weekend_talk.6",
+    "lemma": "Und was hast du am nächsten Wochenende vor?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "And what are your plans for next weekend?",
+      "zh-CN": "那你下个周末有什么打算？"
+    }
+  },
+  {
+    "key": "vocab.social_life.join_group.1",
+    "lemma": "der Verein",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "club or association",
+      "zh-CN": "协会／俱乐部"
+    }
+  },
+  {
+    "key": "vocab.social_life.join_group.2",
+    "lemma": "die Mitgliedschaft",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "membership",
+      "zh-CN": "会员资格"
+    }
+  },
+  {
+    "key": "vocab.social_life.join_group.3",
+    "lemma": "teilnehmen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "take part",
+      "zh-CN": "参加"
+    }
+  },
+  {
+    "key": "vocab.social_life.join_group.4",
+    "lemma": "Ich interessiere mich für Ihre Gruppe und würde gern mitmachen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I am interested in your group and would like to join in.",
+      "zh-CN": "我对你们的团体感兴趣，想参加。"
+    }
+  },
+  {
+    "key": "vocab.social_life.join_group.5",
+    "lemma": "Brauche ich dafür schon Vorkenntnisse?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Do I need previous experience for this?",
+      "zh-CN": "这需要已有的基础知识吗？"
+    }
+  },
+  {
+    "key": "vocab.social_life.join_group.6",
+    "lemma": "Kann ich zuerst an einem Probetraining teilnehmen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Could I attend a trial session first?",
+      "zh-CN": "我可以先参加一次体验训练吗？"
+    }
+  },
+  {
+    "key": "vocab.social_life.invitations.1",
+    "lemma": "die Einladung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "invitation",
+      "zh-CN": "邀请"
+    }
+  },
+  {
+    "key": "vocab.social_life.invitations.2",
+    "lemma": "verabredet",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "having an arrangement",
+      "zh-CN": "有约的"
+    }
+  },
+  {
+    "key": "vocab.social_life.invitations.3",
+    "lemma": "passen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "suit or work for someone",
+      "zh-CN": "合适"
+    }
+  },
+  {
+    "key": "vocab.social_life.invitations.4",
+    "lemma": "Hast du Lust, am Samstag zusammen etwas zu unternehmen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Would you like to do something together on Saturday?",
+      "zh-CN": "你想周六一起做点什么吗？"
+    }
+  },
+  {
+    "key": "vocab.social_life.invitations.5",
+    "lemma": "Am Samstag bin ich schon verabredet. Wie wäre es am Sonntag?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "I already have plans on Saturday. How about Sunday?",
+      "zh-CN": "周六我已经有约了，周日怎么样？"
+    }
+  },
+  {
+    "key": "vocab.social_life.invitations.6",
+    "lemma": "Dann treffen wir uns um drei vor dem Café.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Then let us meet at three outside the café.",
+      "zh-CN": "那我们三点在咖啡馆门口见。"
+    }
+  },
+  {
+    "key": "vocab.social_life.keep_talking.1",
+    "lemma": "das Thema",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "topic",
+      "zh-CN": "话题"
+    }
+  },
+  {
+    "key": "vocab.social_life.keep_talking.2",
+    "lemma": "überlegen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "think something over",
+      "zh-CN": "思考"
+    }
+  },
+  {
+    "key": "vocab.social_life.keep_talking.3",
+    "lemma": "anknüpfen an",
+    "itemType": "collocation",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "pick up on",
+      "zh-CN": "接着谈"
+    }
+  },
+  {
+    "key": "vocab.social_life.keep_talking.4",
+    "lemma": "Gute Frage, lass mich kurz überlegen.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "Good question, let me think for a moment.",
+      "zh-CN": "好问题，让我想一想。"
+    }
+  },
+  {
+    "key": "vocab.social_life.keep_talking.5",
+    "lemma": "Du hast gerade einen Kurs erwähnt. Was lernst du dort?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "You just mentioned a course. What are you learning there?",
+      "zh-CN": "你刚提到一门课，你在那里学什么？"
+    }
+  },
+  {
+    "key": "vocab.social_life.keep_talking.6",
+    "lemma": "Das erinnert mich an etwas Ähnliches.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "social_life"
+    ],
+    "localizedGlosses": {
+      "en-US": "That reminds me of something similar.",
+      "zh-CN": "这让我想起类似的事情。"
+    }
+  },
+  {
+    "key": "vocab.family_children.school_staff.1",
+    "lemma": "die Betreuung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "childcare or supervision",
+      "zh-CN": "照护"
+    }
+  },
+  {
+    "key": "vocab.family_children.school_staff.2",
+    "lemma": "abholen",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "pick up",
+      "zh-CN": "接走"
+    }
+  },
+  {
+    "key": "vocab.family_children.school_staff.3",
+    "lemma": "die Regel",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "rule",
+      "zh-CN": "规定"
+    }
+  },
+  {
+    "key": "vocab.family_children.school_staff.4",
+    "lemma": "Ich habe eine Frage zur Abholung am Nachmittag.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "I have a question about afternoon pickup.",
+      "zh-CN": "我想问一下下午接孩子的事。"
+    }
+  },
+  {
+    "key": "vocab.family_children.school_staff.5",
+    "lemma": "Müssen wir eine Änderung vorher schriftlich mitteilen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "Do we need to notify you of a change in writing beforehand?",
+      "zh-CN": "有变化需要提前书面通知吗？"
+    }
+  },
+  {
+    "key": "vocab.family_children.school_staff.6",
+    "lemma": "Dann gebe ich Ihnen morgen die fehlende Information.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "Then I will give you the missing information tomorrow.",
+      "zh-CN": "那我明天把缺少的信息告诉您。"
+    }
+  },
+  {
+    "key": "vocab.family_children.development_performance.1",
+    "lemma": "die Entwicklung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "development",
+      "zh-CN": "发展"
+    }
+  },
+  {
+    "key": "vocab.family_children.development_performance.2",
+    "lemma": "die Beobachtung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "observation",
+      "zh-CN": "观察"
+    }
+  },
+  {
+    "key": "vocab.family_children.development_performance.3",
+    "lemma": "fördern",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "support development",
+      "zh-CN": "促进发展"
+    }
+  },
+  {
+    "key": "vocab.family_children.development_performance.4",
+    "lemma": "Können Sie mir ein konkretes Beispiel für Ihre Beobachtung nennen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "Can you give me a specific example of your observation?",
+      "zh-CN": "您能举一个观察到的具体例子吗？"
+    }
+  },
+  {
+    "key": "vocab.family_children.development_performance.5",
+    "lemma": "Zu Hause haben wir in diesem Beispiel etwas Ähnliches bemerkt.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "At home we noticed something similar in this example.",
+      "zh-CN": "在这个虚构例子里，我们在家也注意到了类似情况。"
+    }
+  },
+  {
+    "key": "vocab.family_children.development_performance.6",
+    "lemma": "Wie können wir die Entwicklung gemeinsam unterstützen?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "How can we support development together?",
+      "zh-CN": "我们如何共同支持孩子的发展？"
+    }
+  },
+  {
+    "key": "vocab.family_children.call_in_sick.1",
+    "lemma": "krankmelden",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "report sick",
+      "zh-CN": "请病假"
+    }
+  },
+  {
+    "key": "vocab.family_children.call_in_sick.2",
+    "lemma": "voraussichtlich",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "expected or probably",
+      "zh-CN": "预计"
+    }
+  },
+  {
+    "key": "vocab.family_children.call_in_sick.3",
+    "lemma": "die Bescheinigung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "certificate",
+      "zh-CN": "证明"
+    }
+  },
+  {
+    "key": "vocab.family_children.call_in_sick.4",
+    "lemma": "Ich möchte mein Kind für heute krankmelden.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would like to report my child sick today.",
+      "zh-CN": "我想为孩子今天请病假。"
+    }
+  },
+  {
+    "key": "vocab.family_children.call_in_sick.5",
+    "lemma": "Es bleibt voraussichtlich bis morgen zu Hause.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "They will probably stay at home until tomorrow.",
+      "zh-CN": "预计孩子会在家待到明天。"
+    }
+  },
+  {
+    "key": "vocab.family_children.call_in_sick.6",
+    "lemma": "Brauchen Sie dafür eine Bescheinigung?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "Do you need a certificate for that?",
+      "zh-CN": "这需要证明吗？"
+    }
+  },
+  {
+    "key": "vocab.family_children.other_parents.1",
+    "lemma": "der Spielplatz",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "playground",
+      "zh-CN": "游乐场"
+    }
+  },
+  {
+    "key": "vocab.family_children.other_parents.2",
+    "lemma": "die Gruppe",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "group",
+      "zh-CN": "小组"
+    }
+  },
+  {
+    "key": "vocab.family_children.other_parents.3",
+    "lemma": "die Umgebung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "surrounding area",
+      "zh-CN": "周边环境"
+    }
+  },
+  {
+    "key": "vocab.family_children.other_parents.4",
+    "lemma": "Hallo, unsere Kinder sind wohl in derselben Gruppe.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "Hello, our children seem to be in the same group.",
+      "zh-CN": "你好，我们的孩子好像在同一个组。"
+    }
+  },
+  {
+    "key": "vocab.family_children.other_parents.5",
+    "lemma": "Kommt ihr öfter auf diesen Spielplatz?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "Do you come to this playground often?",
+      "zh-CN": "你们经常来这个游乐场吗？"
+    }
+  },
+  {
+    "key": "vocab.family_children.other_parents.6",
+    "lemma": "Über Einzelheiten möchte ich lieber nicht sprechen. Kennst du hier einen schönen Park?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "I would rather not discuss details. Do you know a nice park nearby?",
+      "zh-CN": "细节我不太想谈，你知道附近有什么好公园吗？"
+    }
+  },
+  {
+    "key": "vocab.family_children.parent_teacher_meeting.1",
+    "lemma": "die Mitarbeit",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "participation in class",
+      "zh-CN": "课堂参与"
+    }
+  },
+  {
+    "key": "vocab.family_children.parent_teacher_meeting.2",
+    "lemma": "die Förderung",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "learning support",
+      "zh-CN": "学习支持"
+    }
+  },
+  {
+    "key": "vocab.family_children.parent_teacher_meeting.3",
+    "lemma": "das Lernziel",
+    "itemType": "word",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "learning goal",
+      "zh-CN": "学习目标"
+    }
+  },
+  {
+    "key": "vocab.family_children.parent_teacher_meeting.4",
+    "lemma": "Es freut mich, dass die Mitarbeit in diesem Beispiel gut klappt.",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "I am pleased that participation is going well in this example.",
+      "zh-CN": "很高兴在这个虚构例子里课堂参与良好。"
+    }
+  },
+  {
+    "key": "vocab.family_children.parent_teacher_meeting.5",
+    "lemma": "Woran können wir erkennen, ob sich etwas verbessert?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "How can we tell whether things are improving?",
+      "zh-CN": "我们如何判断是否有所改善？"
+    }
+  },
+  {
+    "key": "vocab.family_children.parent_teacher_meeting.6",
+    "lemma": "Können wir einen gemeinsamen Plan und einen Folgetermin vereinbaren?",
+    "itemType": "expression",
+    "cefrLevel": "B1",
+    "domains": [
+      "family_children"
+    ],
+    "localizedGlosses": {
+      "en-US": "Can we agree on a joint plan and a follow-up meeting?",
+      "zh-CN": "我们能制定共同计划并约定下次会谈吗？"
     }
   }
 ]

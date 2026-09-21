@@ -1,0 +1,132 @@
+{
+  "scenarioKey": "healthcare.describe_symptoms",
+  "version": 2,
+  "schemaVersion": 1,
+  "titleDe": "Beschwerden beim Arzt beschreiben",
+  "localizedTitles": {
+    "de-DE": "Beschwerden beim Arzt beschreiben",
+    "zh-CN": "向医生描述症状"
+  },
+  "domain": "healthcare",
+  "cefrMin": "B1",
+  "cefrMax": "B2",
+  "estimatedMinutes": 8,
+  "learnerRole": "Patient describing invented symptoms",
+  "tutorRole": "General practitioner asking focused questions",
+  "setting": "A fictional consultation; no real health or identifying information is used.",
+  "objectives": [
+    {
+      "key": "describe_symptoms",
+      "required": true,
+      "description": "Learner describes symptoms clearly",
+      "localizedText": {
+        "zh-CN": "说明哪里不舒服以及症状的特点"
+      },
+      "checks": [
+        {
+          "checkKey": "describe_symptoms_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner describes at least one fictional symptom, its location, and character."
+          }
+        }
+      ]
+    },
+    {
+      "key": "give_course",
+      "required": true,
+      "description": "Learner explains the course over time",
+      "localizedText": {
+        "zh-CN": "说明症状何时开始以及如何变化"
+      },
+      "checks": [
+        {
+          "checkKey": "give_course_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "lexical_any",
+            "patterns": [
+              "seit",
+              "angefangen",
+              "schlimmer",
+              "besser",
+              "manchmal",
+              "ständig"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "explain_impact",
+      "required": true,
+      "description": "Learner explains practical impact",
+      "localizedText": {
+        "zh-CN": "说明症状对日常活动的影响"
+      },
+      "checks": [
+        {
+          "checkKey": "explain_impact_check",
+          "type": "learner_produced",
+          "matcher": {
+            "kind": "semantic",
+            "description": "Learner explains how the fictional symptom affects one everyday activity."
+          }
+        }
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Learner describes symptoms clearly",
+    "Learner explains the course over time",
+    "Learner explains practical impact"
+  ],
+  "minMeaningfulSpokenTurns": 5,
+  "targetSkillKeys": [
+    "communication.describe_problem",
+    "communication.explain_timeline",
+    "fluency.longer_answer",
+    "domain.healthcare"
+  ],
+  "targetExpressionKeys": [
+    "vocab.healthcare.describe_symptoms.1",
+    "vocab.healthcare.describe_symptoms.2",
+    "vocab.healthcare.describe_symptoms.3",
+    "vocab.healthcare.describe_symptoms.4",
+    "vocab.healthcare.describe_symptoms.5",
+    "vocab.healthcare.describe_symptoms.6"
+  ],
+  "opening": {
+    "de": "Guten Tag. Was führt Sie heute zu mir?"
+  },
+  "difficultyControls": {
+    "easy": "slow pace, direct questions, explicit options, and one conversational move at a time",
+    "standard": "natural B1 pace, relevant follow-up questions, and one detail that requires clarification",
+    "hard": "natural B2 pace; the doctor asks for comparisons of severity and a precise sequence of events"
+  },
+  "allowedHints": {
+    "maxLevel": 3,
+    "levels": {
+      "1": "keyword",
+      "2": "sentence_frame",
+      "3": "full_model_answer"
+    },
+    "perTurnLimit": 1
+  },
+  "completionConditions": {
+    "minMeaningfulSpokenTurns": 5,
+    "requiredObjectiveKeys": [
+      "describe_symptoms",
+      "give_course",
+      "explain_impact"
+    ],
+    "maxDurationSeconds": 800,
+    "tutorMayCloseScene": true
+  },
+  "feedbackFocusHints": [
+    "communication.describe_problem",
+    "communication.explain_timeline",
+    "fluency.longer_answer"
+  ]
+}
