@@ -203,31 +203,36 @@ emulators running Android 7 or newer. It runs without Expo Go, Metro, or a PC
 connection, but cloud features need internet access. The existing `.env.cloud`
 points to the staging API, so this is a standalone staging build.
 
-The first build creates a private release key and credentials in the ignored
-`.android-signing/` directory. Back up this directory securely: future updates
-must use the same key. Release builds refuse to fall back to the debug key.
+Release signing material is stored in the ignored `.android-signing/` directory.
+Restore that directory from the secure backup before building; it must contain
+`vmate-release.p12` and `credentials.json`. The build intentionally refuses to
+create a replacement identity or fall back to the debug key. Every update for
+`com.vmate.tutor` must use the established certificate (SHA-256
+`2690ec766c27bdc3a6423db4463ae043bdbc45ca063e5fd5da1c677d65ed3e63`), or
+Android will require users to uninstall the existing app and lose local data.
 
-On Windows, if Ninja reports a filename longer than 260 characters, set
-`VMATE_CXX_BUILD_DIR` to a short absolute build-cache path (for example,
-`C:/tmp/vmate-cxx`) before running the release command. This changes only where
-CMake writes intermediate files.
-An existing debug installation must be removed before installing this release
-because the signatures differ; removing an app deletes its local app data.
+On Windows, the release script temporarily maps the repository to a free drive
+letter while Gradle runs. This keeps React Native's generated C++ object paths
+below Ninja's 260-character limit. The mapping is removed after success or
+failure and does not change the checkout.
+An existing installation signed with a different certificate (including a debug
+build) must be removed before installing this release; removing an app deletes
+its local app data.
 
-On this Windows PC, the verified toolchain uses JDK 21 and a short Gradle cache
-path. Before building in PowerShell:
+The release script resolves the Android SDK from `ANDROID_HOME`,
+`ANDROID_SDK_ROOT`, or the standard Windows `%LOCALAPPDATA%\Android\Sdk`
+location. It also selects the repository-local JDK toolchain when available.
+After the required mobile live integration gate passes, build from the repository
+root:
 
 ```powershell
-$env:JAVA_HOME = "D:/Apps/Java/jdk-21"
-$env:ANDROID_HOME = "$env:LOCALAPPDATA/Android/Sdk"
-# G: currently aliases this repository's node_modules/g directory.
-# After reboot, recreate it only if G: is unused:
-# subst G: "D:\Data\gitview\german-tutor\node_modules\g"
-$env:GRADLE_USER_HOME = "G:/"
-$env:TEMP = "D:\Data\gitview\german-tutor\node_modules\.tmp"
-$env:TMP = $env:TEMP
+npm run test:integration --workspace=@ai-tutor/mobile
 npm run android:release --workspace=@ai-tutor/mobile
 ```
+
+Do not run `gradlew assembleRelease` directly: that bypasses versioning,
+environment validation, release signing checks, Java selection, and the Windows
+short-path workaround.
 
 ## iPhone development
 

@@ -25,7 +25,7 @@ liveDescribe("live OpenAI structured analysis", () => {
       baseUrl:
         process.env.OPENAI_ANALYSIS_BASE_URL ?? "https://eu.api.openai.com",
       sessionAnalysisInstructions: prompt("session-analysis.p1.0.md"),
-      retryAssessmentInstructions: prompt("retry-assessment.p1.0.md"),
+      retryAssessmentInstructions: prompt("retry-assessment.p1.1.md"),
     });
     const transcript = [
       turn("tutor", "Guten Tag. Wie kann ich Ihnen helfen?"),
@@ -61,6 +61,35 @@ liveDescribe("live OpenAI structured analysis", () => {
     });
     expect(SessionAnalysisSchema.safeParse(raw).success).toBe(true);
   }, 90_000);
+
+  it("accepts a corrected target embedded in a natural spoken retry", async () => {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey)
+      throw new Error("OPENAI_API_KEY is required for the live smoke test");
+    const provider = new OpenAiPedagogyAnalysisProvider({
+      apiKey,
+      model: process.env.OPENAI_ANALYSIS_MODEL ?? "gpt-5.2-2025-12-11",
+      baseUrl:
+        process.env.OPENAI_ANALYSIS_BASE_URL ?? "https://eu.api.openai.com",
+      sessionAnalysisInstructions: prompt("session-analysis.p1.0.md"),
+      retryAssessmentInstructions: prompt("retry-assessment.p1.1.md"),
+    });
+
+    const assessment = await provider.assessRetry({
+      scenarioSessionId: "live-retry-smoke-opaque",
+      utterance: turn(
+        "learner",
+        "Ich interessiere mich für die Wohnung. Wie hoch ist die Warmmiete?",
+      ),
+      retryTask: {
+        prompt: "Zeige Interesse und stelle eine konkrete Frage zur Wohnung.",
+        expectedElementsDe: ["sich für die Wohnung interessieren", "Warmmiete"],
+      },
+    });
+
+    expect(assessment.producedTarget).toBe(true);
+    expect(assessment.correctnessDe).not.toBe("incorrect");
+  }, 30_000);
 });
 
 function turn(role: "learner" | "tutor", transcript: string) {

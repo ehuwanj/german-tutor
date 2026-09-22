@@ -76,6 +76,15 @@ This is mandatory and applies to every change that adds, removes, or modifies a 
 - Run the applicable gate during the current build/deployment task. Rerun it if relevant code or target configuration changes after it passes. Report the command and result with the build/deployment outcome.
 - Because the pre-build API gate does not verify unpublished local server changes, deployment requires all three steps in order: the pre-build gate passes, the relevant local tests for those changes pass, and the API live integration suite is rerun after deployment to verify the new running version. A failing pre-build gate blocks the deployment; a passing one only clears the first step.
 
+## Android release build runbook
+
+- Run Android release commands from the repository root. First require a passing `npm run test:integration --workspace=@ai-tutor/mobile`, then run `npm run android:release --workspace=@ai-tutor/mobile`. Do not invoke Gradle directly for a release.
+- The release script resolves the Android SDK from `ANDROID_HOME`, `ANDROID_SDK_ROOT`, or the standard Windows `%LOCALAPPDATA%\Android\Sdk` location. Do not commit `local.properties` or another developer's absolute SDK path.
+- On Windows, keep the short-path build logic in `scripts/build-android-release.mjs`. It maps the checkout temporarily to a free drive letter and places native CMake output under that short root to avoid Ninja's 260-character filename limit. Do not replace this with a long checkout path or a repository-wide manual `subst` setup.
+- Restore the ignored `.android-signing/` directory from the secure backup before building. It must contain `vmate-release.p12` and `credentials.json`. Never generate a replacement key for `com.vmate.tutor`: Android cannot update an installed app when release certificates differ. The established certificate SHA-256 digest is `2690ec766c27bdc3a6423db4463ae043bdbc45ca063e5fd5da1c677d65ed3e63`.
+- Each successful release command increments both the semantic patch version and Android `versionCode`, writes `dist/android/vmate-<versionName>-<versionCode>.apk`, updates the `vmate-release.apk` alias and `release.json`, and leaves the version changes in `apps/mobile/app.json` and `apps/mobile/android/app/build.gradle`. Commit those two version changes with the release; do not reuse or decrease a published `versionCode`.
+- A failed build restores the pre-build version files. Before distributing an APK, verify its signature, package/version metadata, ZIP integrity, clean installation, cold launch, foreground activity, and absence of fatal startup logs. Native microphone/WebRTC verification on a real device remains separate from the synthetic live integration gate.
+
 ## Environment configuration
 
 - `.env.cloud` is the private local configuration file. Keep it ignored by Git. `.env.cloud.example` is the canonical version-controlled template: every assignment must have an empty value, including model names, URLs, flags, and non-secret defaults. Explain supported settings in comments.

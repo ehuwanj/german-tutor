@@ -1,0 +1,1 @@
+europe-west3-docker.pkg.dev/german-tutor-staging/german-tutor/api:retry-p11-20260921-2239

@@ -11,6 +11,7 @@ import {
   type SessionAnalysis,
 } from "@ai-tutor/contracts";
 import { z } from "zod";
+import { renderRetryAssessmentInstructions } from "./retry-prompt.js";
 
 export interface CompatibleAnalysisConfig {
   apiKey: string;
@@ -87,7 +88,10 @@ export class CompatiblePedagogyAnalysisProvider implements PedagogyAnalysisProvi
   }): Promise<RetryAssessment> {
     const raw = await this.structuredCall(
       this.config.retryModel ?? this.config.model,
-      this.config.retryAssessmentInstructions,
+      renderRetryAssessmentInstructions(
+        this.config.retryAssessmentInstructions,
+        input,
+      ),
       "retry_assessment",
       z.toJSONSchema(RetryAssessmentSchema) as Record<string, unknown>,
       { utterance: input.utterance, retryTask: input.retryTask },

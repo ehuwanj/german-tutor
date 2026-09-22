@@ -4,7 +4,9 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/.expo/**", "**/node_modules/**"] },
+  {
+    ignores: ["**/dist/**", "**/.expo/**", "**/.tools/**", "**/node_modules/**"],
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,

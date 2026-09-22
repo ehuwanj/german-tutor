@@ -2,14 +2,21 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
-def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
+def longRepoRoot = System.getenv("VMATE_REPO_ROOT_LONG")
+def projectRoot = longRepoRoot
+    ? new File(longRepoRoot, "apps/mobile").getAbsolutePath()
+    : rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
+def repoRoot = System.getenv("VMATE_REPO_ROOT_LONG") ?: new File(projectRoot, "../..").getAbsolutePath()
 
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
  */
 react {
-    entryFile = file(["node", "-e", "require('expo/scripts/resolveAppEntry')", projectRoot, "android", "absolute"].execute(null, rootDir).text.trim())
+    root = new File(projectRoot).getAbsoluteFile()
+    // Keep the bundle entry inside the app even when dependencies are hoisted.
+    // The shim imports Expo Router through Metro's deterministic resolver.
+    entryFile = new File(projectRoot, "index.js").getAbsoluteFile()
     reactNativeDir = new File(projectRoot, "../../node_modules/react-native").getAbsoluteFile()
     hermesCommand = new File(projectRoot, "../../node_modules/hermes-compiler/hermesc/%OS-BIN%/hermesc").getAbsolutePath()
     codegenDir = new File(projectRoot, "../../node_modules/@react-native/codegen").getAbsoluteFile()
@@ -17,7 +24,7 @@ react {
     enableBundleCompression = (findProperty('android.enableBundleCompression') ?: false).toBoolean()
     // Use Expo CLI to bundle the app, this ensures the Metro config
     // works correctly with Expo projects.
-    cliFile = new File(projectRoot, "../../node_modules/@expo/cli/build/bin/cli")
+    cliFile = new File(repoRoot, "node_modules/@expo/cli/build/bin/cli")
     bundleCommand = "export:embed"
 
     /* Folders */
@@ -63,6 +70,12 @@ react {
     autolinkLibrariesWithApp()
 }
 
+if (System.getenv("VMATE_SKIP_ANDROID_BUNDLE") == "true") {
+    tasks.configureEach {
+        if (name == "createBundleReleaseJsAndAssets") enabled = false
+    }
+}
+
 /**
  * Set this to true in release builds to optimize the app using [R8](https://developer.android.com/topic/performance/app-optimization/enable-app-optimization).
  */
@@ -92,13 +105,13 @@ android {
         applicationId 'com.vmate.tutor'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 13
-        versionName "0.1.12"
+        versionCode 15
+        versionName "0.1.14"
 
         externalNativeBuild {
             cmake {
                 // Hash long generated C++ object paths before Windows' path limit.
-                arguments "-DCMAKE_OBJECT_PATH_MAX=180"
+                arguments "-DCMAKE_OBJECT_PATH_MAX=128"
             }
         }
 
