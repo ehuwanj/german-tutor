@@ -20,5 +20,18 @@ allprojects {
   }
 }
 
+// Run javac inside Gradle's JVM. A separate Gradle Worker Daemon communicates
+// over a Java NIO selector that is unavailable in some restricted Windows
+// hosts, while in-process compilation produces the same release classes.
+allprojects {
+  tasks.withType(JavaCompile).configureEach {
+    def javaHome = System.getenv("VMATE_JAVA_COMPILE_HOME")
+    if (javaHome) {
+      options.fork = true
+      options.forkOptions.executable = new File(javaHome, "bin/javac.exe")
+    }
+  }
+}
+
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"

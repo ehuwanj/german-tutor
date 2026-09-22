@@ -31,6 +31,27 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
 }
 expoAutolinking.useExpoModules()
 
+// Windows release builds may use a temporary drive alias to keep generated C++
+// paths under Ninja's 260-character limit. Expo resolves aliases to the long
+// checkout path, so normalize both its metadata and Gradle project descriptors
+// back to the short root before codegen tasks are created.
+def longRepoRoot = System.getenv('VMATE_REPO_ROOT_LONG')
+def shortRepoRoot = System.getenv('VMATE_REPO_ROOT_SHORT')
+if (longRepoRoot && shortRepoRoot) {
+  def autolinkingFile = file('build/generated/autolinking/autolinking.json')
+  if (autolinkingFile.exists()) {
+    autolinkingFile.text = autolinkingFile.text
+      .replace(longRepoRoot.replace('\\', '\\\\'), shortRepoRoot.replace('\\', '\\\\'))
+      .replace(longRepoRoot.replace('\\', '/'), shortRepoRoot.replace('\\', '/'))
+  }
+  rootProject.children.each { descriptor ->
+    def currentPath = descriptor.projectDir.absolutePath
+    if (currentPath.toLowerCase().startsWith(longRepoRoot.toLowerCase())) {
+      descriptor.projectDir = new File(shortRepoRoot + currentPath.substring(longRepoRoot.length()))
+    }
+  }
+}
+
 rootProject.name = 'vmate'
 
 expoAutolinking.useExpoVersionCatalog()

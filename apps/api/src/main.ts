@@ -62,7 +62,7 @@ const analysisProvider =
         baseUrl: config.AI_ANALYSIS_BASE_URL!,
         responseFormat: config.AI_ANALYSIS_RESPONSE_FORMAT ?? "json_object",
         sessionAnalysisInstructions: promptBody("session-analysis.p1.0.md"),
-        retryAssessmentInstructions: promptBody("retry-assessment.p1.0.md"),
+        retryAssessmentInstructions: promptBody("retry-assessment.p1.1.md"),
       })
     : analysisProviderKind === "openai" && config.OPENAI_API_KEY
       ? new OpenAiPedagogyAnalysisProvider({
@@ -72,7 +72,7 @@ const analysisProvider =
           baseUrl:
             config.OPENAI_ANALYSIS_BASE_URL ?? "https://eu.api.openai.com",
           sessionAnalysisInstructions: promptBody("session-analysis.p1.0.md"),
-          retryAssessmentInstructions: promptBody("retry-assessment.p1.0.md"),
+          retryAssessmentInstructions: promptBody("retry-assessment.p1.1.md"),
         })
       : new FakePedagogyAnalysisProvider();
 const cloudTasksEnabled =
